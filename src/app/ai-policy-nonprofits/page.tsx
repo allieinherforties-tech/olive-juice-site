@@ -38,7 +38,7 @@ export default function AiPolicyNonprofitsPage() {
     <>
       <PageHero
         eyebrow="AI policy for nonprofits"
-        title="An AI policy your staff will actually follow."
+        title="An AI policy your staff will follow."
         lede="If your board (or a funder) asked for an AI policy, that's normal now. Public guidance treats it as a standing governance need for nonprofits (Nonprofit Risk Management Center, 2026). Whether to have one is settled; the question is whether anyone will follow it. Call it policy or call it governance; the point is the same: rules sized to a team with work to do."
       />
 
@@ -49,7 +49,7 @@ export default function AiPolicyNonprofitsPage() {
             <p>
               They're written to be shown, not followed. A forty-page document
               nobody reads protects nobody. The policy that works is short,
-              plain, and built from how your people actually work.
+              plain, and built from how your people already work.
             </p>
           </div>
         </div>
