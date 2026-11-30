@@ -39,7 +39,7 @@ What I didn't expect was to meet my match in a workspace.
 
 I've been building inside Obvious for months now, and the thing that caught me by surprise wasn't a feature. It was that the tool matched my mental model. I could think in bursts and the workspace kept up, not by organizing my thinking for me, but by making the thinking itself visible. The invisible work became apparent. The recap was part of the process, not something I had to go back and do later.
 
-And then I realized it was connecting dots I hadn't connected. And not just across data points in a single project, but across my entire workspace. Patterns I'd jotted down in one area were being surfaced as something to consider when I asked it to probe my thinking somewhere else. Obvious was interrogating the relationships between ideas that live in separate contexts. It was mirroring the thing I'd always done in my head! The garden metaphor stopped being a metaphor for me and became a description of how I actually work.
+And then I realized it was connecting dots I hadn't connected. And not just across data points in a single project, but across my entire workspace. Patterns I'd jotted down in one area were being surfaced as something to consider when I asked it to probe my thinking somewhere else. Obvious was interrogating the relationships between ideas that live in separate contexts. It was mirroring the thing I'd always done in my head! The garden metaphor stopped being a metaphor for me and became a description of how I work.
 
 Then came pruning.
 

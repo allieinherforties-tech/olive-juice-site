@@ -28,7 +28,7 @@ const BACKGROUND: readonly BackgroundEntry[] = [
       },
       { label: "Google", url: "https://families.google/familylink/" },
     ],
-    detail: "A decade leading innovation teams inside of product & content organizations.",
+    detail: "A decade at the intersection of Product, Content and Culture.",
   },
   {
     segments: [{ label: "Shut the Box", url: "/shut-the-box/" }],

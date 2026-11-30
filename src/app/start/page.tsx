@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const WALK_AWAY_WITH = [
   "A map of how your team already works: the routines, tools, and decisions that eat the week",
   "A short, ranked list of where AI would lighten the load (and where it wouldn't)",
-  "A scoped plan for the first project sprint, $8,000 flat, with a defined end date",
+  "A scoped plan for the first project sprint, with a defined end date",
   "A framework for how to prioritize the capabilities against your goals",
 ];
 

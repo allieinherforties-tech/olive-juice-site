@@ -40,7 +40,7 @@ const STEPS: readonly Step[] = [
   {
     label: "02",
     title: "Project sprint",
-    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins.",
+    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The start and end dates are agreed before any work begins.",
   },
   {
     label: "03",
@@ -50,12 +50,13 @@ const STEPS: readonly Step[] = [
 ];
 
 // The cleared walk-away list. Revised Nov 24 2026 per client feedback (no em-
-// dashes, no "genuinely", $8,000 price stated); /start still carries the
-// pre-revision strings until the site-wide style pass reconciles it.
+// dashes, no "genuinely"); the sprint price was removed per the no-prices
+// positioning decision. /start still carries the pre-revision strings until
+// the site-wide style pass reconciles it.
 const WALK_AWAY_WITH = [
   "A map of how your team already works: the routines, tools, and decisions that eat the week",
   "A short, ranked list of where AI would lighten the load (and where it wouldn't)",
-  "A scoped plan for the first project sprint, $8,000 flat, with a defined end date",
+  "A scoped plan for the first project sprint, with a defined end date",
   "A framework for how to prioritize the capabilities against your goals",
 ];
 

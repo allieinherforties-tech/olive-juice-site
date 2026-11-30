@@ -50,9 +50,8 @@ export default function AiConsultingSmallBusinessPage() {
             <p>
               Our first job is a solution to a nagging problem: a defined scope,
               set against a turnaround timeline, that gets you results before
-              you're asked to evaluate a transformation roadmap. The sprint is
-              $8,000 flat, one rate for nonprofits and SMBs alike, with the
-              start and end dates agreed before any work begins.
+              you're asked to evaluate a transformation roadmap. The start
+              and end dates are agreed before any work begins.
             </p>
             <p>
               A defined, paid starting point is a much smaller ask than
