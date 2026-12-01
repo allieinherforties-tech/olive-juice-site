@@ -3,7 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SITE } from "@/content/site";
+import { INQUIRY_EVENT_ENDPOINT, SITE } from "@/content/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font — no runtime request to Google.
@@ -28,13 +28,14 @@ export const metadata: Metadata = {
     url: SITE.url,
     title: `${SITE.name} · ${SITE.tagline}`,
     description: SITE.description,
-    // Brand share card, 1200x630 (technical audit, finding 5). Replace public/og-card.png
+    // Brand share card, 1200x630 (technical audit, finding 5). Replace public/og-card.webp
     // to update every page's social-share image.
-    images: [{ url: "/og-card.png", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` }],
+    images: [{ url: "/og-card.webp", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` }],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/og-card.png"],
+    // Per-page metadata overrides this; the brand card is the fallback.
+    images: ["/og-card.webp"],
   },
   // Feed auto-discovery. Pages that set their own `alternates` (all of them do)
   // replace this object wholesale — Next merges segments shallowly — so they
@@ -43,7 +44,14 @@ export const metadata: Metadata = {
   alternates: {
     types: { "application/rss+xml": "/feed.xml" },
   },
-  icons: { icon: "/heart.svg" },
+  icons: {
+    icon: [
+      { url: "/heart.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -56,6 +64,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        {/* Count-only booking analytics (rework spec S6), matching the quiz
+            endpoint's privacy posture: a POST of { event }, no PII, no
+            third-party script. Delegated inline listener so every "Book a
+            call" link is covered on static pages that ship zero React. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href="${SITE.bookingUrl}"]'):null;if(a){try{fetch(${JSON.stringify(
+              INQUIRY_EVENT_ENDPOINT,
+            )},{method:"POST",headers:{"Content-Type":"application/json"},body:'{"event":"booking_click"}',keepalive:true})}catch(_){}}});`,
+          }}
+        />
       </body>
     </html>
   );

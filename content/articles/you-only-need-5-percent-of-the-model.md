@@ -3,6 +3,8 @@ title: 5% of the model is enough: the only AI strategy a small team needs
 date: 2026-09-21
 summary: The flashiest demo rarely wins. A small, well-chosen slice of AI, pointed at the right problem, is what changes a workweek.
 draft: false
+servicePath: /ai-consulting-nonprofits/
+serviceLabel: AI consulting for nonprofits
 faq:
   - question: Do I need to be technical to work this way?
     answer: No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.

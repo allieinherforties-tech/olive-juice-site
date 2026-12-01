@@ -3,6 +3,8 @@ title: The Streamers Sold Us Out
 date: 2026-11-19
 summary: The paywall promised parents a safe room. Then the creators moved in, and Standards & Practices left the building. Why I started building the curation the platforms have no plans to do.
 draft: false
+servicePath: /ai-consulting-small-business/
+serviceLabel: AI consulting for small businesses
 author: Allie Esslinger
 series: Apple TV+
 image: /articles/the-streamers-sold-us-out-hero.png

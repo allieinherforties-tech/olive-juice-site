@@ -3,6 +3,8 @@ title: The chatbot nobody asked for: how to read an AI pitch without getting sol
 date: 2026-10-12
 summary: Four questions that tell you whether an AI tool fits how you already make decisions, or was built to impress someone at a conference.
 draft: false
+servicePath: /ai-consulting-small-business/
+serviceLabel: AI consulting for small businesses
 faq:
   - question: Who is this for?
     answer: Anyone who runs something real, a mission-driven organization or a craft-led business, and didn't sign up to evaluate software. You got into this work to do the work. The pitch should meet you there.

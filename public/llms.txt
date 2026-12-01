@@ -1,0 +1,30 @@
+# Olive Juice Digital
+
+> AI tools built for how you already work. Olive Juice Digital is the studio of Allie Esslinger: AI consulting, training, and policy work for mission-driven nonprofits and craft-led local businesses, shaped around the routines and tools a team already runs.
+
+## Services
+
+- [AI consulting for nonprofits](https://olivejuice.digital/ai-consulting-nonprofits/): paid discovery maps where AI lightens the load, then one sprint fixes a nagging problem. No transformation roadmap.
+- [AI training for nonprofits](https://olivejuice.digital/ai-training-nonprofits/): hands-on staff training built on your workflows (grants, donor comms, program ops). Working habits that stick, not a binder.
+- [AI policy for nonprofits](https://olivejuice.digital/ai-policy-nonprofits/): a short working policy in plain language your staff will follow.
+- [AI consulting for small businesses](https://olivejuice.digital/ai-consulting-small-business/): one workflow, fixed scope, on the tools you already use. You keep the map of your workflows either way.
+- [AI consulting for restaurants](https://olivejuice.digital/ai-restaurants/): planning help built from your POS, reservations, and weather data, shaped around your routine. No new dashboard to learn.
+
+## How engagements work
+
+- [Start a project](https://olivejuice.digital/start/): paid discovery first. You walk away with a map of how your team works, a ranked list of where AI helps, a scoped plan for the first sprint, and a framework for prioritizing.
+- The project sprint is $8,000 flat, one rate for nonprofits and SMBs alike. Fixed scope, defined end date, with the start and end dates agreed before any work begins. The fee covers the work, so there is no hourly billing while it runs.
+- If the tool earns its keep, a retainer keeps it running quietly in the background. Either way, you keep the map of your workflows.
+
+## Builds
+
+- [Oliver's, a Chicago restaurant](https://olivejuice.digital/case-studies/): a foot-traffic forecast built on Toast, OpenTable, a weather feed, and a hotel-occupancy tracker, shaped around the GM's existing planning routine. The GM plans events and staffing ahead of demand instead of reacting on the day.
+- [The Usher III Initiative](https://olivejuice.digital/case-studies/): a research pipeline the team can rerun as the science evolves, leaving behind a searchable knowledge base for humans and agents to pick up work with context.
+- [Apple TV+ Show Finder](https://olivejuice.digital/case-studies/apple-tv-show-finder/): a product of our own, live at finder.parentpeptalks.com. A parent types the moment, the map answers with the episode.
+
+## Contact
+
+- [Book a call](https://calendly.com/allie-esslinger/new-meeting)
+- [Email](mailto:hello@olivejuice.digital)
+- [Is this a task for AI? Take the quiz](https://olivejuice.digital/quiz/)
+- [Essays](https://olivejuice.digital/ideas/): essays by Allie Esslinger, plus studio notes researched and drafted with AI support. [RSS](https://olivejuice.digital/feed.xml)

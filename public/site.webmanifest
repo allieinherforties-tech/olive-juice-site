@@ -1,0 +1,16 @@
+{
+  "name": "Olive Juice Digital",
+  "short_name": "Olive Juice",
+  "description": "AI tools built for how you already work.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

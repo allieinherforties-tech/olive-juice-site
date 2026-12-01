@@ -8,6 +8,7 @@ import {
 } from "@/components/ServiceBlocks";
 import { HeartMark } from "@/components/Marks";
 import type { Principle, Step } from "@/content/site";
+import { faqJsonLd } from "@/lib/schema";
 import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ const STEPS: readonly Step[] = [
   {
     label: "02",
     title: "Project sprint",
-    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins.",
+    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins. The fee covers the work, so there is no hourly billing while it runs.",
   },
   {
     label: "03",
@@ -80,16 +81,16 @@ const PRINCIPLES: readonly Principle[] = [
 
 const FAQ = [
   {
-    q: "Do we need to be technical?",
-    a: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
+    question: "Do we need to be technical?",
+    answer: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
   },
   {
-    q: "Who is this for?",
-    a: "Mission-driven nonprofits that already run something well and want to make sure AI keeps the work at the center of the workweek, not the other way around.",
+    question: "Who is this for?",
+    answer: "Mission-driven nonprofits that already run something well and want to make sure AI keeps the work at the center of the workweek, not the other way around.",
   },
   {
-    q: "Not sure where AI fits yet?",
-    a: "That's exactly what discovery is for. You'll get the map, including where AI would get in the way.",
+    question: "Not sure where AI fits yet?",
+    answer: "That's exactly what discovery is for. You'll get the map, including where AI would get in the way.",
   },
 ];
 
@@ -108,6 +109,9 @@ const FURTHER_READING: readonly FurtherLink[] = [
 export default function AiConsultingNonprofitsPage() {
   return (
     <>
+      {/* The FAQ renders as a visible dl below; the schema mirrors it. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(FAQ) }} />
+
       <PageHero
         eyebrow="AI consulting for nonprofits"
         title="Make AI valuable without it becoming a tech project."
@@ -226,9 +230,9 @@ export default function AiConsultingNonprofitsPage() {
             <h2>Straight answers</h2>
             <dl className="faq">
               {FAQ.map((f) => (
-                <div key={f.q}>
-                  <dt>{f.q}</dt>
-                  <dd>{f.a}</dd>
+                <div key={f.question}>
+                  <dt>{f.question}</dt>
+                  <dd>{f.answer}</dd>
                 </div>
               ))}
             </dl>

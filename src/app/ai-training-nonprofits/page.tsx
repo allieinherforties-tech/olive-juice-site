@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/Blocks";
 import { InquiryForm } from "@/components/InquiryForm";
+import { faqJsonLd } from "@/lib/schema";
 import {
   FurtherReading,
   ServiceCta,
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
 // Approved Copy v2 ("Five Positioning Pages", Page 2).
 const FAQ = [
   {
-    q: "Do our staff need to be technical?",
-    a: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
+    question: "Do our staff need to be technical?",
+    answer: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
   },
 ];
 
@@ -37,6 +38,9 @@ const FURTHER_READING: readonly FurtherLink[] = [
 export default function AiTrainingNonprofitsPage() {
   return (
     <>
+      {/* The FAQ renders as a visible dl below; the schema mirrors it. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(FAQ) }} />
+
       <PageHero
         eyebrow="AI training for nonprofits"
         title="Training built on the work your staff already does."
@@ -124,9 +128,9 @@ export default function AiTrainingNonprofitsPage() {
             <h2>Straight answers</h2>
             <dl className="faq">
               {FAQ.map((f) => (
-                <div key={f.q}>
-                  <dt>{f.q}</dt>
-                  <dd>{f.a}</dd>
+                <div key={f.question}>
+                  <dt>{f.question}</dt>
+                  <dd>{f.answer}</dd>
                 </div>
               ))}
             </dl>

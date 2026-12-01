@@ -590,7 +590,9 @@ function FullReadout({
       <div className="quiz__ask">
         <p>
           Are you up for a quick call to discuss the work that is currently slowing you down? I&rsquo;d
-          love to turn around a couple ideas for you to consider.
+          love to turn around a couple ideas for you to consider. If your lane
+          points to a first build, that starting point is the fixed-fee sprint
+          at $8,000.
         </p>
         <a className="btn btn--primary" href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer">
           Book a conversation with Allie
