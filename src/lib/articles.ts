@@ -32,6 +32,16 @@ export type ArticleMeta = {
   series?: string;
   /** Card art path under /public (e.g. "/articles/my-hero.png"). Falls back to the first body image. */
   image?: string;
+  /**
+   * Compressed display variant of the card art (the .webp sibling when one
+   * ships in public/). Renders on the page; `image` stays the og:image because
+   * shared/cached share URLs live there (see content/articles/README.md).
+   */
+  displayImage?: string;
+  /** Service page this essay's argument supports; renders in the essay footer (rework spec S3). */
+  servicePath?: string;
+  /** Anchor text for servicePath. */
+  serviceLabel?: string;
 };
 
 export type Article = ArticleMeta & { contentHtml: string };
@@ -71,7 +81,7 @@ type FrontmatterScalars = {
 };
 
 /** Accepted top-level keys. Anything else fails the build with the file and line number. */
-const KNOWN_KEYS: readonly string[] = ["title", "date", "summary", "draft", "author", "series", "image"];
+const KNOWN_KEYS: readonly string[] = ["title", "date", "summary", "draft", "author", "series", "image", "servicePath", "serviceLabel"];
 
 function parseFrontmatter(raw: string, file: string): Omit<ArticleMeta, "slug"> {
   const scalars: FrontmatterScalars = {};
@@ -177,7 +187,20 @@ function readFile(slug: string): Article {
   const html = marked(fence[2].trim(), { async: false });
   // Card art: explicit frontmatter image, else the first image embedded in the body.
   const bodyImage = html.match(/<img[^>]+src="([^"]+)"/)?.[1];
-  return { slug, ...meta, contentHtml: html, image: meta.image ?? bodyImage };
+  const image = meta.image ?? bodyImage;
+  // Display variant: a .webp sibling of the card art, when one ships in public/.
+  // The PNG stays the og:image (shared URLs live there); pages render the WebP.
+  const displayImage =
+    image && fs.existsSync(path.join(process.cwd(), "public", image.replace(/\.png$/, ".webp")))
+      ? image.replace(/\.png$/, ".webp")
+      : image;
+  // The body's first image is the page hero (the LCP element); serve its
+  // display variant so the PNG bytes never reach a reader's browser.
+  const bodyHtml =
+    bodyImage && displayImage && bodyImage !== displayImage
+      ? html.replace(bodyImage, displayImage)
+      : html;
+  return { slug, ...meta, contentHtml: bodyHtml, image, displayImage };
 }
 
 /** Every article, newest first. Reads the filesystem at build time. */

@@ -11,10 +11,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ideas/", types: FEED_ALTERNATE_TYPES },
 };
 
-const CARD_FALLBACK = "/og-card.png";
+const CARD_FALLBACK = "/og-card.webp";
 
 /** Card art URL for a scrimmed card; the ink scrim itself lives in CSS (.ai-hero/.ai-card::before). */
 function cardImage(image?: string): string {
+  // Display variant (compressed WebP) when one ships; the PNG stays og:image only.
   return `url('${image ?? CARD_FALLBACK}')`;
 }
 
@@ -31,7 +32,7 @@ function StudioCard({ article, tag = "AI blog post" }: { article: ArticleMeta; t
       data-carousel-card
       href={`/ideas/${article.slug}/`}
       className="ai-card"
-      style={{ backgroundImage: cardImage(article.image) }}
+      style={{ backgroundImage: cardImage(article.displayImage ?? article.image) }}
     >
       <p className="ai-card__tag">{tag}</p>
       <h3>{article.title}</h3>
@@ -74,7 +75,7 @@ export default function ArticlesPage() {
             <a
               href={`/ideas/${leadPost.slug}/`}
               className="ai-hero"
-              style={{ backgroundImage: cardImage(leadPost.image) }}
+              style={{ backgroundImage: cardImage(leadPost.displayImage) }}
             >
               <p className="ai-hero__kicker">
                 {formatArticleDate(leadPost.date)}

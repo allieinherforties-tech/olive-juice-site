@@ -52,7 +52,8 @@ export default function AiConsultingSmallBusinessPage() {
               set against a turnaround timeline, that gets you results before
               you're asked to evaluate a transformation roadmap. The sprint is
               $8,000 flat, one rate for nonprofits and SMBs alike, with the
-              start and end dates agreed before any work begins.
+              start and end dates agreed before any work begins. The fee covers
+              the work, so there is no hourly billing while it runs.
             </p>
             <p>
               A defined, paid starting point is a much smaller ask than

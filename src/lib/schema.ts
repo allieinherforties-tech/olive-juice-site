@@ -1,19 +1,36 @@
 // Schema.org structured data (JSON-LD) for the whole site, built from copy in
 // src/content/site.ts. Rendered as <script type="application/ld+json"> blocks
 // by the pages that own each entity:
-//   home → Organization + WebSite, about → Person, articles → Article + FAQPage.
+//   home → ProfessionalService + WebSite, about → Person, articles → Article + FAQPage.
 import { SITE } from "@/content/site";
 import { articleUrl, isByFounder, type ArticleFaq, type ArticleMeta } from "./articles";
+
+/**
+ * External profiles that anchor the studio's and Allie's entities across the
+ * web (knowledge-graph engines merge identities through sameAs). The finder
+ * and Oneday URLs are already cited in site.ts and on the about page; the
+ * LinkedIn profile is Allie's public one.
+ */
+const SAME_AS: readonly string[] = [
+  "https://www.linkedin.com/in/allie-esslinger",
+  "https://parentpeptalks.com",
+  "https://www.oneday.org",
+];
 
 /** Entity for the studio itself. Rendered on the homepage. */
 export function organizationJsonLd(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "ProfessionalService",
     name: SITE.name,
     url: SITE.url,
     email: SITE.email,
+    logo: `${SITE.url}/heart.svg`,
+    // The $8,000 flat sprint is the only published price (five pages state it).
+    priceRange: "$8,000 flat project sprint",
+    areaServed: "United States",
     founder: { "@type": "Person", name: SITE.owner, jobTitle: "Founder" },
+    sameAs: SAME_AS,
   });
 }
 
@@ -37,6 +54,7 @@ export function personJsonLd(): string {
     jobTitle: "Founder",
     worksFor: { "@type": "Organization", name: SITE.name, url: SITE.url },
     url: `${SITE.url}/about/`,
+    sameAs: SAME_AS,
   });
 }
 

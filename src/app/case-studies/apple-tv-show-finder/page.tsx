@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     url: `${SITE.url}/case-studies/apple-tv-show-finder/`,
     publishedTime: DATE_PUBLISHED,
     images: [
-      { url: "/og-card.png", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` },
+      { url: "/og-card.webp", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` },
     ],
   },
 };

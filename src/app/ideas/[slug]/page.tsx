@@ -21,9 +21,11 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   if (!article) return {};
 
   // Per-article og:image when the article ships card art; og-card stays the site-wide fallback.
+  // The og:image keeps the PNG path (shared/cached share URLs live there); the page
+  // itself renders the compressed display variant.
   const ogImage = article.image
     ? { url: article.image, width: 1376, height: 768, alt: `${article.title}, ${SITE.name}` }
-    : { url: "/og-card.png", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` };
+    : { url: "/og-card.webp", width: 1200, height: 630, alt: `${SITE.name}: ${SITE.tagline}` };
   return {
     title: article.title,
     description: article.summary,
@@ -38,6 +40,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       publishedTime: article.date,
       images: [ogImage],
     },
+    // Essays with their own art share the hero on X too; pages without one
+    // inherit the layout's brand-card fallback.
+    ...(article.image ? { twitter: { card: "summary_large_image" as const, images: [article.image] } } : {}),
   };
 }
 
@@ -98,6 +103,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
           <p className="article-backlink">
             <a href="/ideas/">More essays →</a>
+          </p>
+
+          {/* Content-to-conversion crawl path (rework spec S3): the quiz plus
+              the one service page this essay's argument supports. */}
+          <p className="article-backlink">
+            <a href="/quiz/">Is this a task for AI? Take the quiz →</a>
+            {article.servicePath && (
+              <>
+                {" · "}
+                <a href={article.servicePath}>{article.serviceLabel}</a>
+              </>
+            )}
           </p>
         </div>
       </section>

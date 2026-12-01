@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/Blocks";
 import { SITE } from "@/content/site";
 import { InquiryForm } from "@/components/InquiryForm";
+import { faqJsonLd } from "@/lib/schema";
 import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 
 export const metadata: Metadata = {
@@ -20,22 +21,25 @@ const WALK_AWAY_WITH = [
 
 const FAQ = [
   {
-    q: "Do I need to be technical?",
-    a: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
+    question: "Do I need to be technical?",
+    answer: "No. The point is that you shouldn't have to be. I learn your work; you don't have to learn mine.",
   },
   {
-    q: "What happens after discovery?",
-    a: "If there's a problem worth solving, we scope a project sprint to build it. The tool is yours to keep. If you want to keep building, we'll roll into a retainer and start the next phase. Every step builds on the completed work.",
+    question: "What happens after discovery?",
+    answer: "If there's a problem worth solving, we scope a project sprint to build it. The tool is yours to keep. If you want to keep building, we'll roll into a retainer and start the next phase. Every step builds on the completed work.",
   },
   {
-    q: "Who is this for?",
-    a: "I love to work with mission-driven nonprofits and local, craft-led businesses that are looking to give themselves some breathing room. Teams that already run something well and want to make sure AI keeps the work at the center of the workweek.",
+    question: "Who is this for?",
+    answer: "I love to work with mission-driven nonprofits and local, craft-led businesses that are looking to give themselves some breathing room. Teams that already run something well and want to make sure AI keeps the work at the center of the workweek.",
   },
 ];
 
 export default function StartPage() {
   return (
     <>
+      {/* The FAQ renders as a visible dl below; the schema mirrors it. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd(FAQ) }} />
+
       <PageHero
         eyebrow="Start a project"
         title="Start with a paid discovery sprint."
@@ -54,9 +58,9 @@ export default function StartPage() {
 
             <dl className="faq">
               {FAQ.map((f) => (
-                <div key={f.q}>
-                  <dt>{f.q}</dt>
-                  <dd>{f.a}</dd>
+                <div key={f.question}>
+                  <dt>{f.question}</dt>
+                  <dd>{f.answer}</dd>
                 </div>
               ))}
             </dl>
@@ -81,7 +85,8 @@ export default function StartPage() {
             </p>
             <InquiryForm />
             <p className="offer__terms offer__terms--after">
-              Or write directly: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              You keep the map of your workflows either way. Or write directly:{" "}
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </p>
           </aside>
         </div>

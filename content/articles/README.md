@@ -1,6 +1,6 @@
 # How to publish an article
 
-Everything on **Allie Intelligence** (`/ideas/`) is a markdown file in this
+Everything on **Olive Juice Digital** (`/ideas/`) is a markdown file in this
 folder. The filename becomes the URL slug: `my-post.md` publishes at
 `/ideas/my-post/`. There is no CMS and no database: a file here is the
 whole post.

@@ -3,6 +3,24 @@
 // Do not add claims (metrics, reviews, client results) that are not in the brief.
 
 /**
+ * Count-only analytics events, matching the quiz endpoint's privacy posture:
+ * a POST of { event: <name> }, no PII, no third-party script. The hosted
+ * service tallies and returns { ok: true }.
+ */
+export function countEvent(event: string): void {
+  try {
+    void fetch(INQUIRY_EVENT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event }),
+      keepalive: true,
+    });
+  } catch {
+    // Analytics must never break the click it measures.
+  }
+}
+
+/**
  * Values still waiting on Allie. Each renders on the live site exactly as written,
  * so a missed swap is visible rather than silently wrong.
  * `npm run placeholders` lists every one still in the codebase.
@@ -30,6 +48,13 @@ export const SITE = {
  */
 export const INQUIRY_ENDPOINT =
   "https://1v7en6pjqm-8787.hosted.obvious.ai/inquiry";
+
+/**
+ * Count-only analytics endpoint, same hosted service as the inquiry form.
+ * Holds no personal information.
+ */
+export const INQUIRY_EVENT_ENDPOINT =
+  "https://1v7en6pjqm-8787.hosted.obvious.ai/inquiry/event";
 
 /**
  * Quiz submission endpoints. Same hosted-service pattern as the inquiry form:
@@ -185,7 +210,7 @@ export const ENGAGEMENT_STEPS: readonly Step[] = [
   {
     label: "02",
     title: "Project sprint",
-    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins.",
+    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins. The fee covers the work, so there is no hourly billing while it runs.",
   },
   {
     label: "03",

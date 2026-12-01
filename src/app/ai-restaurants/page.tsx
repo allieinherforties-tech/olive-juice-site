@@ -58,11 +58,6 @@ export default function AiRestaurantsPage() {
               dashboard he'd have to learn. Now the GM plans events and staffing
               ahead of demand instead of reacting to it on the day.
             </p>
-            <p>
-              A second engagement: helping a national restaurant chain link its
-              corporate office with its franchise operations more easily.
-              Engagement details are private.
-            </p>
           </div>
         </div>
       </section>
