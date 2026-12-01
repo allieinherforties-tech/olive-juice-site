@@ -47,7 +47,7 @@ export type NavItem = { href: string; label: string };
 
 export const NAV: readonly NavItem[] = [
   { href: "/case-studies/", label: "Case studies" },
-  { href: "/ideas/", label: "Ideas" },
+  { href: "/ideas/", label: "Essays" },
   { href: "/about/", label: "About" },
 ];
 
@@ -109,7 +109,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     summary:
       "Built an AI-assisted search process that helps the team identify other diseases their compound might treat.",
     problem:
-      "The Usher III Initiative is a rare-disease research nonprofit working toward a cure. A compound that can treat more than one disease reaches more patients, draws more funding, and has a faster path to a treatment. But finding those adjacent diseases is slow, specialized research. The team didn't need a chatbot. They needed a way to run that search again and again.",
+      "The Usher III Initiative is a rare-disease research nonprofit working toward a cure. A compound that can treat more than one disease reaches more patients, draws more funding, and has a faster path to a treatment. But finding those adjacent diseases is slow, specialized research. The team needed a way to run that search again and again, not a chatbot.",
     build:
       "As an outside consultant, Allie designed and built a repeatable, AI-assisted search process for identifying other diseases the same compound might treat. The goal was a method the team could own and repeat, not a one-time answer handed over at the end.",
     outcome:
@@ -185,7 +185,7 @@ export const ENGAGEMENT_STEPS: readonly Step[] = [
   {
     label: "02",
     title: "Project sprint",
-    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The start and end dates are agreed before any work begins.",
+    body: "Our first job is a solution to a nagging problem: a defined scope, set against a turnaround timeline, that gets you results before you're asked to evaluate a transformation roadmap. The sprint is $8,000 flat, one rate for nonprofits and SMBs alike, with the start and end dates agreed before any work begins.",
   },
   {
     label: "03",

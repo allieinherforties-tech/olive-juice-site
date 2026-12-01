@@ -92,7 +92,8 @@ export default function AiRestaurantsPage() {
             <p>
               Paid discovery maps your routines and your tools. The first sprint
               solves one nagging problem: a defined scope, a defined end date.
-              If the tool earns its keep, a retainer keeps it running
+              The sprint is $8,000 flat, one rate for nonprofits and SMBs
+              alike. If the tool earns its keep, a retainer keeps it running
               quietly in the background.
             </p>
           </div>

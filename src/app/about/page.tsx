@@ -9,7 +9,7 @@ import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Allie Esslinger: a decade in product and content organizations at Netflix, Google, and Obvious, now building AI tools that fit how clients already work.",
+    "Allie Esslinger: a decade in product and content organizations, now building AI tools that fit how clients already work.",
   alternates: { canonical: "/about/", types: FEED_ALTERNATE_TYPES },
 };
 
@@ -57,8 +57,8 @@ export default function AboutPage() {
           <div className="prose">
             <h2>Depth over volume, on purpose.</h2>
             <p>
-              Olive Juice is built around an intentional roster of clients that I can invest into with my time and
-              resources. With a wife and three sons at home, I think of growth as a discipline within the practice.
+              Olive Juice is built around an intentional roster of clients I can invest my time and resources in.
+              With a wife and three sons at home, I think of growth as a discipline within the practice.
               I scope every engagement tightly, so that it will prove itself quickly.
             </p>
             <p>

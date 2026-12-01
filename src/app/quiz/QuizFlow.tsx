@@ -88,7 +88,7 @@ const COPY = {
     "How hard are the people you answer to (board, funders, investors) pushing on AI?",
   moraleQuestion: "When AI comes up among your staff or teammates, the mood is mostly...",
   dayAWeekQuestion:
-    "If you could gain a day a week by leveraging automated workflows, what would you spend it on?",
+    "If you could gain a day a week by handing work to AI, what would you spend it on?",
   slowingDownQuestion: "What's the work that is currently slowing you down?",
   teaser:
     "That's your map. The full readout sits behind the short form below: why each task landed where it did, your situation in a paragraph, and what to try first.",
@@ -101,7 +101,7 @@ const COPY = {
   submit: "Show my full readout",
   sending: "One moment...",
   consent:
-    "We'll keep this for once-in-a-while notes from Allie. No lists, no sharing, and your address never leaves with us.",
+    "We'll keep this for once-in-a-while notes from Allie. No lists, no sharing, and your address never leaves our hands.",
   readoutTitle: "Your full readout",
   whyTitle: "Why each task landed where it did",
   situationTitle: "Your situation",

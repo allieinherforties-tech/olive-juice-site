@@ -5,7 +5,7 @@ import { SITE } from "@/content/site";
 /**
  * Shared sections for the five positioning pages (approved Copy v2). Every page
  * closes with the same CTA band — the inquiry form plus the write-directly line —
- * and a compact links block back to the published Ideas essays.
+ * and a compact links block back to the published Essays.
  */
 
 /**
@@ -34,7 +34,7 @@ export function ServiceCta({ body, children }: { body: string; children: ReactNo
 export type FurtherLink = { href: string; label: string };
 
 /**
- * The page's internal links to the Ideas blog. Only published essays may appear
+ * The page's internal links to the Essays rail. Only published essays may appear
  * here (Positioning Pages Plan: draft essays are noindexed and stay unlinked
  * until they publish).
  */

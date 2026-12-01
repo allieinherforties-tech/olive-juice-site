@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/Blocks";
-import { HeartMark } from "@/components/Marks";
 import { SITE } from "@/content/site";
 import { InquiryForm } from "@/components/InquiryForm";
 import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 const WALK_AWAY_WITH = [
   "A map of how your team already works: the routines, tools, and decisions that eat the week",
   "A short, ranked list of where AI would lighten the load (and where it wouldn't)",
-  "A scoped plan for the first project sprint, with a defined end date",
+  "A scoped plan for the first project sprint, $8,000 flat, with a defined end date",
   "A framework for how to prioritize the capabilities against your goals",
 ];
 
@@ -30,7 +29,7 @@ const FAQ = [
   },
   {
     q: "Who is this for?",
-    a: "I love to work with mission-driven nonprofits and local, craft-led businesses that are looking to give themselves some breathing room. Teams that already run something well and want to make sure they're leveraging AI in ways that will keep their work at the center of their workweek.",
+    a: "I love to work with mission-driven nonprofits and local, craft-led businesses that are looking to give themselves some breathing room. Teams that already run something well and want to make sure AI keeps the work at the center of the workweek.",
   },
 ];
 
@@ -85,15 +84,6 @@ export default function StartPage() {
               Or write directly: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </p>
           </aside>
-        </div>
-      </section>
-
-      <section className="section section--tint section--tight">
-        <div className="container">
-          <div className="pull">
-            <HeartMark className="pull__heart" />
-            <p>A defined, paid starting point is a much smaller ask than &ldquo;let&rsquo;s transform your organization.&rdquo;</p>
-          </div>
         </div>
       </section>
     </>
