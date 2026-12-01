@@ -65,7 +65,7 @@ export default function HomePage() {
           </h1>
           <p className="lede">
             You&rsquo;d rather spend your time doing the work you love than learning a new AI tool. Olive Juice Digital
-            makes AI to support your mission, your passion, and your way of life.
+            builds AI that supports your mission, your passion, and your way of life.
           </p>
           <div className="btn-row">
             <a href={START_CTA.href} className="btn btn--primary">
@@ -85,7 +85,7 @@ export default function HomePage() {
             <p className="eyebrow">The difference</p>
             <h2>I&rsquo;m really good at speaking your language.</h2>
             <p>
-              We&rsquo;ll start with how you already make decisions. Then I&rsquo;ll build out ways to make it faster and more valuable. We&rsquo;ll talk through the trade-offs of a tool vs. a system and pull in your
+              We&rsquo;ll start with how you already make decisions. Then I&rsquo;ll build the piece that makes your week faster and more valuable. We&rsquo;ll talk through the trade-offs of a tool vs. a system and pull in your
               long-term goals without sounding like a robot.
             </p>
           </div>
@@ -134,9 +134,9 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">Proof</p>
-            <h2>Two engagements, one method.</h2>
+            <h2>Three builds, one method.</h2>
             <p className="lede">
-              The back office at Oliver&rsquo;s, a Chicago restaurant, and the Usher III Initiative&rsquo;s research pipeline.
+              The back office at Oliver&rsquo;s, a Chicago restaurant; the Usher III Initiative&rsquo;s research pipeline; and a show finder we built as our own product.
             </p>
           </div>
           <div className="grid grid--2">
@@ -182,8 +182,8 @@ export default function HomePage() {
             <p className="eyebrow">How it starts</p>
             <h2>A small, paid first yes.</h2>
             <p className="lede">
-              A contained discovery and build is the best way to prove value fast. It keeps running in the background
-              while we work on strategy and systems change.
+              A contained discovery and build is the best way to prove value fast. Whatever it produces keeps running
+              in the background while we work on strategy and systems change.
             </p>
           </div>
           <StepList steps={ENGAGEMENT_STEPS} />

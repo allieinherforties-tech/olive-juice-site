@@ -7,7 +7,7 @@ import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 export const metadata: Metadata = {
   title: "Essays",
   description:
-    "Essays written by Allie Esslinger, plus studio notes researched and drafted with AI support. No hype, no futurism, just what holds up on a Tuesday morning.",
+    "Essays written by Allie Esslinger, plus studio notes researched and drafted with AI support. What holds up on a Tuesday morning.",
   alternates: { canonical: "/ideas/", types: FEED_ALTERNATE_TYPES },
 };
 
@@ -56,9 +56,9 @@ export default function ArticlesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Ideas"
-        title="Ideas."
-        lede="Essays written by Allie sit up top. Studio notes, researched and drafted with AI, fill the shelves below. No hype. Just some frameworks for how to think about AI when you're sifting through your inbox on any given Tuesday morning."
+        eyebrow="Essays"
+        title="Essays."
+        lede="Essays written by Allie sit up top. Studio notes, researched and drafted with AI, fill the shelves below. Frameworks for how to think about AI when you're sifting through your inbox on any given Tuesday morning."
       />
 
       {/* The hero tier is reserved for the founder's own writing. */}
@@ -130,7 +130,7 @@ export default function ArticlesPage() {
       {articles.length === 0 && (
         <section className="section">
           <div className="container">
-            <p className="lede">No articles yet. The first ones are being drafted.</p>
+            <p className="lede">No essays yet. The first ones are being drafted.</p>
           </div>
         </section>
       )}

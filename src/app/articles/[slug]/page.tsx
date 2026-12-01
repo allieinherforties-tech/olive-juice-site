@@ -19,7 +19,7 @@ export function generateStaticParams(): { slug: string }[] {
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   return {
-    title: "Ideas",
+    title: "Essays",
     alternates: { canonical: `/ideas/${slug}/`, types: FEED_ALTERNATE_TYPES },
   };
 }

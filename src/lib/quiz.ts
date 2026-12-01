@@ -84,7 +84,7 @@ const FRAMES: Record<FrameKey, Frame> = {
   "quiet-drift": {
     key: "quiet-drift",
     name: "Quiet drift.",
-    advice: "The risk isn't hype or resistance, it's nothing happening. Smallest possible start.",
+    advice: "The risk is nothing happening, not hype or resistance. Smallest possible start.",
   },
 };
 

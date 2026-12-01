@@ -4,7 +4,7 @@ import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 // The page moved to /ideas/. This shim keeps the old /articles/ URL working for
 // anyone who shared it before the rename; it canonicalizes to the new URL.
 export const metadata: Metadata = {
-  title: "Ideas",
+  title: "Essays",
   description: "Essays written by Allie Esslinger, plus studio notes researched and drafted with AI support.",
   alternates: { canonical: "/ideas/", types: FEED_ALTERNATE_TYPES },
 };

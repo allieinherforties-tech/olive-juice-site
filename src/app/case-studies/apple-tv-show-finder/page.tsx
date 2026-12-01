@@ -64,7 +64,7 @@ export default function AppleTvShowFinderCaseStudyPage() {
             <p>
               Every streaming platform answers a kid's show request the same way: an
               algorithm ranks a wall of posters, autoplay fills the silence, and the parent
-              supervises. Those systems optimize for watch time, because watch time is what
+              supervises. Those systems chase watch time, because watch time is what
               the platforms sell. User research from a previous kids-media strategy project
               named the gap in that deal: &ldquo;parents don&rsquo;t want more choice, they
               want more confidence in the choices presented.&rdquo;

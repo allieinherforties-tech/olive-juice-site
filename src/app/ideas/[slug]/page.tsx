@@ -97,7 +97,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           )}
 
           <p className="article-backlink">
-            <a href="/ideas/">More articles →</a>
+            <a href="/ideas/">More essays →</a>
           </p>
         </div>
       </section>

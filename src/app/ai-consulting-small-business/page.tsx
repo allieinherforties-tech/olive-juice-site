@@ -11,7 +11,7 @@ import { FEED_ALTERNATE_TYPES } from "@/lib/feed";
 export const metadata: Metadata = {
   title: "AI Consulting for Small Businesses",
   description:
-    "AI consulting for small businesses: one workflow, fixed scope, on the tools you already use. You keep the map of your workflows either way",
+    "AI consulting for small businesses: one workflow, fixed scope, on the tools you already use. You keep the map of your workflows either way.",
   alternates: {
     canonical: "/ai-consulting-small-business/",
     types: FEED_ALTERNATE_TYPES,
@@ -50,8 +50,9 @@ export default function AiConsultingSmallBusinessPage() {
             <p>
               Our first job is a solution to a nagging problem: a defined scope,
               set against a turnaround timeline, that gets you results before
-              you're asked to evaluate a transformation roadmap. The start
-              and end dates are agreed before any work begins.
+              you're asked to evaluate a transformation roadmap. The sprint is
+              $8,000 flat, one rate for nonprofits and SMBs alike, with the
+              start and end dates agreed before any work begins.
             </p>
             <p>
               A defined, paid starting point is a much smaller ask than
