@@ -3,7 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { INQUIRY_EVENT_ENDPOINT, SITE } from "@/content/site";
+import { QUIZ_EVENT_ENDPOINT, SITE } from "@/content/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font — no runtime request to Google.
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest('a[href="${SITE.bookingUrl}"]'):null;if(a){try{fetch(${JSON.stringify(
-              INQUIRY_EVENT_ENDPOINT,
+              QUIZ_EVENT_ENDPOINT,
             )},{method:"POST",headers:{"Content-Type":"application/json"},body:'{"event":"booking_click"}',keepalive:true})}catch(_){}}});`,
           }}
         />
