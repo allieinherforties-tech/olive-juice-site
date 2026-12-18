@@ -122,8 +122,12 @@ export default function Home() {
         skyline={skyline}
       >
         {headline ? <p className="invitation">{headline}</p> : null}
-        {isCatchUp && waiting.length > 1 ? (
-          <p className="remaining">{CATCH_UP.severalMissed}</p>
+        {isCatchUp ? (
+          catchUpCount(state, night) > 1 ? (
+            <p className="remaining">{CATCH_UP.severalMissed}</p>
+          ) : (
+            <p className="remaining">{CATCH_UP.oneMissedFollowUp}</p>
+          )
         ) : null}
         {action === "burn" || action === "catch-up" ? (
           <button
@@ -135,7 +139,9 @@ export default function Home() {
             {isCatchUp ? CATCH_UP.button : NIGHTLY.burnButton}
           </button>
         ) : null}
-        <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - burned))}</p>
+        <p className="remaining">
+          {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
+        </p>
       </WindowsillScene>
       {burning && waiting.length > 0 ? (
         <BurnOverlay
