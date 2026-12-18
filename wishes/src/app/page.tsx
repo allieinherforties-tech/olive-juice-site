@@ -23,6 +23,18 @@ import { LocalStorageRitualStore, useRitualStore } from "@/lib/store";
 
 const FIRST_BURN = new Date("2026-12-21T20:00:00Z");
 
+/**
+ * Gate-2 preview seam: `?night=N` overrides tonight's ritual night so the
+ * reveal and late-joiner states can be previewed before their date arrives.
+ * Absent or invalid, the real date rules.
+ */
+function previewNight(): number | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("night");
+  const n = raw === null ? NaN : Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
 export default function Home() {
   const store = useMemo(() => new LocalStorageRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
@@ -46,7 +58,7 @@ export default function Home() {
     );
   }
 
-  const night = ritualNight(new Date(), FIRST_BURN);
+  const night = previewNight() ?? ritualNight(new Date(), FIRST_BURN);
   const action = nextAction(state, night);
   const skyline = resolveSkyline(null); // D5 supplies the city key
   const waiting = waitingWishes(state);
