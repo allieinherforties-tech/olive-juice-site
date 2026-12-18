@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import WindowsillScene from "@/components/WindowsillScene";
 import { BIG_SKY, resolveSkyline } from "@/lib/skyline";
 import { emptyState } from "@/lib/ritual";
-import { LocalStorageRitualStore } from "@/lib/store";
+import { ApiRitualStore } from "@/lib/store";
 
 /**
  * The correction flow (spec D5): the surface-13 "Not my view" control opens
@@ -108,12 +108,26 @@ describe("Not my view correction flow", () => {
 });
 
 describe("correction persists", () => {
-  it("stores the picked city key through the store seam", () => {
-    const store = new LocalStorageRitualStore("wishes-13/test");
-    const state = { ...emptyState(), cityKey: BIG_SKY.id };
-    store.save(state);
-    // The page's onCityPick does exactly this: spread + overwrite.
-    store.save({ ...state, cityKey: "us-chicago" });
-    expect(store.load()?.cityKey).toBe("us-chicago");
+  it("sends the picked city key through the server-backed store seam", async () => {
+    // D3 replaced the localStorage store with ApiRitualStore: the
+    // correction reaches the server (participants.city_key), never a
+    // device-local copy. The client contract is: PUT carries the new key.
+    const calls: Array<{ url: string; init: RequestInit }> = [];
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ state: null }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const store = new ApiRitualStore();
+      const state = { ...emptyState(), cityKey: BIG_SKY.id };
+      await store.save({ ...state, cityKey: "us-chicago" });
+      const body = JSON.parse(String(calls[0].init.body)!) as {
+        state: { cityKey?: string };
+      };
+      expect(body.state.cityKey).toBe("us-chicago");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
