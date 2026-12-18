@@ -117,6 +117,43 @@ describe("burn transaction", () => {
   });
 });
 
+describe("seal transition", () => {
+  it("flips every writing wish to sealed, enabling burns and blocking edits", async () => {
+    const [a] = await seedParticipants();
+    await store.saveWish(a, 1, "first wish");
+    await store.saveWish(a, 2, "second wish");
+    await store.saveWish(a, 13, "the kept wish");
+
+    await store.sealWishes(a);
+
+    const wishes = await store.getWishes(a);
+    expect(wishes.map((w) => w.status)).toEqual([
+      "sealed",
+      "sealed",
+      "sealed",
+    ]);
+    // Sealed wishes burn cleanly (the D4 windowsill flow depends on this).
+    const burned = await store.burnWish(a, 1);
+    expect(burned.status).toBe("burned");
+    expect(burned.content).toBeNull();
+    // Edits are now rejected server-side.
+    await expect(store.saveWish(a, 2, "an edit after the seal")).rejects.toBeInstanceOf(
+      SealedWishError,
+    );
+  });
+
+  it("seals only the calling participant's writing wishes", async () => {
+    const [a, b] = await seedParticipants();
+    await store.saveWish(a, 1, "mine");
+    await store.saveWish(b, 1, "theirs");
+    await store.sealWishes(a);
+    const mine = await store.getWishes(a);
+    const theirs = await store.getWishes(b);
+    expect(mine[0].status).toBe("sealed");
+    expect(theirs[0].status).toBe("writing");
+  });
+});
+
 describe("sealed-wish rejection", () => {
   it("rejects edits through the store once sealed", async () => {
     const [a] = await seedParticipants();

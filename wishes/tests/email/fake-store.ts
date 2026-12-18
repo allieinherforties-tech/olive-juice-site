@@ -97,6 +97,10 @@ export class FakeWishStore implements WishStore {
     throw new Error("burnWish is not part of email-engine tests");
   }
 
+  async sealWishes(): Promise<void> {
+    throw new Error("sealWishes is not part of email-engine tests");
+  }
+
   async logSend(entry: SendLogRecord): Promise<void> {
     const found = this.sendLog.findIndex(
       (e) => e.participantId === entry.participantId && e.night === entry.night,

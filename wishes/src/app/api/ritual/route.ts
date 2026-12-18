@@ -129,6 +129,12 @@ export async function PUT(request: Request): Promise<NextResponse> {
         await store.saveRitualMeta(participantId, {
           sealedAt: incoming.sealedAt,
         });
+        // The seal persists server-side: wishes flip writing → sealed, so
+        // saveWish rejects edits and burnWish accepts burns from here on.
+        // Without this the bowl seals in ritual_state only and no wish is
+        // ever burnable — caught by the integrated E2E, not by either
+        // deliverable's own mocked-boundary tests.
+        await store.sealWishes(participantId);
       }
     } else {
       // Sealed: only burns and the reveal can land, validated against the

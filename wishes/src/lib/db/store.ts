@@ -84,6 +84,13 @@ export interface WishStore {
    */
   burnWish(participantId: string, ordinal: number): Promise<WishRecord>;
 
+  /**
+   * Seal the bowl (spec D4's seal transition): every writing wish flips to
+   * sealed in one transaction. After this, saveWish rejects edits and the
+   * immutability trigger (migration 0004) guards each row server-side.
+   */
+  sealWishes(participantId: string): Promise<void>;
+
   logSend(entry: SendLogRecord): Promise<void>;
 
   getSendLog(participantId: string): Promise<SendLogRecord[]>;
