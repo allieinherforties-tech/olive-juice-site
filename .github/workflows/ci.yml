@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+    # wishes/ has its own pipeline (wishes-ci.yml); don't rebuild the
+    # static marketing site for changes that only touch the ritual app.
+    paths-ignore:
+      - "wishes/**"
 
 permissions:
   contents: read

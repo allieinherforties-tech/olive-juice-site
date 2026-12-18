@@ -1,0 +1,35 @@
+name: Wishes CI
+
+on:
+  pull_request:
+    paths:
+      - "wishes/**"
+      - ".github/workflows/wishes-ci.yml"
+  push:
+    branches: [main, "feat/13-wishes"]
+    paths:
+      - "wishes/**"
+      - ".github/workflows/wishes-ci.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: wishes
+
+jobs:
+  typecheck-lint-build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wishes/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run test

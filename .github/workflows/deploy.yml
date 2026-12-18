@@ -3,6 +3,9 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
+    # wishes/ deploys to Vercel, not GitHub Pages; root deploys ignore it.
+    paths-ignore:
+      - "wishes/**"
   workflow_dispatch:
 
 permissions:
