@@ -15,6 +15,8 @@ export interface ParticipantRecord {
   timezone: string;
   cityKey: string;
   createdAt: Date;
+  /** Set when the participant stops the nightly emails; wishes are untouched. */
+  unsubscribedAt: Date | null;
 }
 
 export interface WishRecord {
@@ -44,6 +46,18 @@ export interface WishStore {
 
   getParticipant(id: string): Promise<ParticipantRecord | null>;
 
+  /** Lookup by email — the magic-link fallback screen's send path. */
+  getParticipantByEmail(email: string): Promise<ParticipantRecord | null>;
+
+  /** Every participant — the nightly cron's enumeration (spec D6). */
+  listParticipants(): Promise<ParticipantRecord[]>;
+
+  /**
+   * Pause or resume the nightly emails. Wishes, stars, and send history
+   * are untouched — unsubscribe stops the bell, nothing else.
+   */
+  setUnsubscribedAt(id: string, at: Date | null): Promise<void>;
+
   /** Write one wish (ordinal 1–13). Throws if the wish is already sealed. */
   saveWish(
     participantId: string,
@@ -64,6 +78,17 @@ export interface WishStore {
   logSend(entry: SendLogRecord): Promise<void>;
 
   getSendLog(participantId: string): Promise<SendLogRecord[]>;
+
+  /**
+   * Claim a night's deep link for single use (spec D6): sets link_used_at
+   * only when it is still null, atomically. Resolves true when this call
+   * won the claim; false means the link was already used.
+   */
+  markDeepLinkUsed(
+    participantId: string,
+    night: number,
+    usedAt: Date,
+  ): Promise<boolean>;
 
   /**
    * Delete everything about a participant — wishes, send-log entries, the

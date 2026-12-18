@@ -1,0 +1,166 @@
+import {
+  EMAIL_BUTTONS,
+  EMAIL_FOOTER,
+  MAGIC_LINK_COPY,
+  type EmailCopy,
+  type NamedCopy,
+  nightlyEmail,
+  personalize,
+  revealEmail,
+} from "./copy";
+
+/**
+ * Rendered email templates (spec D6). Every template takes only copy,
+ * a name, and links — never wish content. The no-wish-content guarantee
+ * is enforced by construction here (the parameter types admit no wish
+ * text) and asserted in tests.
+ */
+
+export interface RenderedEmail {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+export interface TemplateLinks {
+  /** Base URL, e.g. https://wishes.olivejuice.digital (no trailing slash). */
+  baseUrl: string;
+  deepLinkToken: string;
+  unsubscribeToken: string;
+}
+
+function renderHtml(opts: {
+  body: string;
+  buttonLabel: string;
+  buttonUrl: string;
+  unsubscribeUrl: string;
+}): string {
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1026;padding:32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
+          <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
+            ${escapeHtml(opts.body).replace(/\n/g, "<br />")}
+          </td></tr>
+          <tr><td style="padding-top:24px;" align="center">
+            <a href="${opts.buttonUrl}" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">${escapeHtml(opts.buttonLabel)}</a>
+          </td></tr>
+          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
+            <p style="margin:0 0 8px;">${escapeHtml(EMAIL_FOOTER.why)}</p>
+            <p style="margin:0 0 8px;"><a href="${opts.unsubscribeUrl}" style="color:#8b93b8;">${escapeHtml(EMAIL_FOOTER.unsubscribe)}</a></p>
+            <p style="margin:0;">${escapeHtml(EMAIL_FOOTER.credit)}</p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>`;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/**
+ * Pick the deck's with-name variant when the participant gave a name;
+ * otherwise the base copy. Subjects never carry the name (deck note:
+ * "adding the name to subjects is Allie's call" — her call is pending, so
+ * subjects stay base).
+ */
+function pick(copy: NamedCopy, firstName: string | null): EmailCopy {
+  if (firstName && copy.named) {
+    return { subject: copy.named.subject, body: copy.named.body };
+  }
+  return copy.base;
+}
+
+/** Nights 1–12. */
+export function renderNightlyEmail(opts: {
+  night: number;
+  firstName: string | null;
+  links: TemplateLinks;
+  /** Prepended when the participant is behind (deck surface 6). */
+  catchUpLine?: string | null;
+}): RenderedEmail {
+  const copy = pick(nightlyEmail(opts.night), opts.firstName);
+  return renderWithButtons({
+    copy,
+    firstName: opts.firstName,
+    buttonLabel: EMAIL_BUTTONS.nightly,
+    links: opts.links,
+    catchUpLine: opts.catchUpLine,
+  });
+}
+
+/** Night 13 — the reveal. */
+export function renderRevealEmail(opts: {
+  firstName: string | null;
+  links: TemplateLinks;
+  /** Prepended when the participant is behind (deck surface 6). */
+  catchUpLine?: string | null;
+}): RenderedEmail {
+  const copy = pick(revealEmail(), opts.firstName);
+  return renderWithButtons({
+    copy,
+    firstName: opts.firstName,
+    buttonLabel: EMAIL_BUTTONS.reveal,
+    links: opts.links,
+    catchUpLine: opts.catchUpLine,
+  });
+}
+
+/**
+ * The magic-link fallback (deck surface 11): the one-field screen's email.
+ * The link opens the ritual authenticated, same deep-link seam as the
+ * nightly email. Carries the same footer and unsubscribe control.
+ */
+export function renderMagicLinkEmail(opts: {
+  links: TemplateLinks;
+}): RenderedEmail {
+  const { baseUrl, deepLinkToken, unsubscribeToken } = opts.links;
+  const body = MAGIC_LINK_COPY.sent;
+  const buttonUrl = `${baseUrl}/ritual?token=${deepLinkToken}`;
+  const unsubscribeUrl = `${baseUrl}/api/unsubscribe?token=${unsubscribeToken}`;
+  return {
+    subject: MAGIC_LINK_COPY.subject,
+    html: renderHtml({
+      body,
+      buttonLabel: MAGIC_LINK_COPY.button,
+      buttonUrl,
+      unsubscribeUrl,
+    }),
+    text: `${body}\n\n${MAGIC_LINK_COPY.button}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+  };
+}
+
+function renderWithButtons(opts: {
+  copy: EmailCopy;
+  firstName: string | null;
+  buttonLabel: string;
+  links: TemplateLinks;
+  catchUpLine?: string | null;
+}): RenderedEmail {
+  const { baseUrl, deepLinkToken, unsubscribeToken } = opts.links;
+  const deckBody = personalize(opts.copy, opts.firstName);
+  const body = opts.catchUpLine
+    ? `${opts.catchUpLine}\n\n${deckBody}`
+    : deckBody;
+  const buttonUrl = `${baseUrl}/ritual?token=${deepLinkToken}`;
+  const unsubscribeUrl = `${baseUrl}/api/unsubscribe?token=${unsubscribeToken}`;
+  return {
+    subject: opts.copy.subject,
+    html: renderHtml({
+      body,
+      buttonLabel: opts.buttonLabel,
+      buttonUrl,
+      unsubscribeUrl,
+    }),
+    text: `${body}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+  };
+}
