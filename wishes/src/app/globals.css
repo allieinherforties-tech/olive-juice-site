@@ -17,6 +17,10 @@
   --flame-core: #f67907;
   --flame-warm: #e8821e;
   --ember: #b3122e;
+  /* Reveal accent: violet on night (large text only); deep gold on light,
+     where violet fails on paper. */
+  --reveal-accent: #7b5aa6;
+  --text: #f5f2ec;
 
   color-scheme: dark;
 }
@@ -29,6 +33,8 @@
     --moon: #3a3a55;
     /* gold + night-ink pairing is kept in both modes (8.11:1) */
     --gold-deep: #8a6a0e;
+    --reveal-accent: #8a6a0e;
+    --text: #1a1a2e;
 
     color-scheme: light;
   }
@@ -42,7 +48,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--sky-base);
-  color: var(--paper);
+  color: var(--text);
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -81,4 +87,17 @@ button {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* Windowsill copy, used by the page orchestrator across screens. */
+.invitation {
+  font-style: italic;
+  color: var(--text);
+  margin: 0;
+}
+
+.remaining {
+  color: var(--moon);
+  font-size: 0.9rem;
+  margin: 0;
 }

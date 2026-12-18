@@ -14,11 +14,11 @@
   margin: 0;
 }
 
-/* Violet is the reveal register: large display text only (3.13:1 on night). */
+/* Reveal register: violet on night, deep gold on light — large text only. */
 .wishText {
   font-size: clamp(1.3rem, 4vw, 1.8rem);
   font-style: italic;
-  color: var(--violet);
+  color: var(--reveal-accent);
   margin: 0;
   max-width: 30rem;
 }
