@@ -94,6 +94,15 @@ export class PostgresWishStore implements WishStore {
   }
 
   async ensureAuthUser(email: string): Promise<string> {
+    // Select-first: the local shim's auth.users predates the unique-email
+    // index for pre-existing rows, so a bare insert-or-get can mint a
+    // duplicate identity and trip the participants unique-email
+    // constraint. Supabase's own auth.users is unique on email already.
+    const existing = await this.pool.query<{ id: string }>(
+      "select id from auth.users where lower(email) = lower($1)",
+      [email],
+    );
+    if (existing.rows[0]) return existing.rows[0].id;
     const inserted = await this.pool.query<{ id: string }>(
       `insert into auth.users (email) values ($1)
        on conflict do nothing
@@ -101,14 +110,14 @@ export class PostgresWishStore implements WishStore {
       [email],
     );
     if (inserted.rows[0]) return inserted.rows[0].id;
-    const existing = await this.pool.query<{ id: string }>(
+    const raced = await this.pool.query<{ id: string }>(
       "select id from auth.users where lower(email) = lower($1)",
       [email],
     );
-    if (!existing.rows[0]) {
+    if (!raced.rows[0]) {
       throw new Error(`auth user for ${email} could not be created or found`);
     }
-    return existing.rows[0].id;
+    return raced.rows[0].id;
   }
 
   async setUnsubscribedAt(id: string, at: Date | null): Promise<void> {
