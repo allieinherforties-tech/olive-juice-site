@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type {
   ParticipantRecord,
   SendLogRecord,
@@ -59,6 +60,22 @@ export class FakeWishStore implements WishStore {
     return null;
   }
 
+  async setParticipantCityKey(id: string, cityKey: string): Promise<void> {
+    const p = this.participants.get(id);
+    if (p) this.participants.set(id, { ...p, cityKey });
+  }
+
+  async ensureAuthUser(email: string): Promise<string> {
+    // Locally, identity rows come only from tests seeding auth.users; the
+    // signup path creates one on demand, same contract as Postgres.
+    const lower = email.toLowerCase();
+    for (const [id, p] of this.participants) {
+      if (p.email.toLowerCase() === lower) return id;
+    }
+    const id = `auth-${randomUUID()}`;
+    return id;
+  }
+
   async listParticipants(): Promise<ParticipantRecord[]> {
     return [...this.participants.values()];
   }
@@ -107,5 +124,39 @@ export class FakeWishStore implements WishStore {
 
   async deleteParticipant(): Promise<boolean> {
     throw new Error("deleteParticipant is not part of email-engine tests");
+  }
+
+  ritualMeta = new Map<string, { sealedAt: Date | null; revealedOrdinal: number | null }>();
+
+  async getRitualMeta(participantId: string): Promise<{
+    sealedAt: Date | null;
+    revealedOrdinal: number | null;
+  }> {
+    return this.ritualMeta.get(participantId) ?? {
+      sealedAt: null,
+      revealedOrdinal: null,
+    };
+  }
+
+  async saveRitualMeta(
+    participantId: string,
+    meta: { sealedAt?: string | null; revealedOrdinal?: number | null },
+  ): Promise<void> {
+    const current = this.ritualMeta.get(participantId) ?? {
+      sealedAt: null,
+      revealedOrdinal: null,
+    };
+    this.ritualMeta.set(participantId, {
+      sealedAt:
+        meta.sealedAt !== undefined
+          ? meta.sealedAt
+            ? new Date(meta.sealedAt)
+            : current.sealedAt
+          : current.sealedAt,
+      revealedOrdinal:
+        meta.revealedOrdinal !== undefined
+          ? meta.revealedOrdinal
+          : current.revealedOrdinal,
+    });
   }
 }
