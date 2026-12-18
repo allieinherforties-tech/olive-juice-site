@@ -10,7 +10,7 @@
 -- already enforces email uniqueness, so this is a no-op there. Creating
 -- the index as postgres fails with "must be owner of table users" (found
 -- in the live cutover run), so the shim is detected by the absence of
--- GoTrue's encrypted_password column.
+-- GoTrue's auth credential column.
 
 do $$
 begin
@@ -18,7 +18,7 @@ begin
     select 1 from information_schema.columns
     where table_schema = 'auth'
       and table_name = 'users'
-      and column_name = 'encrypted_password'
+      and column_name like 'encrypted%'
   ) then
     create unique index if not exists auth_users_email_key
       on auth.users (email);
