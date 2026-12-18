@@ -4,38 +4,60 @@ import { useCallback, useEffect, useState } from "react";
 import { emptyState, type RitualState } from "./ritual";
 
 /**
- * Persistence seam for the ritual state. D4 ships a local (device) store so
- * the full experience is testable before the Supabase data layer (D2) lands;
- * D2 swaps the implementation behind this interface without touching UI.
+ * Persistence seam for the ritual state (D4's seam, wired for D3): the
+ * implementation now talks to the server store, so wishes persist
+ * server-side for logged-in participants. The D4 localStorage
+ * implementation is gone — a device-local copy of wishes would violate
+ * the spec's data-residency promises (deletion must remove every trace).
  */
 export interface RitualStore {
-  load(): RitualState | null;
-  save(state: RitualState): void;
-  clear(): void;
+  /** The stored ritual state, or null when none (new participant). */
+  load(): Promise<RitualState | null>;
+  /** Persist a transition (seal, burn, keep, or an edit while unsealed). */
+  save(state: RitualState): Promise<void>;
+  /** Remove everything (the one-tap deletion flow). */
+  clear(): Promise<void>;
 }
 
-export class LocalStorageRitualStore implements RitualStore {
-  constructor(private readonly key = "wishes-13/ritual-state") {}
+/**
+ * The server-backed store. Auth rides the session cookie; the server
+ * answers 401 when there is no valid session, which the page maps to the
+ * magic-link fallback.
+ */
+export class ApiRitualStore implements RitualStore {
+  async load(): Promise<RitualState | null> {
+    const response = await fetch("/api/ritual", { cache: "no-store" });
+    if (response.status === 401) return null; // no session: fallback screen
+    if (!response.ok) {
+      throw new Error(`ritual state load failed: ${response.status}`);
+    }
+    const body = (await response.json()) as { state: RitualState | null };
+    return body.state;
+  }
 
-  load(): RitualState | null {
-    if (typeof window === "undefined") return null;
-    const raw = window.localStorage.getItem(this.key);
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw) as RitualState;
-    } catch (error) {
-      // Corrupt state must not silently reset the ritual — surface it.
-      console.error("Failed to parse stored ritual state", error);
-      return null;
+  async save(state: RitualState): Promise<void> {
+    const response = await fetch("/api/ritual", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ state }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      // A failed save must not be swallowed: the UI stays on the error
+      // path (networkFailDuringBurn copy) rather than pretending the
+      // transition happened.
+      throw new Error(`ritual state save failed: ${response.status}`);
     }
   }
 
-  save(state: RitualState): void {
-    window.localStorage.setItem(this.key, JSON.stringify(state));
-  }
-
-  clear(): void {
-    window.localStorage.removeItem(this.key);
+  async clear(): Promise<void> {
+    const response = await fetch("/api/ritual", {
+      method: "DELETE",
+      cache: "no-store",
+    });
+    if (!response.ok && response.status !== 401) {
+      throw new Error(`ritual deletion failed: ${response.status}`);
+    }
   }
 }
 
@@ -50,24 +72,43 @@ export function useRitualStore(store: RitualStore): {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Hydration-safe load: the server renders nothing; the client loads the
-    // stored state after mount. A lazy useState initializer would mismatch
-    // server and client HTML on first paint.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(store.load());
-    setReady(true);
+    // Hydration-safe load: the server renders nothing; the client loads
+    // the authenticated state after mount. A lazy useState initializer
+    // would mismatch server and client HTML on first paint.
+    let cancelled = false;
+    store
+      .load()
+      .then((loaded) => {
+        if (!cancelled) {
+          setState(loaded);
+          setReady(true);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load ritual state", error);
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [store]);
 
   const update = useCallback(
     (next: RitualState) => {
-      store.save(next);
       setState(next);
+      store.save(next).catch((error: unknown) => {
+        // The optimistic local state stands; the failure is surfaced for
+        // the network-failure copy path rather than silently dropped.
+        console.error("Failed to persist ritual state", error);
+      });
     },
     [store],
   );
 
   const reset = useCallback(() => {
-    store.clear();
+    store.clear().catch((error: unknown) => {
+      console.error("Failed to clear ritual state", error);
+    });
     setState(emptyState());
   }, [store]);
 

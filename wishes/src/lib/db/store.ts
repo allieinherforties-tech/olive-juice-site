@@ -48,6 +48,15 @@ export interface WishStore {
 
   /** Lookup by email — the magic-link fallback screen's send path. */
   getParticipantByEmail(email: string): Promise<ParticipantRecord | null>;
+  /** Persist a one-tap skyline correction (spec D5). */
+  setParticipantCityKey(id: string, cityKey: string): Promise<void>;
+
+  /**
+   * Ensure an auth identity exists for the email and return its id — the
+   * key participants rows are keyed on (D2). Supabase cutover maps this
+   * to supabase.auth.admin.createUser; locally it inserts the shim row.
+   */
+  ensureAuthUser(email: string): Promise<string>;
 
   /** Every participant — the nightly cron's enumeration (spec D6). */
   listParticipants(): Promise<ParticipantRecord[]>;
@@ -95,6 +104,21 @@ export interface WishStore {
    * participant row — in one transaction. Resolves true if any row existed.
    */
   deleteParticipant(id: string): Promise<boolean>;
+
+  /**
+   * Ritual meta beyond the wishes themselves: when the bowl sealed, and
+   * which wish the reveal kept. Nulls when nothing is recorded yet.
+   */
+  getRitualMeta(
+    participantId: string,
+  ): Promise<{ sealedAt: Date | null; revealedOrdinal: number | null }>;
+
+  /** Persist ritual meta. Null keys leave the stored value unchanged —
+   *  the seal never unseals and the reveal is never un-kept. */
+  saveRitualMeta(
+    participantId: string,
+    meta: { sealedAt?: string | null; revealedOrdinal?: number | null },
+  ): Promise<void>;
 }
 
 /** The SENDING_ENABLED gate (spec invariant): defaults false. Nothing sends while it is false. */

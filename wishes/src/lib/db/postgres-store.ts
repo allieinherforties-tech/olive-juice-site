@@ -86,6 +86,31 @@ export class PostgresWishStore implements WishStore {
     return result.rows[0] ? toParticipant(result.rows[0]) : null;
   }
 
+  async setParticipantCityKey(id: string, cityKey: string): Promise<void> {
+    await this.pool.query("update participants set city_key = $2 where id = $1", [
+      id,
+      cityKey,
+    ]);
+  }
+
+  async ensureAuthUser(email: string): Promise<string> {
+    const inserted = await this.pool.query<{ id: string }>(
+      `insert into auth.users (email) values ($1)
+       on conflict do nothing
+       returning id`,
+      [email],
+    );
+    if (inserted.rows[0]) return inserted.rows[0].id;
+    const existing = await this.pool.query<{ id: string }>(
+      "select id from auth.users where lower(email) = lower($1)",
+      [email],
+    );
+    if (!existing.rows[0]) {
+      throw new Error(`auth user for ${email} could not be created or found`);
+    }
+    return existing.rows[0].id;
+  }
+
   async setUnsubscribedAt(id: string, at: Date | null): Promise<void> {
     await this.pool.query(
       "update participants set unsubscribed_at = $2 where id = $1",
@@ -212,8 +237,8 @@ export class PostgresWishStore implements WishStore {
     const client = await this.pool.connect();
     try {
       await client.query("begin");
-      // wishes and send_log cascade from participants, so one delete
-      // removes every trace in one transaction.
+      // wishes, ritual_state, and send_log cascade from participants, so
+      // one delete removes every trace in one transaction.
       const result = await client.query(
         "delete from participants where id = $1",
         [id],
@@ -226,6 +251,41 @@ export class PostgresWishStore implements WishStore {
     } finally {
       client.release();
     }
+  }
+
+  async getRitualMeta(
+    participantId: string,
+  ): Promise<{ sealedAt: Date | null; revealedOrdinal: number | null }> {
+    const result = await this.pool.query<{
+      sealed_at: Date | null;
+      revealed_ordinal: number | null;
+    }>(
+      "select sealed_at, revealed_ordinal from ritual_state where participant_id = $1",
+      [participantId],
+    );
+    const row = result.rows[0];
+    return {
+      sealedAt: row?.sealed_at ? new Date(row.sealed_at) : null,
+      revealedOrdinal: row?.revealed_ordinal ?? null,
+    };
+  }
+
+  async saveRitualMeta(
+    participantId: string,
+    meta: { sealedAt?: string | null; revealedOrdinal?: number | null },
+  ): Promise<void> {
+    // Null keys keep the stored value: the seal never unseals and the
+    // revealed wish is never un-kept — there is no clear path.
+    await this.pool.query(
+      `insert into ritual_state (participant_id, sealed_at, revealed_ordinal)
+       values ($1, $2::timestamptz, $3::smallint)
+       on conflict (participant_id) do update set
+         sealed_at = coalesce(excluded.sealed_at, ritual_state.sealed_at),
+         revealed_ordinal = coalesce(
+           excluded.revealed_ordinal, ritual_state.revealed_ordinal),
+         updated_at = now()`,
+      [participantId, meta.sealedAt ?? null, meta.revealedOrdinal ?? null],
+    );
   }
 }
 

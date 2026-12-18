@@ -14,14 +14,14 @@ import {
   applySeal,
   BURN_NIGHTS,
   catchUpCount,
-  emptyState,
   keptWish,
   nextAction,
   waitingWishes,
   type RitualState,
 } from "@/lib/ritual";
 import { resolveSkyline } from "@/lib/skyline";
-import { LocalStorageRitualStore, useRitualStore } from "@/lib/store";
+import { ApiRitualStore, useRitualStore } from "@/lib/store";
+import { MAGIC_LINK, SIGNUP } from "@/lib/copy";
 
 const FIRST_BURN = new Date("2026-12-21T20:00:00Z");
 
@@ -38,27 +38,65 @@ function previewNight(): number | null {
 }
 
 export default function Home() {
-  const store = useMemo(() => new LocalStorageRitualStore(), []);
+  // Server-backed persistence (D3): wishes live behind the authenticated
+  // WishStore; a 401 load lands on the welcome/fallback flow.
+  const store = useMemo(() => new ApiRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
   const [burning, setBurning] = useState(false);
   /** True between folding the bowl and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
+  /** Signup sent: the key email is on its way (or staged for preview). */
+  const [signup, setSignup] = useState<{ previewLink: string | null } | null>(
+    null,
+  );
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
   if (!state) {
+    if (signup) {
+      return (
+        <main className="welcome">
+          <h1 className="headline">{MAGIC_LINK.sentConfirmation}</h1>
+          {signup.previewLink ? (
+            // Staging-only (RITUAL_PREVIEW_LINKS=true): the key link rides
+            // the response so the flow is walkable before Resend exists.
+            <a className="btn-gold" href={signup.previewLink}>
+              Open tonight&rsquo;s ritual
+            </a>
+          ) : null}
+        </main>
+      );
+    }
     return (
       <WelcomeScreen
         lateJoiner={ritualNight(new Date(), FIRST_BURN) >= 1}
         onSubmit={(firstName, email) => {
           void (async () => {
-            // Coarse city key only (spec D5): the server resolves the
-            // edge's IP-derived geo headers; the raw IP never reaches the
-            // client or the database. When D3 wires signup to the server,
-            // this key lands in upsertParticipant's city_key.
+            // Coarse city key only (spec D5): the client asks the server's
+            // /api/city for the edge-resolved key, and signup persists it
+            // on the participant record. The raw IP never reaches the
+            // client or the database.
             const cityKey = await fetchCityKey();
-            update({ ...emptyState(), firstName, cityKey });
-            void email; // email identity lands with the D3 auth flow
+            fetch("/api/auth/signup", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                firstName,
+                email,
+                cityKey,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+              }),
+            })
+              .then(async (response) => {
+                if (!response.ok) throw new Error(`signup failed: ${response.status}`);
+                const body = (await response.json()) as { previewLink?: string };
+                setSignup({ previewLink: body.previewLink ?? null });
+              })
+              .catch((error: unknown) => {
+                // Surfaced, not swallowed: the welcome form stays usable.
+                console.error("Signup failed", error);
+                window.alert(SIGNUP.emailLabel);
+              });
           })();
         }}
       />
