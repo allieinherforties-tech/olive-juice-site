@@ -12,6 +12,7 @@ import {
   applyBurn,
   applySeal,
   BURN_NIGHTS,
+  catchUpCount,
   emptyState,
   keptWish,
   nextAction,
