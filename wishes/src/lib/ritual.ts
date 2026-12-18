@@ -17,6 +17,12 @@ export interface RitualState {
   burnedOrdinals: number[];
   /** Ordinal of the kept (13th) wish once revealed. */
   revealedOrdinal: number | null;
+  /**
+   * Coarse city key for the skyline view (spec D5). Resolved once from
+   * IP-derived geo headers at signup, corrected via the one-tap picker.
+   * Null (pre-D5 stored states, resolution failure) means Big Sky.
+   */
+  cityKey: string | null;
 }
 
 export const BURN_NIGHTS = NIGHT_COUNT - 1; // 12
@@ -28,6 +34,7 @@ export function emptyState(): RitualState {
     sealedAt: null,
     burnedOrdinals: [],
     revealedOrdinal: null,
+    cityKey: null,
   };
 }
 

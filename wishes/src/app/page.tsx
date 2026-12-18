@@ -7,6 +7,7 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
+import { fetchCityKey } from "@/lib/cityClient";
 import { isRevealOpen, ritualNight } from "@/lib/nights";
 import {
   applyBurn,
@@ -50,10 +51,15 @@ export default function Home() {
       <WelcomeScreen
         lateJoiner={ritualNight(new Date(), FIRST_BURN) >= 1}
         onSubmit={(firstName, email) => {
-          // D3/D2 replace this with magic-link signup + server persistence;
-          // D4 keeps the journey local so the full flow is testable.
-          update({ ...emptyState(), firstName });
-          void email; // email identity lands with the D3 auth flow
+          void (async () => {
+            // Coarse city key only (spec D5): the server resolves the
+            // edge's IP-derived geo headers; the raw IP never reaches the
+            // client or the database. When D3 wires signup to the server,
+            // this key lands in upsertParticipant's city_key.
+            const cityKey = await fetchCityKey();
+            update({ ...emptyState(), firstName, cityKey });
+            void email; // email identity lands with the D3 auth flow
+          })();
         }}
       />
     );
@@ -61,7 +67,7 @@ export default function Home() {
 
   const night = previewNight() ?? ritualNight(new Date(), FIRST_BURN);
   const action = nextAction(state, night);
-  const skyline = resolveSkyline(null); // D5 supplies the city key
+  const skyline = resolveSkyline(state.cityKey ?? null);
   const waiting = waitingWishes(state);
   const burned = state.burnedOrdinals.length;
 
@@ -121,6 +127,11 @@ export default function Home() {
         burnedCount={burned}
         foldedCount={waiting.length}
         skyline={skyline}
+        onCityPick={(cityKey) => {
+          // Correction persists through the store (the participant record
+          // seam); the scene re-renders against the new city key.
+          update({ ...state, cityKey });
+        }}
       >
         {headline ? <p className="invitation">{headline}</p> : null}
         {isCatchUp ? (

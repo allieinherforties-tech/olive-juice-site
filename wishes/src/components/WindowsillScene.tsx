@@ -1,11 +1,21 @@
 import type { Skyline } from "@/lib/skyline";
+import { starSeed } from "@/lib/skyline";
+import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
 
-/** Deterministic star positions for a burned count, spread across the sky. */
-function starPositions(count: number): { left: string; top: string }[] {
-  return Array.from({ length: count }, (_, i) => ({
-    left: `${8 + ((i * 37) % 84)}%`,
-    top: `${10 + ((i * 53) % 62)}%`,
+/** Deterministic star positions for a burned count, spread across the sky.
+ *  Seeded by the city key so each view has its own arrangement. */
+function starPositions(
+  count: number,
+  seed: number,
+): { left: string; top: string }[] {
+  // Lehmer LCG: same count + seed, same sky — no hydration surprises.
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: count }, () => ({
+    left: `${(8 + next() * 84).toFixed(2)}%`,
+    top: `${(10 + next() * 62).toFixed(2)}%`,
   }));
 }
 
@@ -15,6 +25,8 @@ interface WindowsillSceneProps {
   /** The 13th slip glows instead of burning on reveal night. */
   revealGlow?: boolean;
   skyline: Skyline;
+  /** Presence of the handler renders the surface-13 correction control. */
+  onCityPick?: (cityKey: string) => void;
   children?: React.ReactNode;
 }
 
@@ -27,6 +39,7 @@ export default function WindowsillScene({
   foldedCount,
   revealGlow = false,
   skyline,
+  onCityPick,
   children,
 }: WindowsillSceneProps) {
   return (
@@ -37,7 +50,7 @@ export default function WindowsillScene({
         aria-label={`Night sky through the window with ${burnedCount} stars, view of ${skyline.label}`}
       >
         <div className={styles.sky}>
-          {starPositions(burnedCount).map((pos, i) => (
+          {starPositions(burnedCount, starSeed(skyline.id)).map((pos, i) => (
             <span
               key={i}
               className={styles.star}
@@ -48,7 +61,23 @@ export default function WindowsillScene({
             </span>
           ))}
         </div>
+        {skyline.silhouette.length > 0 ? (
+          <div className={styles.skyline} aria-hidden="true">
+            {skyline.silhouette.map((height, i) => (
+              <span
+                key={i}
+                className={styles.building}
+                style={{ height: `${(height * 100).toFixed(1)}%` }}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
+      {onCityPick ? (
+        <div className={styles.viewRow}>
+          <SkylinePicker currentId={skyline.id} onPick={onCityPick} />
+        </div>
+      ) : null}
       <div className={styles.sill} />
       <div className={styles.bowlRow}>
         <div className={styles.bowl} aria-hidden="true">

@@ -43,8 +43,36 @@
   }
 }
 
-/* Big Sky fallback: wide-open dark sky, no rooftops. D5 adds city silhouettes
-   behind the Skyline interface as a layered skyline element. */
+/* Big Sky fallback: wide-open dark sky, no rooftops. A city key renders the
+   silhouette layer below. */
+
+.skyline {
+  position: absolute;
+  inset: auto 0 0 0;
+  /* Explicit height: the buildings are % children, and a % height on an
+     auto-height parent collapses to zero. */
+  height: 65%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+/* Decorative silhouette only: sky-deep fill on the night gradient, never
+   text, so it sits below the token artifact's text pairings. */
+.building {
+  flex: 1;
+  background: var(--sky-deep);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+.viewRow {
+  display: flex;
+  justify-content: flex-end;
+  width: min(92vw, 560px);
+  margin-top: 6px;
+}
 
 .sill {
   width: min(94vw, 600px);
