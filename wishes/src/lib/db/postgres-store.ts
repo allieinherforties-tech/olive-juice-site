@@ -1,0 +1,265 @@
+import { Pool } from "pg";
+import { decryptWishContent, encryptWishContent } from "./encryption";
+import type {
+  ParticipantRecord,
+  SendLogRecord,
+  WishRecord,
+  WishStatus,
+  WishStore,
+} from "./store";
+
+/**
+ * Postgres implementation of WishStore — the Supabase adapter from the
+ * spec's risk plan. Supabase Postgres and local Postgres speak the same
+ * SQL (the auth shim in migration 0002 covers the local case), so this one
+ * implementation serves both; cutover is a DATABASE_URL env change.
+ */
+
+const STATUSES: WishStatus[] = ["writing", "sealed", "burned", "kept"];
+
+export class PostgresWishStore implements WishStore {
+  private readonly pool: Pool;
+
+  constructor(connectionString: string) {
+    this.pool = new Pool({ connectionString, max: 5 });
+  }
+
+  async close(): Promise<void> {
+    await this.pool.end();
+  }
+
+  async upsertParticipant(participant: {
+    id: string;
+    email: string;
+    firstName: string | null;
+    timezone: string;
+    cityKey: string;
+  }): Promise<ParticipantRecord> {
+    const result = await this.pool.query<{
+      id: string;
+      email: string;
+      first_name: string | null;
+      timezone: string;
+      city_key: string;
+      created_at: Date;
+    }>(
+      `insert into participants (id, email, first_name, timezone, city_key)
+       values ($1, $2, $3, $4, $5)
+       on conflict (id) do update set
+         email = excluded.email,
+         first_name = excluded.first_name,
+         timezone = excluded.timezone,
+         city_key = excluded.city_key
+       returning *`,
+      [
+        participant.id,
+        participant.email,
+        participant.firstName,
+        participant.timezone,
+        participant.cityKey,
+      ],
+    );
+    return toParticipant(result.rows[0]);
+  }
+
+  async getParticipant(id: string): Promise<ParticipantRecord | null> {
+    const result = await this.pool.query<ParticipantRow>(
+      "select * from participants where id = $1",
+      [id],
+    );
+    return result.rows[0] ? toParticipant(result.rows[0]) : null;
+  }
+
+  async saveWish(
+    participantId: string,
+    ordinal: number,
+    content: string,
+  ): Promise<WishRecord> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("begin");
+      const existing = await client.query<{ status: WishStatus }>(
+        "select status from wishes where participant_id = $1 and ordinal = $2 for update",
+        [participantId, ordinal],
+      );
+      if (existing.rows[0] && existing.rows[0].status !== "writing") {
+        throw new SealedWishError(ordinal, existing.rows[0].status);
+      }
+      const inserted = await client.query<WishRow>(
+        `insert into wishes (participant_id, ordinal, content_encrypted, status)
+         values ($1, $2, $3, 'writing')
+         on conflict (participant_id, ordinal) do update set
+           content_encrypted = excluded.content_encrypted,
+           updated_at = now()
+         returning *`,
+        [participantId, ordinal, encryptWishContent(content)],
+      );
+      await client.query("commit");
+      return toWish(inserted.rows[0]);
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async getWishes(participantId: string): Promise<WishRecord[]> {
+    const result = await this.pool.query<WishRow>(
+      "select * from wishes where participant_id = $1 order by ordinal",
+      [participantId],
+    );
+    return result.rows.map(toWish);
+  }
+
+  async burnWish(participantId: string, ordinal: number): Promise<WishRecord> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("begin");
+      // One statement, one transaction: the row flips to burned and its
+      // content is nulled together — after commit, the text no longer
+      // exists server-side.
+      const result = await client.query<WishRow>(
+        `update wishes
+         set status = 'burned',
+             content_encrypted = null,
+             burned_at = now(),
+             updated_at = now()
+         where participant_id = $1 and ordinal = $2
+           and status in ('writing', 'sealed')
+         returning *`,
+        [participantId, ordinal],
+      );
+      if (!result.rows[0]) {
+        const current = await client.query<{ status: WishStatus }>(
+          "select status from wishes where participant_id = $1 and ordinal = $2",
+          [participantId, ordinal],
+        );
+        const status = current.rows[0]?.status ?? "missing";
+        await client.query("rollback");
+        throw new BurnError(ordinal, status);
+      }
+      await client.query("commit");
+      return toWish(result.rows[0]);
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async logSend(entry: SendLogRecord): Promise<void> {
+    await this.pool.query(
+      `insert into send_log (night, participant_id, sent_at, status)
+       values ($1, $2, $3, $4)
+       on conflict (night, participant_id) do update set
+         sent_at = excluded.sent_at,
+         status = excluded.status`,
+      [entry.night, entry.participantId, entry.sentAt, entry.status],
+    );
+  }
+
+  async getSendLog(participantId: string): Promise<SendLogRecord[]> {
+    const result = await this.pool.query<SendLogRow>(
+      "select night, participant_id, sent_at, status from send_log where participant_id = $1 order by night",
+      [participantId],
+    );
+    return result.rows.map((row) => ({
+      night: row.night,
+      participantId: row.participant_id,
+      sentAt: new Date(row.sent_at),
+      status: row.status,
+    }));
+  }
+
+  async deleteParticipant(id: string): Promise<boolean> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("begin");
+      // wishes and send_log cascade from participants, so one delete
+      // removes every trace in one transaction.
+      const result = await client.query(
+        "delete from participants where id = $1",
+        [id],
+      );
+      await client.query("commit");
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+}
+
+export class SealedWishError extends Error {
+  constructor(
+    public readonly ordinal: number,
+    public readonly status: WishStatus,
+  ) {
+    super(`wish ${ordinal} is ${status} and can no longer be edited`);
+    this.name = "SealedWishError";
+  }
+}
+
+export class BurnError extends Error {
+  constructor(
+    public readonly ordinal: number,
+    public readonly status: string,
+  ) {
+    super(`wish ${ordinal} cannot be burned from status ${status}`);
+    this.name = "BurnError";
+  }
+}
+
+interface ParticipantRow {
+  id: string;
+  email: string;
+  first_name: string | null;
+  timezone: string;
+  city_key: string;
+  created_at: Date;
+}
+
+interface WishRow {
+  ordinal: number;
+  content_encrypted: string | null;
+  status: string;
+  burned_at: Date | null;
+}
+
+interface SendLogRow {
+  night: number;
+  participant_id: string;
+  sent_at: Date;
+  status: SendLogRecord["status"];
+}
+
+function toParticipant(row: ParticipantRow): ParticipantRecord {
+  return {
+    id: row.id,
+    email: row.email,
+    firstName: row.first_name,
+    timezone: row.timezone,
+    cityKey: row.city_key,
+    createdAt: new Date(row.created_at),
+  };
+}
+
+function toWish(row: WishRow): WishRecord {
+  const status = STATUSES.find((s) => s === row.status);
+  if (!status) {
+    throw new Error(`unknown wish status ${row.status}`);
+  }
+  return {
+    ordinal: row.ordinal,
+    content:
+      row.content_encrypted === null
+        ? null
+        : decryptWishContent(row.content_encrypted),
+    status,
+    burnedAt: row.burned_at ? new Date(row.burned_at) : null,
+  };
+}
