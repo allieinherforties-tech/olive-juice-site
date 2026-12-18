@@ -1,0 +1,107 @@
+import { NIGHT_COUNT } from "./nights";
+
+/** A wish slip. Content lives only until burned — the server nulls it in the
+ *  burn transaction (D2); the client mirrors that by dropping it on burn. */
+export interface Wish {
+  ordinal: number; // 1–13
+  content: string;
+  status: "writing" | "sealed" | "burned" | "kept";
+}
+
+export interface RitualState {
+  firstName: string;
+  wishes: Wish[];
+  /** ISO instant the bowl sealed (first burn night arrived). */
+  sealedAt: string | null;
+  /** Ordinals burned so far, in burn order. */
+  burnedOrdinals: number[];
+  /** Ordinal of the kept (13th) wish once revealed. */
+  revealedOrdinal: number | null;
+}
+
+export const BURN_NIGHTS = NIGHT_COUNT - 1; // 12
+
+export function emptyState(): RitualState {
+  return {
+    firstName: "",
+    wishes: [],
+    sealedAt: null,
+    burnedOrdinals: [],
+    revealedOrdinal: null,
+  };
+}
+
+/** The one next action the screen shows — no navigation to learn. */
+export type NextAction =
+  | "write" // bowl not sealed: finish the thirteen slips
+  | "catch-up" // sealed, behind the calendar: burn the oldest waiting wish
+  | "burn" // sealed, on pace: tonight's burn
+  | "reveal" // twelve burns done, night 13 arrived
+  | "wait"; // everything written and burned on schedule; reveal not yet open
+
+/**
+ * Which action is next, given the state and tonight's ritual night number
+ * (0 before the first burn, 13 on reveal night — see nights.ts).
+ */
+export function nextAction(state: RitualState, night: number): NextAction {
+  const allWritten = state.wishes.length === NIGHT_COUNT;
+  if (!allWritten) return "write";
+  const burned = state.burnedOrdinals.length;
+  if (burned >= BURN_NIGHTS) {
+    return night >= NIGHT_COUNT ? "reveal" : "wait";
+  }
+  // Behind the calendar (or joining late): the oldest unburned wish goes first.
+  return burned < night - 1 ? "catch-up" : "burn";
+}
+
+/** Wishes still folded and burnable, oldest first. The 13th wish is the kept
+ *  one — it never burns, so it never waits in the rotation. */
+export function waitingWishes(state: RitualState): Wish[] {
+  const burned = new Set(state.burnedOrdinals);
+  return state.wishes
+    .filter((w) => w.status === "sealed" && !burned.has(w.ordinal) && w.ordinal < NIGHT_COUNT)
+    .sort((a, b) => a.ordinal - b.ordinal);
+}
+
+/** Past-due burns: nights that closed without their fire. */
+export function catchUpCount(state: RitualState, night: number): number {
+  return Math.max(0, night - 1 - state.burnedOrdinals.length);
+}
+
+/**
+ * Record a burn. The wish's content is dropped in the same step — the client
+ * never keeps text the server has already nulled. Pure: returns a new state.
+ */
+export function applyBurn(state: RitualState, ordinal: number): RitualState {
+  if (state.burnedOrdinals.includes(ordinal)) {
+    throw new Error(`Wish ${ordinal} was already burned — nothing burns twice`);
+  }
+  const wish = state.wishes.find((w) => w.ordinal === ordinal);
+  if (!wish || wish.status !== "sealed") {
+    throw new Error(`Wish ${ordinal} is not sealed and cannot burn`);
+  }
+  return {
+    ...state,
+    wishes: state.wishes.map((w) =>
+      w.ordinal === ordinal ? { ...w, content: "", status: "burned" } : w,
+    ),
+    burnedOrdinals: [...state.burnedOrdinals, ordinal],
+  };
+}
+
+/** The kept wish: the last one standing, readable only after the reveal gate. */
+export function keptWish(state: RitualState): Wish | undefined {
+  return state.wishes.find((w) => w.ordinal === NIGHT_COUNT);
+}
+
+/** Seal the bowl: wishes lock, content stays editable never again. */
+export function applySeal(state: RitualState, at: string): RitualState {
+  if (state.sealedAt) return state;
+  return {
+    ...state,
+    sealedAt: at,
+    wishes: state.wishes.map((w) =>
+      w.status === "writing" ? { ...w, status: "sealed" } : w,
+    ),
+  };
+}

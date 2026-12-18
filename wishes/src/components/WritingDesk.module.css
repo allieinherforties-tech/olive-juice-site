@@ -1,0 +1,66 @@
+.desk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: min(92vw, 34rem);
+  padding: clamp(16px, 4vw, 40px);
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(1.4rem, 4.5vw, 2rem);
+  font-weight: 400;
+  margin: 0;
+}
+
+.guidance {
+  color: var(--moon);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.slips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.slipRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  text-align: left;
+}
+
+.number {
+  color: var(--gold);
+  font-size: 0.85rem;
+  min-width: 1.6rem;
+  text-align: right;
+}
+
+.textarea {
+  flex: 1;
+  background: var(--sky-lift);
+  border: 1px solid var(--moon);
+  border-radius: 8px;
+  color: var(--paper);
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  resize: vertical;
+  min-height: 2.6rem;
+}
+
+.notice {
+  font-size: 0.8rem;
+  color: var(--moon);
+  margin: 0;
+}
+
+.confirmation {
+  font-style: italic;
+  color: var(--paper);
+  margin: 0;
+}

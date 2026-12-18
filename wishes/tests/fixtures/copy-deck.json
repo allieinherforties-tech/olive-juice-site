@@ -1,0 +1,569 @@
+[
+  {
+    "surface": "1. Gift invite email",
+    "element": "Subject",
+    "copy": "A small gift for the thirteen nights",
+    "withName": null,
+    "notes": "Alt subject: 'Made you a little ritual'. Allie picks; her voice wins."
+  },
+  {
+    "surface": "1. Gift invite email",
+    "element": "Body / greeting",
+    "copy": "Hey,",
+    "withName": "Hey {first name},",
+    "notes": "Or first-name-plus-comma in the base version if she prefers. She sends this herself, so the greeting is hers to own."
+  },
+  {
+    "surface": "1. Gift invite email",
+    "element": "Body / paragraph 1",
+    "copy": "I made you something. Every year around the solstice I do a little ritual called the Rauhnächte. You write thirteen wishes for the year ahead, fold them into a bowl, and each night between the solstice and New Year's you burn one without ever reading it again. The thirteenth stays folded until January 2. That one is yours, and it's the wish you work toward all year.",
+    "withName": "Same either way.",
+    "notes": "Length is a real choice: this is the full explanation, or she can trim to two sentences and let the welcome page do the teaching."
+  },
+  {
+    "surface": "1. Gift invite email",
+    "element": "Body / paragraph 2",
+    "copy": "This year I built you a private corner of the internet for it. Your bowl, your matches, your own patch of night sky. One small fire a night, no matches to lose.",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "1. Gift invite email",
+    "element": "Body / button label",
+    "copy": "Begin the ritual",
+    "withName": null,
+    "notes": "Alternatives: 'Open your bowl', 'Come see your gift'."
+  },
+  {
+    "surface": "1. Gift invite email",
+    "element": "Body / closing",
+    "copy": "Take your time with it. The first fire lights Sunday.",
+    "withName": "Same either way.",
+    "notes": "If she sends on Dec 21 itself, change 'Sunday' to 'tonight'. Flag to Allie: the email may go out across three days, so the day reference needs her send schedule."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "Headline",
+    "copy": "Thirteen wishes. Twelve fires. One you keep.",
+    "withName": "Same either way.",
+    "notes": "Alternatives: 'A solstice gift from Allie', 'Welcome to the thirteen nights'."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "Ritual explanation",
+    "copy": "Of all the dabbling in all the corners of culture that I do, this is one of my favorite rituals of the year. \n\nIt's called the Rauhnächte: You write thirteen wishes for the year ahead. Each night from the solstice to New Year's, one of them burns, unread, and moves out into the ether. Twelve wishes go to the universe. The last one stays folded in the bowl, waiting for you until January 1. ",
+    "withName": "Same either way.",
+    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "What happens next",
+    "copy": "Between now and the first fire, write your thirteen wishes below. After that, one short email a night at 8 your time. One tap opens the bowl, the flame does the rest, and the whole thing takes under a minute.",
+    "withName": "Same either way.",
+    "notes": "Voice pass: '8 your time' means 8pm local; if the builder renders a real clock time, swap to 'at 8pm your time' so it reads as spoken."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "When the first fire is lit",
+    "copy": "The first fire lights December 21 at 8pm, your time.",
+    "withName": "Same either way.",
+    "notes": "For late joiners after the 21st, swap to: 'Your first fire lights tonight, and we'll catch you up from there.' Builder needs to pick one line based on the visitor's date."
+  },
+  {
+    "surface": "3. Signup",
+    "element": "First name label",
+    "copy": "First name (optional)",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "3. Signup",
+    "element": "First name helper",
+    "copy": "So the nightly email can greet you by name. Worth it, I think.",
+    "withName": "Same either way.",
+    "notes": "Tone choice: playful nudge vs plain 'Optional, but the emails get nicer.' Voice pass: left as is; 'Worth it, I think.' is the gift talking, and the nudge does its job."
+  },
+  {
+    "surface": "3. Signup",
+    "element": "Email label",
+    "copy": "Email",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "3. Signup",
+    "element": "Email helper",
+    "copy": "Your key and your nightly bell. One email a day, and nothing else, ever.",
+    "withName": "Same either way.",
+    "notes": "'Nothing else, ever' is a promise the app keeps; keep it only if Allie commits to zero non-nightly emails."
+  },
+  {
+    "surface": "3. Signup",
+    "element": "Submit button",
+    "copy": "Light the candle",
+    "withName": "Same either way.",
+    "notes": "Alternatives: 'Open the bowl', 'Start the ritual'. 'Light the candle' precedes the writing step, so the metaphor stretches; flag if it bothers her."
+  },
+  {
+    "surface": "3. Signup",
+    "element": "Privacy line",
+    "copy": "Your wishes stay encrypted, unread by anyone, and one tap from deletion. We keep your name, email, timezone, and a rough city for your window view. That's the whole list.",
+    "withName": "Same either way.",
+    "notes": "One breath as briefed; three short sentences. If she wants it under 20 words: 'Encrypted, never read by us, never emailed, one tap from deletion.'"
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Title",
+    "copy": "Write your thirteen wishes.",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Framing guidance",
+    "copy": "A nudge for each one: write it like it's already true, make it about you, and keep it concrete enough that you'd know it when it showed up.",
+    "withName": "Same either way.",
+    "notes": "Shown once, small, not as a list of rules. Alternatives: a single example wish, or nothing at all."
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Slip placeholder",
+    "copy": "I am ...",
+    "withName": "Same either way.",
+    "notes": "Present-tense starter in each slip. Alternative: no placeholder, blank slips. Allie's call."
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Save button",
+    "copy": "Fold them into the bowl",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Edit-until-sealed notice",
+    "copy": "Keep editing until the first fire on December 21. After that the bowl seals, and the wishing is done.",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Bowl-sealed confirmation",
+    "copy": "The bowl is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
+    "withName": "Late joiners: 'The bowl is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.'",
+    "notes": "Voice pass: late-joiner variant rebuilt in the same voice instead of compressed; 'See you at tonight's flame' only fits before the first fire, so it stays out of the late-joiner cut."
+  },
+  {
+    "surface": "5. Nightly burn page",
+    "element": "Pre-burn invitation",
+    "copy": "A wish is waiting in the bowl on the sill.",
+    "withName": "Same either way.",
+    "notes": "Static nightly line. Alternative: rotate a small set. Allie's call."
+  },
+  {
+    "surface": "5. Nightly burn page",
+    "element": "Burn button",
+    "copy": "Set it alight",
+    "withName": "Same either way.",
+    "notes": "Matches the blueprint mock."
+  },
+  {
+    "surface": "5. Nightly burn page",
+    "element": "Post-burn line",
+    "copy": "You never saw it. You never will. The universe has it now.",
+    "withName": "Same either way.",
+    "notes": "Allie's existing draft, carried over untouched. It reads on purpose; only she revises it."
+  },
+  {
+    "surface": "5. Nightly burn page",
+    "element": "Remaining count",
+    "copy": "11 wishes remain in the bowl.",
+    "withName": "Same either way.",
+    "notes": "Template with the count filled per night. Alternative with warmth: 'Eleven folded, twelve stars to go.' Pick one style."
+  },
+  {
+    "surface": "6. Catch-up flow",
+    "element": "One missed night",
+    "copy": "The universe waited.",
+    "withName": "Same either way.",
+    "notes": "The seed line, per the brief. Nothing before it; it opens the screen."
+  },
+  {
+    "surface": "6. Catch-up flow",
+    "element": "One missed night, follow-up",
+    "copy": "Last night's wish is still folded, still unread. Give it the flame first, and tonight's after it.",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "6. Catch-up flow",
+    "element": "Several nights behind",
+    "copy": "A few nights drifted by. The wishes held their places in the bowl, every one still unread. We'll send them up one at a time.",
+    "withName": "Same either way.",
+    "notes": "'Drifted by' chosen over 'missed' to keep guilt out. If Allie wants plainer: 'A few nights passed.' Voice pass: 'We'll send them up' implies the app acts and the friend watches; if she wants the friend holding the matches, 'You'll send them up one at a time' is the same line with the agency flipped."
+  },
+  {
+    "surface": "6. Catch-up flow",
+    "element": "Catch-up button",
+    "copy": "Burn the first waiting wish",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "7. Nightly email, night 1",
+    "element": "Subject",
+    "copy": "Night 1 of 12: the first fire",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 1",
+    "element": "Body",
+    "copy": "The bowl is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+    "withName": "{first name}, the bowl is sealed, and in it waits a wish folded by your own hand.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant."
+  },
+  {
+    "surface": "7. Nightly email, night 2",
+    "element": "Subject",
+    "copy": "Night 2 of 12",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 2",
+    "element": "Body",
+    "copy": "One slip already rides the night sky. Tonight another joins it. Fold, flame, done.",
+    "withName": "{first name}, one slip already rides the night sky.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant reads better with 'night sky' trimmed to 'sky', since the email is read away from the window."
+  },
+  {
+    "surface": "7. Nightly email, night 3",
+    "element": "Subject",
+    "copy": "A wish is ready for the fire",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 3",
+    "element": "Body",
+    "copy": "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
+    "withName": "{first name}, a wish is ready for the fire.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 4",
+    "element": "Subject",
+    "copy": "Night 4 of 12",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 4",
+    "element": "Body",
+    "copy": "Four nights in, the ritual knows itself. Sit, breathe once, let it burn.",
+    "withName": "{first name}, by now the ritual knows itself. Sit, breathe once, let it burn.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 5",
+    "element": "Subject",
+    "copy": "Five stars over the sill",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 5",
+    "element": "Body",
+    "copy": "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
+    "withName": "{first name}, five down, seven to go.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'all the rest' cut; the superlative was doing no work."
+  },
+  {
+    "surface": "7. Nightly email, night 6",
+    "element": "Subject",
+    "copy": "Night 6 of 12: halfway",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 6",
+    "element": "Body",
+    "copy": "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
+    "withName": "{first name}, halfway through the burn.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 7",
+    "element": "Subject",
+    "copy": "The seventh night",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 7",
+    "element": "Body",
+    "copy": "Seven flames, seven stars, and the bowl still has its secrets. What tonight's slip says, only you ever knew.",
+    "withName": "{first name}, what tonight's slip says, only you ever knew.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: rebuilt so night 7 shares no image with night 1 ('folded by your own hand') and no shape with night 4."
+  },
+  {
+    "surface": "7. Nightly email, night 8",
+    "element": "Subject",
+    "copy": "Eight up in smoke",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 8",
+    "element": "Body",
+    "copy": "In the good way. Four slips stand between you and the one you keep.",
+    "withName": "{first name}, in the good way. Four slips stand between you and the one you keep.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 9",
+    "element": "Subject",
+    "copy": "Night 9 of 12",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 9",
+    "element": "Body",
+    "copy": "Nine stars now. The window looks borrowed from a planetarium.",
+    "withName": "{first name}, nine stars now. The window looks borrowed from a planetarium.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 10",
+    "element": "Subject",
+    "copy": "Ten down",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 10",
+    "element": "Body",
+    "copy": "Ten wishes in the wind. Three left in the bowl, and it feels lighter every night.",
+    "withName": "{first name}, ten wishes in the wind.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant trimmed so it does not recite the whole first sentence back; '{first name}, ten wishes in the wind. Three left in the bowl.'"
+  },
+  {
+    "surface": "7. Nightly email, night 11",
+    "element": "Subject",
+    "copy": "Almost there",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 11",
+    "element": "Body",
+    "copy": "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
+    "withName": "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever."
+  },
+  {
+    "surface": "7. Nightly email, night 12",
+    "element": "Subject",
+    "copy": "The last fire",
+    "withName": null,
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+  },
+  {
+    "surface": "7. Nightly email, night 12",
+    "element": "Body",
+    "copy": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the bowl, and it has your name on it. Come back tomorrow night to open it.",
+    "withName": "{first name}, tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded, and it has your name on it.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.'"
+  },
+  {
+    "surface": "8. Night 13 email",
+    "element": "Subject",
+    "copy": "One wish is left. This one's yours.",
+    "withName": "{first name}, one wish is left. This one's yours.",
+    "notes": "Seed line from the brief, kept as the subject. Flag: two sentences in a subject reads unusual in the best way."
+  },
+  {
+    "surface": "8. Night 13 email",
+    "element": "Body",
+    "copy": "Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+    "withName": "{first name}, twelve wishes went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+    "notes": "Reveal-night email changes voice, per the blueprint. Send time: 8pm again, or later for a 'tonight' feel. Allie's call."
+  },
+  {
+    "surface": "8. Night 13 email",
+    "element": "Button",
+    "copy": "Open the last wish",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "9. Reveal screen",
+    "element": "Headline",
+    "copy": "This one's yours.",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "9. Reveal screen",
+    "element": "Invitation for 2027",
+    "copy": "You work toward this one through 2027. Set it where you'll see it, and let it spend the year making its case.",
+    "withName": "Same either way.",
+    "notes": "Second sentence carries the invitation without lecturing. Alternative if she wants it plainer: 'Work toward it all year.' Voice pass: 'making its case' is lawyerly; 'let it spend the year talking you into it' is warmer if she wants the person back in it."
+  },
+  {
+    "surface": "9. Reveal screen",
+    "element": "Save-as-image button",
+    "copy": "Save it as an image",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "9. Reveal screen",
+    "element": "Email-me-a-copy button",
+    "copy": "Email me a copy",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "9. Reveal screen",
+    "element": "Email confirmation",
+    "copy": "Sent. Check your inbox.",
+    "withName": "Same either way.",
+    "notes": "Revealed wish appears only in this email, only at their request. Builder should confirm that's the rule. Voice pass: 'on its way' now appears only in the magic-link confirmation, so the two confirmations don't share a phrase."
+  },
+  {
+    "surface": "10. Keepsake image",
+    "element": "The wish",
+    "copy": "[the wish, in their own words]",
+    "withName": "Same either way.",
+    "notes": "Placeholder; the app renders the typed wish. Typeset over the twelve-star sky per the blueprint."
+  },
+  {
+    "surface": "10. Keepsake image",
+    "element": "Date line",
+    "copy": "Opened January 2, 2027",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "10. Keepsake image",
+    "element": "Credit line",
+    "copy": "13 Wishes · a Rauhnächte ritual · made by Olive Juice Digital",
+    "withName": "Same either way.",
+    "notes": "Short credit per the brief. Drop 'made by Olive Juice Digital' if the footer credit is enough; Allie's call."
+  },
+  {
+    "surface": "11. Magic-link fallback",
+    "element": "Prompt",
+    "copy": "Where should we send your key?",
+    "withName": "Same either way.",
+    "notes": "Locked phrasing from the blueprint. No 'email address' field label visible; the prompt is the label."
+  },
+  {
+    "surface": "11. Magic-link fallback",
+    "element": "Button",
+    "copy": "Send my key",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "11. Magic-link fallback",
+    "element": "Sent confirmation",
+    "copy": "A key is on its way. The link opens tonight's ritual.",
+    "withName": "Same either way.",
+    "notes": "Alternate for daytime visits: 'A key is on its way. It opens your bowl.' Pick one."
+  },
+  {
+    "surface": "12. Error states",
+    "element": "Expired link",
+    "copy": "That key went stale. Keys last 48 hours, and this one sat past its welcome.",
+    "withName": "Same either way.",
+    "notes": "Followed by the fallback prompt and 'Send my key'. Warmth level here is Allie's call; a plainer cut: 'This key expired.' Voice pass: tightened alternative, 'That key went stale. Keys last 48 hours.' The 'sat past its welcome' quip can read as scolding a person for a slow email server; her call."
+  },
+  {
+    "surface": "12. Error states",
+    "element": "Network fail during the burn",
+    "copy": "The smoke paused, and so did we. Your wish is safe in the bowl: nothing burned twice, and nothing got read. Try again when you're ready.",
+    "withName": "Same either way.",
+    "notes": "The reassurance line. 'Nothing burned twice' also covers the double-tap fear."
+  },
+  {
+    "surface": "13. Skyline control",
+    "element": "'Not my view' control",
+    "copy": "Not my view",
+    "withName": "Same either way.",
+    "notes": "Tiny link near the window, per the blueprint. Opens a small skyline picker."
+  },
+  {
+    "surface": "13. Skyline control",
+    "element": "Skyline picker title",
+    "copy": "Pick the view from your window",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "13. Skyline control",
+    "element": "Big Sky fallback label",
+    "copy": "Big Sky, Montana",
+    "withName": "Same either way.",
+    "notes": "The wide-open dark-sky view and the default until the city is known. Flag: if the picker shows city names, 'Big Sky, Montana' doubles as a joke and a real option. Keep the name."
+  },
+  {
+    "surface": "14. Email footer",
+    "element": "Sender identity",
+    "copy": "13 Wishes, a gift from Allie",
+    "withName": "Same either way.",
+    "notes": "From-name for the nightly emails. Alternative: 'Allie Esslinger'. Her call; the gift reads warmer from her."
+  },
+  {
+    "surface": "14. Email footer",
+    "element": "Why-you're-getting-this line",
+    "copy": "You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.",
+    "withName": "Same either way.",
+    "notes": "'A person reads it' is a promise; confirm Allie will actually read replies."
+  },
+  {
+    "surface": "14. Email footer",
+    "element": "Stop-the-nightly-emails link",
+    "copy": "Stop the nightly emails",
+    "withName": "Same either way.",
+    "notes": "Unsubscribe keeps the ritual page reachable by magic link but ends the 8pm bell. Confirm that behavior with the builder."
+  },
+  {
+    "surface": "14. Email footer",
+    "element": "Credit",
+    "copy": "Made by Olive Juice Digital",
+    "withName": "Same either way.",
+    "notes": null
+  },
+  {
+    "surface": "15. Delete-everything flow",
+    "element": "Entry control",
+    "copy": "Delete everything",
+    "withName": "Same either way.",
+    "notes": "Sits at the bottom of the page, quiet, per the privacy posture."
+  },
+  {
+    "surface": "15. Delete-everything flow",
+    "element": "Confirmation line",
+    "copy": "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, and nothing comes back.",
+    "withName": "Same either way.",
+    "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product. Confirm the theology with Allie: whether deletion truly retrieves what the stars caught, or the line is doing comfort work."
+  },
+  {
+    "surface": "15. Delete-everything flow",
+    "element": "Confirm button",
+    "copy": "Yes, erase it all",
+    "withName": "Same either way.",
+    "notes": "Paired with a 'Keep my bowl' cancel button."
+  },
+  {
+    "surface": "15. Delete-everything flow",
+    "element": "Goodbye line",
+    "copy": "Gone. The bowl, the stars, the whole quiet sky. Thank you for playing with fire.",
+    "withName": "Same either way.",
+    "notes": "Final screen. Warmth level is Allie's call; a colder cut: 'Everything is deleted.'"
+  }
+]

@@ -1,28 +1,139 @@
-import { ritualNight } from "@/lib/nights";
+"use client";
 
-// Placeholder page — the full ritual experience (welcome, writing desk,
-// windowsill burn, reveal, keepsake) is a later deliverable of the build spec.
+import { useMemo, useState } from "react";
+import BurnOverlay from "@/components/BurnOverlay";
+import RevealScreen from "@/components/RevealScreen";
+import WelcomeScreen from "@/components/WelcomeScreen";
+import WindowsillScene from "@/components/WindowsillScene";
+import WritingDesk from "@/components/WritingDesk";
+import { CATCH_UP, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
+import { isRevealOpen, ritualNight } from "@/lib/nights";
+import {
+  applyBurn,
+  applySeal,
+  BURN_NIGHTS,
+  emptyState,
+  keptWish,
+  nextAction,
+  waitingWishes,
+  type RitualState,
+} from "@/lib/ritual";
+import { resolveSkyline } from "@/lib/skyline";
+import { LocalStorageRitualStore, useRitualStore } from "@/lib/store";
 
 const FIRST_BURN = new Date("2026-12-21T20:00:00Z");
 
 export default function Home() {
+  const store = useMemo(() => new LocalStorageRitualStore(), []);
+  const { state, ready, update } = useRitualStore(store);
+  const [burning, setBurning] = useState(false);
+  /** True between folding the bowl and the first completed burn. */
+  const [justSealed, setJustSealed] = useState(false);
+
+  if (!ready) return null; // hydration-safe: nothing renders before the store loads
+
+  if (!state) {
+    return (
+      <WelcomeScreen
+        lateJoiner={ritualNight(new Date(), FIRST_BURN) >= 1}
+        onSubmit={(firstName, email) => {
+          // D3/D2 replace this with magic-link signup + server persistence;
+          // D4 keeps the journey local so the full flow is testable.
+          update({ ...emptyState(), firstName });
+          void email; // email identity lands with the D3 auth flow
+        }}
+      />
+    );
+  }
+
   const night = ritualNight(new Date(), FIRST_BURN);
+  const action = nextAction(state, night);
+  const skyline = resolveSkyline(null); // D5 supplies the city key
+  const waiting = waitingWishes(state);
+  const burned = state.burnedOrdinals.length;
+
+  if (action === "write") {
+    return (
+      <WritingDesk
+        initial={state.wishes.map((w) => w.content)}
+        onSave={(wishes) => {
+          const withWishes: RitualState = {
+            ...state,
+            wishes: wishes.map((content, i) => ({
+              ordinal: i + 1,
+              content,
+              status: "writing" as const,
+            })),
+          };
+          update(applySeal(withWishes, new Date().toISOString()));
+          setJustSealed(true);
+        }}
+      />
+    );
+  }
+
+  if (action === "reveal" && isRevealOpen(night, burned)) {
+    const kept = keptWish(state);
+    if (kept) {
+      return (
+        <RevealScreen
+          wish={kept.content}
+          burnedCount={burned}
+          onEmailCopy={() => {
+            /* D6 wires the self-email send; gated behind SENDING_ENABLED. */
+          }}
+        />
+      );
+    }
+  }
+
+  const isCatchUp = action === "catch-up";
+  // Headline priority: the just-sealed confirmation, then the catch-up seed
+  // line, then the nightly invitation. The "wait" state (all caught up,
+  // reveal not open) shows only the remaining count — no deck line exists
+  // for it; flagged in the PR.
+  const headline = justSealed
+    ? night >= 1
+      ? WRITING.sealedConfirmationLateJoiner
+      : WRITING.sealedConfirmation
+    : isCatchUp
+      ? CATCH_UP.oneMissed
+      : action === "burn"
+        ? NIGHTLY.preBurnInvitation
+        : null;
 
   return (
-    <main>
-      <h1>13 Wishes</h1>
-      <p>
-        A solstice ritual: write thirteen wishes, burn one each night, and
-        reveal the thirteenth as your intention for the year.
-      </p>
-      <p>The first fire is lit at 8pm on December 21.</p>
-      <span className="badge">
-        {night < 1
-          ? "The sky waits."
-          : night < 13
-            ? `Night ${night} of 13.`
-            : "The thirteenth wish is revealed."}
-      </span>
-    </main>
+    <>
+      <WindowsillScene
+        burnedCount={burned}
+        foldedCount={waiting.length}
+        skyline={skyline}
+      >
+        {headline ? <p className="invitation">{headline}</p> : null}
+        {isCatchUp && waiting.length > 1 ? (
+          <p className="remaining">{CATCH_UP.severalMissed}</p>
+        ) : null}
+        {action === "burn" || action === "catch-up" ? (
+          <button
+            type="button"
+            className="btn-gold"
+            onClick={() => setBurning(true)}
+            disabled={burning}
+          >
+            {isCatchUp ? CATCH_UP.button : NIGHTLY.burnButton}
+          </button>
+        ) : null}
+        <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - burned))}</p>
+      </WindowsillScene>
+      {burning && waiting.length > 0 ? (
+        <BurnOverlay
+          onComplete={() => {
+            update(applyBurn(state, waiting[0].ordinal));
+            setBurning(false);
+            setJustSealed(false);
+          }}
+        />
+      ) : null}
+    </>
   );
 }
