@@ -6,7 +6,11 @@ set -euo pipefail
 
 CLUSTER="${PG_CLUSTER:-17 main}"
 
-if ! pg_lsclusters 2>/dev/null | grep -q "$CLUSTER"; then
+# pg_lsclusters pads columns, so "17  main" (two spaces) is normal —
+# build a regex from CLUSTER that tolerates runs of whitespace.
+CLUSTER_RE=$(printf '%s' "$CLUSTER" | sed 's/ \+/[[:space:]]+/g')
+
+if ! pg_lsclusters 2>/dev/null | grep -qE "$CLUSTER_RE"; then
   echo "PostgreSQL cluster '$CLUSTER' not found. Install with:"
   echo "  sudo apt-get install -y postgresql postgresql-contrib"
   exit 1

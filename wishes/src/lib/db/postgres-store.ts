@@ -169,6 +169,16 @@ export class PostgresWishStore implements WishStore {
     return result.rows.map(toWish);
   }
 
+  async sealWishes(participantId: string): Promise<void> {
+    // writing → sealed is the one transition the immutability trigger
+    // (migration 0004) grants a writing wish; after this commit saveWish
+    // rejects further edits and only the burn can touch the row.
+    await this.pool.query(
+      "update wishes set status = 'sealed', updated_at = now() where participant_id = $1 and status = 'writing'",
+      [participantId],
+    );
+  }
+
   async burnWish(participantId: string, ordinal: number): Promise<WishRecord> {
     const client = await this.pool.connect();
     try {

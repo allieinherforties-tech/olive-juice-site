@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { WishRecord, WishStore } from "@/lib/db/store";
 import { getSessionUser, newStore } from "@/lib/auth/service";
 import type { RitualState } from "@/lib/ritual";
+import { editedWishesWhileSealed } from "@/lib/ritual";
 
 /**
  * The authenticated ritual state API (spec D3's server persistence seam).
@@ -95,13 +96,14 @@ export async function PUT(request: Request): Promise<NextResponse> {
     const nowSealed = typeof incoming.sealedAt === "string";
 
     // Server-side immutability (spec invariant): once sealed, no edit path
-    // exists client- or server-side.
+    // exists client- or server-side. The burn is not an edit: its PUT
+    // carries the emptied content and the burned ordinal together.
     if (wasSealed) {
-      const editedWhileSealed = incoming.wishes.some((w) => {
-        const before = current.wishes.find((c) => c.ordinal === w.ordinal);
-        return before && before.content !== w.content;
+      const edited = editedWishesWhileSealed(current, {
+        wishes: incoming.wishes,
+        burnedOrdinals: incoming.burnedOrdinals ?? [],
       });
-      if (editedWhileSealed) {
+      if (edited.length > 0) {
         return NextResponse.json(
           { error: "the bowl is sealed; wishes can no longer be edited" },
           { status: 409 },
@@ -129,6 +131,12 @@ export async function PUT(request: Request): Promise<NextResponse> {
         await store.saveRitualMeta(participantId, {
           sealedAt: incoming.sealedAt,
         });
+        // The seal persists server-side: wishes flip writing → sealed, so
+        // saveWish rejects edits and burnWish accepts burns from here on.
+        // Without this the bowl seals in ritual_state only and no wish is
+        // ever burnable — caught by the integrated E2E, not by either
+        // deliverable's own mocked-boundary tests.
+        await store.sealWishes(participantId);
       }
     } else {
       // Sealed: only burns and the reveal can land, validated against the

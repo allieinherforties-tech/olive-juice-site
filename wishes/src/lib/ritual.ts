@@ -112,3 +112,31 @@ export function applySeal(state: RitualState, at: string): RitualState {
     ),
   };
 }
+
+/**
+ * Which wishes an incoming sealed-state PUT would edit — the server-side
+ * immutability check (spec invariant), as a pure function so the rule is
+ * testable apart from the route. A content difference is an edit UNLESS:
+ *   - the ordinal is in the same PUT's burnedOrdinals (the burn drops the
+ *     text by design — client and server both), or
+ *   - the server already burned it (content is null there; the client
+ *     mirrors it as the empty string).
+ * Anything else touching sealed content is rejected with a 409.
+ */
+export function editedWishesWhileSealed(
+  current: RitualState,
+  incoming: {
+    wishes: Array<{ ordinal: number; content: string }>;
+    burnedOrdinals: number[];
+  },
+): number[] {
+  const burning = new Set(incoming.burnedOrdinals);
+  const edited: number[] = [];
+  for (const wish of incoming.wishes) {
+    const before = current.wishes.find((c) => c.ordinal === wish.ordinal);
+    if (!before || before.content === wish.content) continue;
+    if (burning.has(wish.ordinal) || before.status === "burned") continue;
+    edited.push(wish.ordinal);
+  }
+  return edited;
+}
