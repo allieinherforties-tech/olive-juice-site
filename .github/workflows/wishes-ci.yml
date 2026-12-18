@@ -21,6 +21,31 @@ defaults:
 jobs:
   typecheck-lint-build-test:
     runs-on: ubuntu-latest
+
+    # The D2 data-layer tests run real RLS/burn/delete SQL against Postgres.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: wishes_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wishes_test
+      WISH_ENCRYPTION_KEY: ${{ secrets.WISH_ENCRYPTION_KEY_TEST }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/wishes_test
+      SUPABASE_URL: ""
+      SUPABASE_SERVICE_KEY: ""
+      SENDING_ENABLED: "false"
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
