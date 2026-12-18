@@ -4,6 +4,7 @@ import {
   applySeal,
   BURN_NIGHTS,
   catchUpCount,
+  editedWishesWhileSealed,
   emptyState,
   keptWish,
   nextAction,
@@ -124,5 +125,41 @@ describe("sealing", () => {
 describe("kept wish", () => {
   it("is the thirteenth", () => {
     expect(keptWish(sealedState())?.ordinal).toBe(NIGHT_COUNT);
+  });
+});
+
+describe("editedWishesWhileSealed", () => {
+  it("flags a genuine edit of sealed content", () => {
+    const current = sealedState();
+    const incoming = {
+      wishes: current.wishes.map((w) =>
+        w.ordinal === 1 ? { ...w, content: "changed" } : w,
+      ),
+      burnedOrdinals: [],
+    };
+    expect(editedWishesWhileSealed(current, incoming)).toEqual([1]);
+  });
+
+  it("does not flag the burn that empties the wish in the same PUT", () => {
+    // The client's burn PUT: ordinal 1's content dropped AND 1 in
+    // burnedOrdinals — the transition, not an edit.
+    const current = sealedState();
+    const beforeBurn = applyBurn(current, 1);
+    const incoming = {
+      wishes: beforeBurn.wishes,
+      burnedOrdinals: [1],
+    };
+    expect(editedWishesWhileSealed(current, incoming)).toEqual([]);
+  });
+
+  it("does not flag content the server already burned", () => {
+    const current = applyBurn(sealedState(), 1); // server state: content null
+    const incoming = {
+      wishes: current.wishes.map((w) =>
+        w.ordinal === 1 ? { ...w, content: "" } : w,
+      ),
+      burnedOrdinals: [1],
+    };
+    expect(editedWishesWhileSealed(current, incoming)).toEqual([]);
   });
 });
