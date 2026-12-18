@@ -63,6 +63,7 @@
 
 .firstFire {
   font-style: italic;
-  color: var(--gold);
+  /* Deep gold, not CTA gold: gold fill fails as text on light paper. */
+  color: var(--gold-deep);
   margin: 0;
 }
