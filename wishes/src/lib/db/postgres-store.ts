@@ -41,6 +41,7 @@ export class PostgresWishStore implements WishStore {
       first_name: string | null;
       timezone: string;
       city_key: string;
+      unsubscribed_at: Date | null;
       created_at: Date;
     }>(
       `insert into participants (id, email, first_name, timezone, city_key)
@@ -68,6 +69,28 @@ export class PostgresWishStore implements WishStore {
       [id],
     );
     return result.rows[0] ? toParticipant(result.rows[0]) : null;
+  }
+
+  async listParticipants(): Promise<ParticipantRecord[]> {
+    const result = await this.pool.query<ParticipantRow>(
+      "select * from participants order by created_at",
+    );
+    return result.rows.map(toParticipant);
+  }
+
+  async getParticipantByEmail(email: string): Promise<ParticipantRecord | null> {
+    const result = await this.pool.query<ParticipantRow>(
+      "select * from participants where lower(email) = lower($1)",
+      [email],
+    );
+    return result.rows[0] ? toParticipant(result.rows[0]) : null;
+  }
+
+  async setUnsubscribedAt(id: string, at: Date | null): Promise<void> {
+    await this.pool.query(
+      "update participants set unsubscribed_at = $2 where id = $1",
+      [id, at],
+    );
   }
 
   async saveWish(
@@ -173,6 +196,18 @@ export class PostgresWishStore implements WishStore {
     }));
   }
 
+  async markDeepLinkUsed(
+    participantId: string,
+    night: number,
+    usedAt: Date,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      "update send_log set link_used_at = $3 where participant_id = $1 and night = $2 and link_used_at is null",
+      [participantId, night, usedAt],
+    );
+    return (result.rowCount ?? 0) > 0;
+  }
+
   async deleteParticipant(id: string): Promise<boolean> {
     const client = await this.pool.connect();
     try {
@@ -220,6 +255,7 @@ interface ParticipantRow {
   first_name: string | null;
   timezone: string;
   city_key: string;
+  unsubscribed_at: Date | null;
   created_at: Date;
 }
 
@@ -245,6 +281,7 @@ function toParticipant(row: ParticipantRow): ParticipantRecord {
     timezone: row.timezone,
     cityKey: row.city_key,
     createdAt: new Date(row.created_at),
+    unsubscribedAt: row.unsubscribed_at ? new Date(row.unsubscribed_at) : null,
   };
 }
 
