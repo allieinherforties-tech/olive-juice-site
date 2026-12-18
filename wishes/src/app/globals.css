@@ -1,51 +1,103 @@
+/* Design tokens from "13 Wishes — Visual Direction & Design Tokens"
+   (art_IQM2n3QO). Dark-first; light fallback via prefers-color-scheme.
+   Lapis, violet, and ember are surfaces/fills only — never small text. */
+
 :root {
-  /* Placeholder dark-first tokens; the real token set lands with the ritual
-     UI deliverable, sourced from the Visual Direction & Design Tokens spec. */
-  --night: #0a0e1a;
-  --lapis: #16213e;
-  --paper: #f3ead8;
-  --gold: #e8b84b;
-  --muted: #8b93a7;
+  --sky-base: #1a1a2e;
+  --sky-deep: #12121f;
+  --sky-lift: #23233d;
+  --lapis: #26619c;
+  --violet: #7b5aa6;
+  --paper: #f5f2ec;
+  --moon: #d8dce0;
+  --ink: #1a1a2e;
+  --gold: #d4af37;
+  --gold-deep: #c9a227;
+  --flame-tongue: #e6592c;
+  --flame-core: #f67907;
+  --flame-warm: #e8821e;
+  --ember: #b3122e;
+  /* Reveal accent: violet on night (large text only); deep gold on light,
+     where violet fails on paper. */
+  --reveal-accent: #7b5aa6;
+  --text: #f5f2ec;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --sky-base: #f5f2ec;
+    --sky-deep: #ede8de;
+    --sky-lift: #fbf9f4;
+    --moon: #3a3a55;
+    /* gold + night-ink pairing is kept in both modes (8.11:1) */
+    --gold-deep: #8a6a0e;
+    --reveal-accent: #8a6a0e;
+    --text: #1a1a2e;
+
+    color-scheme: light;
+  }
 }
 
 html {
-  color-scheme: dark;
+  font-size: 16px;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(ellipse at top, var(--lapis), var(--night) 70%);
-  color: var(--paper);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--sky-base);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-main {
-  text-align: center;
-  padding: 2rem;
-  max-width: 36rem;
+button {
+  font: inherit;
+  cursor: pointer;
 }
 
-h1 {
-  font-size: 2rem;
-  letter-spacing: 0.02em;
-  margin: 0 0 0.5rem;
-}
-
-p {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.badge {
-  display: inline-block;
-  margin-top: 1.5rem;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--gold);
+/* Primary action: gold fill with night ink (8.11:1 in both modes). */
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
   border-radius: 999px;
-  color: var(--gold);
-  font-size: 0.85rem;
+  padding: 0.8rem 1.6rem;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.btn-gold:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-quiet {
+  background: none;
+  color: var(--moon);
+  border: 1px solid var(--moon);
+  border-radius: 999px;
+  padding: 0.6rem 1.3rem;
+  font-size: 0.9rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Windowsill copy, used by the page orchestrator across screens. */
+.invitation {
+  font-style: italic;
+  color: var(--text);
+  margin: 0;
+}
+
+.remaining {
+  color: var(--moon);
+  font-size: 0.9rem;
+  margin: 0;
 }

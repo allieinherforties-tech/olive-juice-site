@@ -1,0 +1,43 @@
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: min(92vw, 34rem);
+  padding: clamp(16px, 4vw, 40px);
+  text-align: center;
+}
+
+.headline {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 400;
+  margin: 0;
+}
+
+/* Reveal register: violet on night, deep gold on light — large text only. */
+.wishText {
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  font-style: italic;
+  color: var(--reveal-accent);
+  margin: 0;
+  max-width: 30rem;
+}
+
+.invitation {
+  color: var(--moon);
+  margin: 0;
+}
+
+.keepsake {
+  width: min(92vw, 480px);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

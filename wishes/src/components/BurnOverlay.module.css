@@ -1,0 +1,140 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: rgba(18, 18, 31, 0.92);
+  z-index: 10;
+}
+
+.slip {
+  width: 120px;
+  height: 84px;
+  background: var(--paper);
+  border-radius: 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Burning: flame licks up, edges char. */
+.burning {
+  animation: char 4.5s ease-in forwards;
+}
+
+.burning::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(0deg, var(--ember), var(--flame-tongue) 45%, var(--flame-core));
+  opacity: 0;
+  animation: flame-lick 4.5s ease-in forwards;
+  mix-blend-mode: screen;
+}
+
+@keyframes char {
+  0% {
+    filter: brightness(1);
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    filter: brightness(0.35) sepia(0.6);
+    transform: translateY(6px) scale(0.96) rotate(1.5deg);
+  }
+}
+
+@keyframes flame-lick {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: bottom;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.95;
+    transform: scaleY(1.05);
+  }
+}
+
+/* Smoke: puffs curl up the pane. */
+.smoke {
+  position: relative;
+  width: 120px;
+  height: 160px;
+}
+
+.puff {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--moon);
+  opacity: 0;
+  filter: blur(9px);
+  animation: rise 3.5s ease-out forwards;
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--drift, 14px))) translateY(-150px) scale(1.8);
+  }
+}
+
+/* Star: the ember settles into the sky. */
+.star {
+  color: var(--gold);
+  font-size: 2.2rem;
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.9);
+  animation: settle 2s ease-out both;
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.line {
+  font-style: italic;
+  color: var(--paper);
+  text-align: center;
+  margin: 0;
+  padding: 0 1.5rem;
+  max-width: 30rem;
+}
+
+/* Reduced motion: a gentle crossfade carries the same beat. */
+@media (prefers-reduced-motion: reduce) {
+  .burning,
+  .burning::after,
+  .puff,
+  .star {
+    animation-duration: 0.8s;
+  }
+}

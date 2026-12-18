@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyBurn,
+  applySeal,
+  BURN_NIGHTS,
+  catchUpCount,
+  emptyState,
+  keptWish,
+  nextAction,
+  waitingWishes,
+  type RitualState,
+} from "@/lib/ritual";
+import { NIGHT_COUNT } from "@/lib/nights";
+
+function sealedState(): RitualState {
+  const base = emptyState();
+  return applySeal(
+    {
+      ...base,
+      wishes: Array.from({ length: NIGHT_COUNT }, (_, i) => ({
+        ordinal: i + 1,
+        content: `Wish ${i + 1}`,
+        status: "writing" as const,
+      })),
+    },
+    "2026-12-21T20:00:00Z",
+  );
+}
+
+function burned(state: RitualState, count: number): RitualState {
+  let next = state;
+  for (let i = 0; i < count; i++) {
+    next = applyBurn(next, waitingWishes(next)[0].ordinal);
+  }
+  return next;
+}
+
+describe("nextAction", () => {
+  it("sends an empty participant to the writing desk", () => {
+    expect(nextAction(emptyState(), 0)).toBe("write");
+  });
+
+  it("keeps the desk open until all thirteen are written", () => {
+    const partial = {
+      ...emptyState(),
+      wishes: [{ ordinal: 1, content: "one", status: "writing" as const }],
+    };
+    expect(nextAction(partial, 5)).toBe("write");
+  });
+
+  it("offers tonight's burn when on pace", () => {
+    expect(nextAction(sealedState(), 1)).toBe("burn");
+    // On pace = one burn per closed night.
+    const fourBurns = burned(sealedState(), 4);
+    expect(nextAction(fourBurns, 5)).toBe("burn");
+  });
+
+  it("routes to catch-up when behind the calendar", () => {
+    const behind = burned(sealedState(), 1);
+    expect(nextAction(behind, 3)).toBe("catch-up");
+  });
+
+  it("gates the reveal on twelve burns AND night thirteen", () => {
+    const allBurned = burned(sealedState(), BURN_NIGHTS);
+    expect(nextAction(allBurned, 12)).toBe("wait"); // burned out, date not arrived
+    expect(nextAction(allBurned, 13)).toBe("reveal");
+    const eleven = burned(sealedState(), BURN_NIGHTS - 1);
+    expect(nextAction(eleven, 13)).toBe("catch-up"); // date arrived, burns outstanding
+  });
+});
+
+describe("applyBurn", () => {
+  it("drops the content in the same step the burn is recorded", () => {
+    const state = sealedState();
+    const first = waitingWishes(state)[0];
+    const next = applyBurn(state, first.ordinal);
+    const burnedWish = next.wishes.find((w) => w.ordinal === first.ordinal);
+    expect(burnedWish?.status).toBe("burned");
+    expect(burnedWish?.content).toBe("");
+  });
+
+  it("refuses to burn the same wish twice", () => {
+    const state = sealedState();
+    const first = waitingWishes(state)[0];
+    const once = applyBurn(state, first.ordinal);
+    expect(() => applyBurn(once, first.ordinal)).toThrow(/twice/);
+  });
+
+  it("refuses to burn a writing-status wish", () => {
+    const state = emptyState();
+    expect(() => applyBurn(state, 1)).toThrow();
+  });
+});
+
+describe("catch-up", () => {
+  it("queues the oldest waiting wish first", () => {
+    const behind = burned(sealedState(), 2);
+    expect(waitingWishes(behind)[0].ordinal).toBe(3);
+  });
+
+  it("counts nights behind", () => {
+    const behind = burned(sealedState(), 1);
+    expect(catchUpCount(behind, 4)).toBe(2); // nights 2 and 3 closed unburned
+    expect(catchUpCount(sealedState(), 1)).toBe(0);
+  });
+  it("never queues the kept 13th wish for burning", () => {
+    const twelveBurned = burned(sealedState(), BURN_NIGHTS);
+    expect(waitingWishes(twelveBurned)).toEqual([]);
+    expect(keptWish(twelveBurned)?.content).toBe("Wish 13");
+  });
+});
+
+describe("sealing", () => {
+  it("flips writing wishes to sealed exactly once", () => {
+    const state = sealedState();
+    expect(state.sealedAt).toBe("2026-12-21T20:00:00Z");
+    expect(state.wishes.every((w) => w.status === "sealed")).toBe(true);
+    // Re-sealing is a no-op.
+    const again = applySeal(state, "2026-12-22T20:00:00Z");
+    expect(again.sealedAt).toBe(state.sealedAt);
+  });
+});
+
+describe("kept wish", () => {
+  it("is the thirteenth", () => {
+    expect(keptWish(sealedState())?.ordinal).toBe(NIGHT_COUNT);
+  });
+});
