@@ -1,0 +1,66 @@
+/* Copy Deck surface 13: tiny link, small picker. Moon text on night surfaces
+   (12.37:1), lapis only as a surface, gold only for the current marker. */
+
+.link {
+  background: none;
+  border: none;
+  color: var(--moon);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--moon) 50%, transparent);
+}
+
+.link:hover {
+  color: var(--paper);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--sky-lift);
+  border: 1px solid color-mix(in srgb, var(--moon) 35%, transparent);
+  border-radius: 12px;
+  padding: 14px 16px;
+  max-width: min(92vw, 340px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.title {
+  color: var(--paper);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.option {
+  background: color-mix(in srgb, var(--lapis) 30%, var(--sky-lift));
+  border: 1px solid color-mix(in srgb, var(--moon) 40%, transparent);
+  border-radius: 16px;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 6px 12px;
+}
+
+.option:hover {
+  border-color: var(--moon);
+}
+
+.current {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 600;
+}
