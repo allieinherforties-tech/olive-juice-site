@@ -8,7 +8,8 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, MAGIC_LINK, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
-import { POST_BURN_CONTINUE } from "@/components/RitualApp";
+import { POST_BURN_CONTINUE, MAGIC_SENT_REASSURANCE, MAGIC_SENT_GO_BACK } from "@/components/RitualApp";
+import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { BURN_NIGHTS } from "@/lib/ritual";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { SAMPLE_WISHES, type RenderableStage } from "@/lib/walkthrough";
@@ -43,6 +44,10 @@ interface BurnStageProps {
 function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: BurnStageProps) {
   const [burning, setBurning] = useState(false);
   const [lastBurned, setLastBurned] = useState<number | null>(null);
+  // The post-burn moment holds until Continue — parity with RitualApp's
+  // live hold (review finding 4): the walkthrough taught the wrong rhythm
+  // by snapping back to the pre-burn state the instant the star landed.
+  const [postBurnHold, setPostBurnHold] = useState(false);
   const [cityKey, setCityKey] = useState<string | null>(null);
   const skyline = resolveSkyline(cityKey);
 
@@ -56,6 +61,7 @@ function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: Bur
       burnedCount={shownBurned}
       foldedCount={shownFolded}
       skyline={skyline}
+      candleDormant={burning}
       burnSlot={
         burning ? (
           <BurnOverlay
@@ -63,32 +69,52 @@ function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: Bur
             onComplete={() => {
               setBurning(false);
               setLastBurned(burnedCount + 1);
+              setPostBurnHold(true);
             }}
           />
         ) : undefined
       }
       onCityPick={setCityKey}
     >
-      <p className="invitation">{headline}</p>
-      {followUp ? <p className="remaining">{followUp}</p> : null}
-      <button
-        type="button"
-        className="btn-gold"
-        onClick={() => setBurning(true)}
-        disabled={burning}
-      >
-        {button}
-      </button>
+      <p className="invitation">
+        {postBurnHold ? NIGHTLY.postBurnLine : headline}
+      </p>
+      {followUp && !postBurnHold ? (
+        <p className="remaining">{followUp}</p>
+      ) : null}
+      {postBurnHold ? (
+        <button
+          type="button"
+          className="btn-quiet"
+          onClick={() => setPostBurnHold(false)}
+        >
+          {POST_BURN_CONTINUE}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn-gold"
+          onClick={() => setBurning(true)}
+          disabled={burning}
+        >
+          {button}
+        </button>
+      )}
       <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - shownBurned))}</p>
     </WindowsillScene>
   );
 }
 
-/** Sent-confirmation state, mirroring RitualApp's post-signup screen. */
+/** Sent-confirmation state, mirroring RitualApp's post-signup screen:
+ *  the same starfield, reassurance line, and way back (review finding 7). */
 function MagicLinkSent() {
   return (
-    <main className="welcome">
-      <h1 className="headline">{MAGIC_LINK.sentConfirmation}</h1>
+    <main className={welcomeStyles.welcome}>
+      <h1 className={welcomeStyles.headline}>{MAGIC_LINK.sentConfirmation}</h1>
+      <p className={welcomeStyles.whatNext}>{MAGIC_SENT_REASSURANCE}</p>
+      <button type="button" className="btn-quiet">
+        {MAGIC_SENT_GO_BACK}
+      </button>
     </main>
   );
 }

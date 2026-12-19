@@ -7,6 +7,7 @@ import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
+import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { CATCH_UP, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
 import { isRevealOpen, litNight } from "@/lib/nights";
@@ -35,6 +36,15 @@ const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
 // the participant taps onward.
 const POST_BURN_CONTINUE = "Continue";
 export { POST_BURN_CONTINUE };
+
+// Not Copy Deck rows (the deck has no sent-confirmation body): the
+// reassurance Iris's review asks for on the otherwise-bare sent screen,
+// plus the way back to a mis-typed address. Flagged in the PR for
+// Allie's copyedit.
+const MAGIC_SENT_REASSURANCE =
+  "It should arrive within a minute. The link works for 48 hours.";
+const MAGIC_SENT_GO_BACK = "Wrong address? Go back.";
+export { MAGIC_SENT_REASSURANCE, MAGIC_SENT_GO_BACK };
 
 /**
  * The whole ritual journey (spec D3), mounted by app/page.tsx — which also
@@ -81,9 +91,22 @@ export default function RitualApp({
 
   if (!state) {
     if (signup) {
+      // Review finding 7: this screen is the wait — it gets the same
+      // starfield atmosphere as the request screen, a reassurance line,
+      // and a way back to a mis-typed address.
       return (
-        <main className="welcome">
-          <h1 className="headline">{MAGIC_LINK.sentConfirmation}</h1>
+        <main className={welcomeStyles.welcome}>
+          <h1 className={welcomeStyles.headline}>
+            {MAGIC_LINK.sentConfirmation}
+          </h1>
+          <p className={welcomeStyles.whatNext}>{MAGIC_SENT_REASSURANCE}</p>
+          <button
+            type="button"
+            className="btn-quiet"
+            onClick={() => setSignup(null)}
+          >
+            {MAGIC_SENT_GO_BACK}
+          </button>
           {signup.previewLink ? (
             // Staging-only (RITUAL_PREVIEW_LINKS=true): the key link rides
             // the response so the flow is walkable before Resend exists.
@@ -225,6 +248,7 @@ export default function RitualApp({
         foldedCount={waiting.length}
         skyline={skyline}
         settling={justSealed}
+        candleDormant={burning}
         burnSlot={
           burning && waiting.length > 0 ? (
             <BurnOverlay

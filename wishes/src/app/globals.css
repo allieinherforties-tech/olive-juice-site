@@ -99,9 +99,11 @@ textarea::placeholder {
 
 /* Staging only (BURN_PREVIEW=1): the fixed preview pill floats over the
    bottom of the viewport — reserve its height so it never covers the
-   remaining-count line on phones. */
+   remaining-count line or the progress dots on phones (review finding 6:
+   the pill's real footprint is ~72px on a phone; 64px left the dots
+   half-covered at 375px). */
 .preview-pad {
-  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .remaining {

@@ -2,9 +2,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
-import WindowsillScene from "@/components/WindowsillScene";
+import WindowsillScene, { slipVariation } from "@/components/WindowsillScene";
+import FallbackScreen from "@/components/FallbackScreen";
 import { BIG_SKY } from "@/lib/skyline";
-import { NIGHTLY } from "@/lib/copy";
+import { ERRORS, NIGHTLY } from "@/lib/copy";
 
 describe("RevealScreen keepsake", () => {
   afterEach(cleanup);
@@ -69,5 +70,75 @@ describe("WindowsillScene", () => {
       </WindowsillScene>,
     );
     expect(screen.getByRole("img", { name: /Big Sky, Montana/ })).toBeTruthy();
+  });
+
+  it("varies the folded slips — deterministic tilt, sink, tone (review finding 2)", () => {
+    // The keyboard-effect root cause: identical spans, transform none,
+    // pure --paper. Every slip now carries its own pose, and the pose
+    // matches the pure helper (hydration must not drift).
+    const { container } = render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const slips = [...container.querySelectorAll("span")].filter((el) =>
+      /slip/.test(el.className),
+    );
+    expect(slips).toHaveLength(13);
+
+    const tilts = slips.map((el) => el.style.getPropertyValue("--tilt"));
+    expect(new Set(tilts).size).toBeGreaterThan(6); // genuinely varied
+    slips.forEach((el, i) => {
+      const { tilt, sink, tone } = slipVariation(i);
+      // Pinned to the review's deltas: tilt ±7°, sink ±3px.
+      expect(tilt).toBeGreaterThanOrEqual(-7);
+      expect(tilt).toBeLessThanOrEqual(7);
+      expect(sink).toBeGreaterThanOrEqual(-3);
+      expect(sink).toBeLessThanOrEqual(3);
+      expect(el.style.getPropertyValue("--tilt")).toBe(`${tilt}deg`);
+      expect(el.style.getPropertyValue("--sink")).toBe(`${sink}px`);
+      expect(el.style.getPropertyValue("--paper-tone")).toBe(tone);
+      // Warm paper, not pure white.
+      expect(tone.toLowerCase()).not.toBe("#ffffff");
+    });
+  });
+
+  it("dims the scene candle while a slip burns, restoring it after (review finding 1)", () => {
+    // Two flames at once contradicted the ritual's own logic: the candle
+    // is the only fire. While burning, the scene candle goes dormant.
+    const { container, rerender } = render(
+      <WindowsillScene
+        burnedCount={0}
+        foldedCount={12}
+        skyline={BIG_SKY}
+        candleDormant
+      >
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).toMatch(/candleDormant/);
+    // The overlay leaves at star landing: the class goes with it.
+    rerender(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).not.toMatch(/candleDormant/);
+  });
+});
+
+describe("FallbackScreen (magic link)", () => {
+  afterEach(cleanup);
+
+  it("lets the prompt lead and demotes the stale-key reason (review finding 8)", () => {
+    const { container } = render(<FallbackScreen staleKey />);
+    const heading = container.querySelector("h1");
+    const note = screen.getByText(ERRORS.expiredLink);
+    expect(heading).toBeTruthy();
+    // The reason follows the heading — not the other way around.
+    expect(
+      heading!.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(note.className).toMatch(/staleNote/);
   });
 });
