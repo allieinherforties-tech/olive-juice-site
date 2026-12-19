@@ -9,12 +9,15 @@
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
+  // Allie's Dec 19 welcome rewrite, verbatim from her message (her
+  // punctuation: '90's', '&'… stand as written). Deck rows updated to match;
+  // fixture carries the provenance.
   headline:
-    "Think about your wishes for the new year. Work with the universe to find your purpose for 2027.",
+    "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
   explanation:
-    "Of all the dabbling in all the corners of culture that I do, this is one of my favorite rituals of the year.\n\nIt's called the Rauhnächte: You write thirteen wishes for the year ahead. Each night from the solstice to New Year's, one of them burns, unread, and moves out into the ether. Twelve wishes go to the universe. The last one stays folded in the bowl, waiting for you until January 1.",
+    "Of all the dabbling, in all the corners of culture, that I do… this is one of my favorite traditions of the year. What started as a hint of ritual from a Julia Roberts interview on a talk show in the late 90's has become an evolving staple in my dead week between Christmas & New Year's.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for the year ahead and fold them so they sit and grow together throughout the last week of December. Each night from the solstice through New Year's, you burn one, unread, so that your hopes move out into the universe. Twelve wishes waft, one at a time, into the ether. But you open the last one on January 1. This is yours to work towards throughout the year. While the universe takes on the 12, you use #13 for focus, discipline, striving and accountability through the year.",
   whatHappensNext:
-    "Between now and the first fire, write your thirteen wishes below. After that, one short email a night at 8 your time. One tap opens the bowl, the flame does the rest, and the whole thing takes under a minute.",
+    "Between now and Monday night, write your thirteen wishes below. After that, you'll receive one short email per night that invites you to pause and send an anonymous wish into the world. One tap each night sparks abundance for your year ahead.",
   firstFireLine: "The first fire lights December 21 at 8pm, your time.",
   firstFireLineLateJoiner:
     "Your first fire lights tonight, and we'll catch you up from there.",
@@ -22,13 +25,12 @@ export const WELCOME = {
 
 export const SIGNUP = {
   firstNameLabel: "First name (optional)",
-  firstNameHelper: "So the nightly email can greet you by name. Worth it, I think.",
+  firstNameHelper: "So the nightly email can greet you by name. (Worth it, I think.)",
   emailLabel: "Email",
   emailHelper:
-    "One email reminder each night takes you to your bowl. The first fire lights on December 21 at 8pm.",
+    "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
   submit: "Light the candle",
-  privacyLine:
-    "Your wishes stay encrypted, unread by anyone, and one tap from deletion. We keep your name, email, timezone, and a rough city for your window view. That's the whole list.",
+  privacyLine: "Your wishes stay encrypted, unread by anyone.",
 } as const;
 
 export const WRITING = {

@@ -48,24 +48,26 @@
   {
     "surface": "2. Welcome page",
     "element": "Headline",
-    "copy": "Think about your wishes for the new year. Work with the universe to find your purpose for 2027.",
+    "copy": "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
     "withName": "Same either way.",
-    "notes": "Alternatives: 'A solstice gift from Allie', 'Welcome to the thirteen nights'.",
-    "resolvedFrom": "Comments cm_Mpd1qC0z (19:14) and cm_AhO4BPnj (23:45): revised twice; latest wins"
+    "notes": "Alternatives: 'A solstice gift from Allie', 'Welcome to the thirteen nights'. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
+    "resolvedFrom": "Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes)."
   },
   {
     "surface": "2. Welcome page",
     "element": "Ritual explanation",
-    "copy": "Of all the dabbling in all the corners of culture that I do, this is one of my favorite rituals of the year. \n\nIt's called the Rauhnächte: You write thirteen wishes for the year ahead. Each night from the solstice to New Year's, one of them burns, unread, and moves out into the ether. Twelve wishes go to the universe. The last one stays folded in the bowl, waiting for you until January 1. ",
+    "copy": "Of all the dabbling, in all the corners of culture, that I do… this is one of my favorite traditions of the year. What started as a hint of ritual from a Julia Roberts interview on a talk show in the late 90's has become an evolving staple in my dead week between Christmas & New Year's.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for the year ahead and fold them so they sit and grow together throughout the last week of December. Each night from the solstice through New Year's, you burn one, unread, so that your hopes move out into the universe. Twelve wishes waft, one at a time, into the ether. But you open the last one on January 1. This is yours to work towards throughout the year. While the universe takes on the 12, you use #13 for focus, discipline, striving and accountability through the year.",
     "withName": "Same either way.",
-    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat."
+    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
+    "resolvedFrom": "Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes)."
   },
   {
     "surface": "2. Welcome page",
     "element": "What happens next",
-    "copy": "Between now and the first fire, write your thirteen wishes below. After that, one short email a night at 8 your time. One tap opens the bowl, the flame does the rest, and the whole thing takes under a minute.",
+    "copy": "Between now and Monday night, write your thirteen wishes below. After that, you'll receive one short email per night that invites you to pause and send an anonymous wish into the world. One tap each night sparks abundance for your year ahead.",
     "withName": "Same either way.",
-    "notes": "Voice pass: '8 your time' means 8pm local; if the builder renders a real clock time, swap to 'at 8pm your time' so it reads as spoken."
+    "notes": "Voice pass: '8 your time' means 8pm local; if the builder renders a real clock time, swap to 'at 8pm your time' so it reads as spoken. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
+    "resolvedFrom": "Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes)."
   },
   {
     "surface": "2. Welcome page",
@@ -84,9 +86,10 @@
   {
     "surface": "3. Signup",
     "element": "First name helper",
-    "copy": "So the nightly email can greet you by name. Worth it, I think.",
+    "copy": "So the nightly email can greet you by name. (Worth it, I think.)",
     "withName": "Same either way.",
-    "notes": "Tone choice: playful nudge vs plain 'Optional, but the emails get nicer.' Voice pass: left as is; 'Worth it, I think.' is the gift talking, and the nudge does its job."
+    "notes": "Tone choice: playful nudge vs plain 'Optional, but the emails get nicer.' Voice pass: left as is; 'Worth it, I think.' is the gift talking, and the nudge does its job. Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
+    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
   },
   {
     "surface": "3. Signup",
@@ -98,10 +101,10 @@
   {
     "surface": "3. Signup",
     "element": "Email helper",
-    "copy": "One email reminder each night takes you to your bowl. The first fire lights on December 21 at 8pm.",
+    "copy": "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
     "withName": "Same either way.",
-    "notes": "'Nothing else, ever' is a promise the app keeps; keep it only if Allie commits to zero non-nightly emails.",
-    "resolvedFrom": "Comment cm_JOsJiJVG (Dec 18 19:19), cell anchor 45bfef9e mapped by content to the signup email helper (MAPPING INFERRED — deck record ids are not exposed; flagged in the integration report)"
+    "notes": "'Nothing else, ever' is a promise the app keeps; keep it only if Allie commits to zero non-nightly emails. Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
+    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
   },
   {
     "surface": "3. Signup",
@@ -113,9 +116,10 @@
   {
     "surface": "3. Signup",
     "element": "Privacy line",
-    "copy": "Your wishes stay encrypted, unread by anyone, and one tap from deletion. We keep your name, email, timezone, and a rough city for your window view. That's the whole list.",
+    "copy": "Your wishes stay encrypted, unread by anyone.",
     "withName": "Same either way.",
-    "notes": "One breath as briefed; three short sentences. If she wants it under 20 words: 'Encrypted, never read by us, never emailed, one tap from deletion.'"
+    "notes": "One breath as briefed; three short sentences. If she wants it under 20 words: 'Encrypted, never read by us, never emailed, one tap from deletion.' Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
+    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
   },
   {
     "surface": "4. Writing screen",
