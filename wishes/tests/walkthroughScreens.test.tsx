@@ -137,17 +137,30 @@ describe("walkthrough burn stage (review finding 4)", () => {
     vi.useRealTimers();
   });
 
-  it("holds on the post-burn moment after the star lands", async () => {
+  it("plays the strike first, arms the pick, then burns to the held star", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={nightlyBurn} />);
 
-    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
+    // Allie's order: the strike is the opening act — the jar is NOT armed
+    // while it plays. The pick must not exist before the spark has.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
 
-    // Match (1.5s) + burning (4.5s) + smoke (3.5s) land the star (the
-    // folded tick hands off first). onComplete fires at star entry — the
-    // live hold's beat. Advance in chunks: one giant step can skip the
-    // timeouts scheduled mid-advance by the phase-effect re-renders.
+    // The strike ends (3.2s); the machine reaches the pick and arms the jar.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2600);
+    });
+    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
+    fireEvent.click(pick);
+
+    // Pick → folded (1.5s) + burning (4.5s) + smoke (3.5s) land the star.
+    // onComplete fires at star entry — the live hold's beat. Advance in
+    // chunks: one giant step can skip the timeouts scheduled mid-advance
+    // by the phase-effect re-renders.
     for (let tick = 0; tick < 9; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_000);
@@ -161,10 +174,30 @@ describe("walkthrough burn stage (review finding 4)", () => {
     expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
     expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
 
-    // Continue ends the hold; the stage is replayable again.
+    // Continue ends the hold; the stage is replayable again (a fresh
+    // opener mounts and the strike plays again).
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3400);
+    });
     expect(screen.getByRole("button", { name: TAP_BURN_LABEL })).toBeTruthy();
+  });
+
+  it("the strike-opener stage pins the opening act — the pick never arms", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const opener = findWalkthroughStage("strike-opener");
+    if (!opener || !opener.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={opener} />);
+
+    // Long past the strike's clock: the opener has played and the frame
+    // holds — no pick, no burn, no skip into the flow.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+    expect(screen.queryByText(NIGHTLY.postBurnLine)).toBeNull();
   });
 });
 

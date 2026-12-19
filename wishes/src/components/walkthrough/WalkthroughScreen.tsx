@@ -33,17 +33,25 @@ interface BurnStageProps {
 }
 
 /**
- * The windowsill with its tap-to-burn jar, wired exactly like RitualApp:
- * the folded wish is the trigger (the same TAP_BURN_LABEL control, the
- * same hit area), and the BurnOverlay mounts in the scene's burnSlot with
- * the scene's own next-star position. The pre-burn → match → burn →
- * smoke → star sequence plays for real — including PR #48's scene physics
- * and OD-3's match strike — and reduced-motion works because it is the
- * production component. The replayable lastBurned bump settles the
- * finished star into the sky, so the jump can replay.
+ * The windowsill with its tap-to-pick jar, wired exactly like RitualApp:
+ * the BurnOverlay mounts from arrival (the strike is the opening act and
+ * plays on its own), the machine reaches `pick` and arms the jar's
+ * labeled tap targets, and the participant's tap drives pick → folded →
+ * burning → smoke → star — one continuous gesture from the strike to the
+ * star. The replayable lastBurned bump settles the finished star into the
+ * sky, so the jump can replay.
  */
-function BurnStage({ burnedCount, foldedCount, headline, followUp }: BurnStageProps) {
-  const [burning, setBurning] = useState(false);
+function BurnStage({
+  burnedCount,
+  foldedCount,
+  headline,
+  followUp,
+  openerOnly = false,
+}: BurnStageProps & { openerOnly?: boolean }) {
+  /** The opener has played; the jar is armed (never when openerOnly). */
+  const [pickReady, setPickReady] = useState(false);
+  /** The participant picked a wish. */
+  const [picked, setPicked] = useState(false);
   const [lastBurned, setLastBurned] = useState<number | null>(null);
   // The post-burn moment holds until Continue — parity with RitualApp's
   // live hold (review finding 4): the walkthrough taught the wrong rhythm
@@ -62,16 +70,19 @@ function BurnStage({ burnedCount, foldedCount, headline, followUp }: BurnStagePr
       burnedCount={shownBurned}
       foldedCount={shownFolded}
       skyline={skyline}
-      candleDormant={burning}
-      canTapWish={!burning && !postBurnHold}
-      onTapWish={() => setBurning(true)}
+      candleUnlit={!postBurnHold}
+      canTapWish={!openerOnly && pickReady && !postBurnHold}
+      onTapWish={() => setPicked(true)}
       burnSlot={
-        burning ? (
+        !postBurnHold ? (
           <BurnOverlay
             nextStar={nextStar}
+            picked={picked}
+            onPicking={() => setPickReady(true)}
             onComplete={() => {
-              setBurning(false);
               setLastBurned(burnedCount + 1);
+              setPickReady(false);
+              setPicked(false);
               setPostBurnHold(true);
             }}
           />
@@ -175,6 +186,18 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
           burnedCount={0}
           foldedCount={12}
           headline={NIGHTLY.preBurnInvitation}
+        />
+      );
+    case "strike-opener":
+      // The opening act alone: the strike plays and the frame holds at
+      // the pick — but the jar never arms, so the stage can be reviewed
+      // without falling into the burn.
+      return (
+        <BurnStage
+          burnedCount={0}
+          foldedCount={12}
+          headline={NIGHTLY.preBurnInvitation}
+          openerOnly
         />
       );
     case "post-burn":

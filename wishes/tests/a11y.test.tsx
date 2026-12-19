@@ -147,7 +147,9 @@ describe("WCAG AA structure (axe-core)", () => {
   });
 
   it("burn overlay — status region with skip control", async () => {
-    const { container } = render(<BurnOverlay onComplete={() => {}} />);
+    const { container } = render(
+      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+    );
     await expectNoAxeViolations(container);
   });
 

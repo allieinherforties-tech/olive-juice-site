@@ -62,7 +62,10 @@ export default function RitualApp({
   // WishStore; a 401 load lands on the welcome/fallback flow.
   const store = useMemo(() => new ApiRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
-  const [burning, setBurning] = useState(false);
+  /** The opener has played: the machine is in `pick`, the jar is armed. */
+  const [pickReady, setPickReady] = useState(false);
+  /** The participant picked a wish — the burn gesture begins. */
+  const [picked, setPicked] = useState(false);
   /** True between folding the jar and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
   /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
@@ -160,6 +163,11 @@ export default function RitualApp({
   const skyline = resolveSkyline(state.cityKey ?? null);
   const waiting = waitingWishes(state);
   const burned = state.burnedOrdinals.length;
+  // A burn is on the table: the BurnOverlay is mounted from arrival — the
+  // strike is the opening act and plays on its own; the pick waits inside
+  // it (Allie's order: spark first, then pick, then burn).
+  const burnAvailable =
+    (action === "burn" || action === "catch-up") && waiting.length > 0;
   // The star the burn overlay lands in the sky: the LCG generates
   // sequentially, so the last position of a burned+1 run is exactly the
   // star the scene renders after onComplete — no pop on hand-off.
@@ -248,18 +256,23 @@ export default function RitualApp({
         foldedCount={waiting.length}
         skyline={skyline}
         settling={justSealed}
-        candleDormant={burning}
+        // Allie's reorder: no steady flame until the strike has earned one
+        // — the candle lights when the burn completes (the post-burn hold).
+        candleUnlit={burnAvailable && !postBurnHold}
         canTapWish={
-          (action === "burn" || action === "catch-up") && !burning && !postBurnHold
+          burnAvailable && pickReady && !postBurnHold
         }
-        onTapWish={() => setBurning(true)}
+        onTapWish={() => setPicked(true)}
         burnSlot={
-          burning && waiting.length > 0 ? (
+          burnAvailable && !postBurnHold ? (
             <BurnOverlay
               nextStar={nextStar}
+              picked={picked}
+              onPicking={() => setPickReady(true)}
               onComplete={() => {
                 update(applyBurn(state, waiting[0].ordinal));
-                setBurning(false);
+                setPickReady(false);
+                setPicked(false);
                 setJustSealed(false);
                 // The burn just landed: hold the post-burn moment.
                 setPostBurnHold(true);

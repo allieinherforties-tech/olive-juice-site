@@ -86,10 +86,25 @@
 
 .sill {
   width: min(94vw, 600px);
-  height: 18px;
-  background: var(--sky-lift);
-  border-radius: 4px;
+  height: 20px;
+  /* The wooden plank of the approved mock (art_3lO8fouR): warm walnut
+     with grain running the length, a lit top edge catching the candle. */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.16) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 34px,
+      rgba(0, 0, 0, 0.1) 34px 35px
+    ),
+    linear-gradient(180deg, #7a573a 0%, #5d4027 45%, #46301e 100%);
+  border-top: 1px solid rgba(255, 224, 168, 0.22);
+  border-radius: 3px;
   margin-top: -3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 .jarRow {
@@ -109,17 +124,17 @@
    the gold-lit head slip beneath shows sighted users which wish is next. */
 .tapBurn {
   position: absolute;
-  top: -38px; /* include the lid in the hit area */
+  top: -395px; /* include the lid in the hit area (the jar sits on the sill) */
   left: 50%;
   translate: -50% 0;
-  width: 200px;
-  height: 278px; /* lid + neck + glass body */
+  width: 196px;
+  height: 348px; /* lid + neck + the tall glass body */
   min-height: 44px; /* WCAG 2.5.8 target size */
   border: none;
   padding: 0;
   background: transparent;
   cursor: pointer;
-  border-radius: 36px 36px 22px 22px; /* matches the jar's own radii */
+  border-radius: 70px 70px 18px 18px; /* matches the jar's own radii */
 }
 
 .tapBurn:focus-visible {
@@ -127,12 +142,14 @@
   outline-offset: 3px;
 }
 
-/* Origin of the burn stage: the jar's visual middle. Everything in
+/* Origin of the burn stage: the slip pile in the jar's belly (the
+   approved jar is tall — art_3lO8fouR — and the folded wishes sit in its
+   bottom third, just above the sill line it stands on). Everything in
    BurnOverlay positions from this point. `top` is the one tuning knob if
    the slip's start or the candle base sit off-target. */
 .burnAnchor {
   position: absolute;
-  top: 32px;
+  top: -120px;
   left: 50%;
   width: 0;
   height: 0;
@@ -174,7 +191,7 @@
 .candle {
   position: absolute;
   left: calc(50% - min(44vw, 204px)); /* clear of the jar's half-width */
-  bottom: calc(100% + 1.6rem - 3px); /* base rests on the sill line */
+  top: -92px; /* base rests on the sill, level with the jar's base */
   translate: -50% 0;
   width: 14px;
   height: 52px;
@@ -185,6 +202,26 @@
   );
   border-radius: 4px 4px 2px 2px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* The unlit candle (Allie, Dec 19: the already-burning look read
+   confusing): a charred wick, no flame, no spill — the fire is born at
+   the strike and never before. */
+.candleUnlit::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 2px;
+  height: 7px;
+  background: #241a14;
+  border-radius: 1px;
+}
+
+.wick {
+  position: absolute;
+  inset: 0;
 }
 
 /* The living flame itself (layers, flicker, spill, flare, dormancy) is
@@ -214,84 +251,164 @@
   align-items: flex-end;
   gap: 5px;
   position: relative;
-  width: 200px;
-  height: 240px;
-  padding: 0 16px 14px;
+  /* The approved jar (art_3lO8fouR): a tall Ball-style mason jar —
+     roughly 1.6:1 tall:wide, shoulders curving into a short neck, a
+     knurled screw lid, and real glasswork: bright rim edges left and
+     right, a sheen running the body, the night showing through. Pulled
+     up out of the flow to sit ON the sill, body against the sky, like
+     the mock; the content below holds its ground with a matching
+     margin. Out of the pointer tree entirely — it is decorative glass,
+     never a click blocker (the picker and the tap target are the
+     controls). */
+  width: 184px;
+  height: 300px;
+  margin-top: -347px;
+  pointer-events: none;
+  padding: 0 18px 16px;
   box-sizing: border-box;
   background:
+    /* the rim lights: bright thin edges, a softer sheen just inside
+       each, and a faint long highlight down the glass */
     linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.05) 0%,
-      rgba(255, 255, 255, 0.13) 8%,
-      rgba(255, 255, 255, 0.02) 24%,
-      rgba(255, 255, 255, 0.06) 68%,
-      rgba(255, 255, 255, 0.1) 88%,
-      rgba(255, 255, 255, 0.03) 100%
+      90deg,
+      rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0.14) 2.5%,
+      rgba(255, 255, 255, 0.26) 6%,
+      rgba(255, 255, 255, 0.04) 14%,
+      rgba(255, 255, 255, 0.02) 45%,
+      rgba(255, 255, 255, 0.07) 70%,
+      rgba(255, 255, 255, 0.2) 90%,
+      rgba(255, 255, 255, 0.54) 98%,
+      rgba(255, 255, 255, 0.16) 100%
     ),
+    /* the glass itself: the night through it, brighter than the sky
+       behind — glass catches light (the mock's jar glows against the
+       night), warming faintly low where the slips sit */
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--moon) 16%, transparent) 0%,
-      color-mix(in srgb, var(--moon) 8%, transparent) 100%
+      color-mix(in srgb, var(--moon) 30%, transparent) 0%,
+      color-mix(in srgb, var(--moon) 16%, transparent) 40%,
+      color-mix(in srgb, var(--moon) 18%, transparent) 70%,
+      color-mix(in srgb, var(--moon) 26%, transparent) 100%
     );
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: 36px 36px 22px 22px;
+  border: 2px solid rgba(216, 220, 224, 0.55);
+  border-radius: 76px 76px 18px 18px / 58px 58px 18px 18px;
   box-shadow:
-    inset 0 0 26px rgba(255, 255, 255, 0.06),
-    inset -8px 0 14px -10px rgba(255, 255, 255, 0.22),
-    inset 8px 0 14px -10px rgba(255, 255, 255, 0.16),
-    0 6px 18px rgba(0, 0, 0, 0.4);
+    inset 0 0 34px rgba(216, 220, 224, 0.09),
+    inset -10px 0 18px -12px rgba(255, 255, 255, 0.3),
+    inset 10px 0 18px -12px rgba(255, 255, 255, 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
-/* The neck: a short shoulder above the jar's mouth. */
+/* The embossed Ball script (art_3lO8fouR): letterforms raised in the
+   glass — a pale fill with a dark under-shadow, tilted like the mock. */
+.jarMark {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  translate: -50% -50%;
+  rotate: -8deg;
+  width: 0;
+  height: 0;
+}
+
+.jarMark::before {
+  content: "Ball";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-family: "Brush Script MT", "Segoe Script", "Savoye LET", cursive;
+  font-size: 2.6rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(216, 220, 224, 0.5);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2),
+    0 -1px 1px rgba(0, 0, 0, 0.45);
+}
+
+/* The underline swash the mock carries beneath the script. */
+.jarMark::after {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 14px;
+  width: 68px;
+  height: 10px;
+  border-bottom: 2px solid rgba(216, 220, 224, 0.32);
+  border-radius: 0 0 60% 40% / 0 0 100% 60%;
+  rotate: 6deg;
+}
+
+/* The neck: the shoulder narrows into a short straight neck under the
+   screw band. */
 .jar::before {
   content: "";
   position: absolute;
-  top: -16px;
+  top: -22px;
   left: 50%;
   translate: -50% 0;
-  width: 84px;
-  height: 16px;
+  width: 100px;
+  height: 24px;
   background: inherit;
-  border: 2px solid rgba(255, 255, 255, 0.28);
+  border: 2px solid rgba(216, 220, 224, 0.42);
   border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  border-radius: 10px 10px 0 0;
 }
 
-/* The screw lid: metal with ridged teeth (repeating-conic ticks), a
-   rounded cap like the mood mock. */
+/* The knurled screw lid: a wide metal band, vertical knurl ticks, a lit
+   top edge and a shadowed underside, like the mock. */
 .jar::after {
   content: "";
   position: absolute;
-  top: -38px;
+  top: -48px;
   left: 50%;
   translate: -50% 0;
-  width: 106px;
-  height: 24px;
+  width: 124px;
+  height: 28px;
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.22) 0 2px,
-      transparent 2px 7px
+      rgba(255, 255, 255, 0.3) 0 2px,
+      rgba(255, 255, 255, 0.05) 2px 4px,
+      transparent 4px 8px
     ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07));
-  border: 2px solid rgba(255, 255, 255, 0.32);
-  border-radius: 10px 10px 6px 6px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 55%,
+      rgba(0, 0, 0, 0.22) 100%
+    );
+  border: 2px solid rgba(216, 220, 224, 0.48);
+  border-radius: 9px 9px 7px 7px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
 }
 
 .slip {
-  width: 26px;
-  height: 16px;
+  width: 34px;
+  height: 24px;
   /* Warm, varied paper (review finding 2): pure --paper was the highest-
      contrast, hardest-edged thing in the scene. The tone rides in per
-     slip; --paper stays the fallback for any span without one. */
-  background: var(--paper-tone, var(--paper));
+     slip; --paper stays the fallback for any span without one. A faint
+     diagonal crease reads each one as folded paper, not a chip. */
+  background-color: var(--paper-tone, var(--paper));
+  background-image: linear-gradient(
+    118deg,
+    transparent 0 44%,
+    color-mix(in srgb, var(--ink) 14%, transparent) 44% 52%,
+    transparent 52% 100%
+  );
   color: var(--ink);
   /* Slip paper vanishes on the light-mode jar; the ink edge keeps the
      slips visible there (dark mode carries it via the paper fill). */
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   /* Asymmetric radii read as folded paper, not UI chips (finding 2). */
   border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+  box-shadow:
+    inset 0 -3px 4px rgba(0, 0, 0, 0.07),
+    0 1px 3px rgba(0, 0, 0, 0.3);
   /* Each slip tilts (±7°) and sinks (±3px) — never a flat grid. */
   transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px));
   font-size: 0.5rem;
@@ -319,6 +436,9 @@
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
+  /* The jar above is pulled up onto the sill (-347px); hold the text
+     where the room's rhythm expects it. */
+  margin-top: 347px;
 }
 
 .progress {

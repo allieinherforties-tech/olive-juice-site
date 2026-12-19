@@ -50,6 +50,7 @@ export type RenderableStageId =
   | "writing-list"
   | "sealed"
   | "nightly-burn"
+  | "strike-opener"
   | "post-burn"
   | "post-burn-final-night"
   | "catch-up-one"
@@ -136,8 +137,14 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   },
   {
     id: "nightly-burn",
-    title: "Nightly burn — pre-burn to star",
-    note: "Open the overlay and watch folded → burning → smoke → star.",
+    title: "Nightly burn — strike → pick → star",
+    note: "Allie's order, whole: the match strikes itself alight on the box (the spark is the hero), the jar arms for the pick, then the chosen slip burns to its star. Open and watch — the strike plays alone, then the pick waits for you.",
+    available: true,
+  },
+  {
+    id: "strike-opener",
+    title: "Nightly burn — the strike opener",
+    note: "The opening act pinned: the match drifts to the box on the sill, drags across the striker, and bursts into gold sparks — then hangs lit over the jar. The pick never arms here; nightly-burn continues into it.",
     available: true,
   },
   {
