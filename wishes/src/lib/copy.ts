@@ -1,6 +1,7 @@
 // Copy Deck strings, verbatim from workbook wb_pDW9VH6S sheet sh_uNhlflEW.
-// Round 1 of Allie's copyedit (Dec 18, 2026 comments) is integrated: her
-// latest comment on a cell wins, her direct cell edits are carried over. The
+// Round 3 of Allie's copyedit (Dec 19, 2026, her Google Doc welcome tab) is
+// integrated: the welcome and writing-desk surfaces follow that tab verbatim
+// (one doc typo — a stray space before 'unread' — normalized). The
 // content-fidelity test diffs every string here against
 // tests/fixtures/copy-deck.json, which is generated from the same resolved
 // deck — drift between deck and code fails CI.
@@ -9,15 +10,15 @@
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
-  // Allie's Dec 19 welcome rewrite, verbatim from her message (her
-  // punctuation: '90's', '&'… stand as written). Deck rows updated to match;
-  // fixture carries the provenance.
+  // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
+  // tab (her punctuation: ‘90’s, '&'… stand as written). Deck rows and the
+  // fixture carry the provenance.
   headline:
     "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
   explanation:
-    "Of all the dabbling, in all the corners of culture, that I do… this is one of my favorite traditions of the year. What started as a hint of ritual from a Julia Roberts interview on a talk show in the late 90's has become an evolving staple in my dead week between Christmas & New Year's.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for the year ahead and fold them so they sit and grow together throughout the last week of December. Each night from the solstice through New Year's, you burn one, unread, so that your hopes move out into the universe. Twelve wishes waft, one at a time, into the ether. But you open the last one on January 1. This is yours to work towards throughout the year. While the universe takes on the 12, you use #13 for focus, discipline, striving and accountability through the year.",
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a bowl so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
   whatHappensNext:
-    "Between now and Monday night, write your thirteen wishes below. After that, you'll receive one short email per night that invites you to pause and send an anonymous wish into the world. One tap each night sparks abundance for your year ahead.",
+    "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine: "The first fire lights December 21 at 8pm, your time.",
   firstFireLineLateJoiner:
     "Your first fire lights tonight, and we'll catch you up from there.",
@@ -36,11 +37,11 @@ export const SIGNUP = {
 export const WRITING = {
   title: "Write your thirteen wishes.",
   guidance:
-    "A nudge for each one: write it like it's already true, make it about you, and keep it concrete enough that you'd know it when it showed up.",
+    "A nudge for each one: write it like it's already true, make sure it's about you and not what you want others to do or change, and be specific enough that you'll know when it shows up.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the bowl",
   editNotice:
-    "Keep editing until the first fire on December 21. After that the bowl seals, and the wishing is done.",
+    "You can continue to edit the 13 wishes until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
   sealedConfirmation:
     "The bowl is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
   sealedConfirmationLateJoiner:
