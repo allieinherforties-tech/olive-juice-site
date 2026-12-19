@@ -4,6 +4,12 @@ import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
 
+// Not a Copy Deck row — the deck's burn button ("Set it alight") predates
+// tap-to-burn: the folded wish itself is now the trigger, and this is its
+// accessible name (the bowl is decorative). Flagged in the PR for Allie's
+// copyedit.
+export const TAP_BURN_LABEL = "Burn tonight's wish";
+
 /** Warm paper tones for the folded slips, inside the --paper family
  *  (review finding 2): pure white was the hardest edge in the scene. */
 const SLIP_TONES = ["#f5f2ec", "#efe9dd", "#e9e1d3", "#f2ede4"] as const;
@@ -41,6 +47,14 @@ interface WindowsillSceneProps {
    *  scene candle's flame dims to an ember — one fire on screen at a
    *  time (review finding 1). Restored when the overlay leaves. */
   candleDormant?: boolean;
+  /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
+   *  is the trigger. The queue-head slip glows and a labeled button (the
+   *  AT path — the bowl itself is aria-hidden) overlays the bowl with a
+   *  full-size hit area. Tap = gesture: the fixed shuffled order decides
+   *  which wish burns, never the slip chosen. */
+  canTapWish?: boolean;
+  /** Presence of the handler arms the tap affordance. */
+  onTapWish?: () => void;
   /** When burning, RitualApp passes the BurnOverlay through; it is
    *  anchored inside the bowl row so the burn happens in the room. */
   burnSlot?: React.ReactNode;
@@ -59,6 +73,8 @@ export default function WindowsillScene({
   onCityPick,
   settling = false,
   candleDormant = false,
+  canTapWish = false,
+  onTapWish,
   burnSlot,
   children,
 }: WindowsillSceneProps) {
@@ -114,7 +130,9 @@ export default function WindowsillScene({
             return (
               <span
                 key={i}
-                className={`${styles.slip} ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
+                className={`${styles.slip} ${
+                  canTapWish && i === 0 ? styles.slipGlow : ""
+                } ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
                 style={
                   {
                     ...(settling ? { "--i": i } : null),
@@ -127,6 +145,19 @@ export default function WindowsillScene({
             );
           })}
         </div>
+        {/* Tap-to-burn: the gesture affordance sits OUTSIDE the aria-hidden
+            bowl so assistive tech can reach it; the gold-lit head slip shows
+            pointer users which wish is next (the order is fixed — tap = go,
+            never tap = choose). The ≥44px hit area clears WCAG 2.5.8 where
+            the 26×16px slips cannot. */}
+        {canTapWish && onTapWish ? (
+          <button
+            type="button"
+            className={styles.tapBurn}
+            aria-label={TAP_BURN_LABEL}
+            onClick={onTapWish}
+          />
+        ) : null}
         <div className={styles.content}>{children}</div>
         <div
           className={styles.progress}

@@ -24,12 +24,17 @@ describe("BurnOverlay", () => {
     vi.useRealTimers();
   });
 
-  it("walks folded → burning → smoke → star and completes once", async () => {
+  it("walks folded → match → burning → smoke → star and completes once", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onComplete = vi.fn();
     render(<BurnOverlay onComplete={onComplete} />);
 
     expect(phase()).toBe("folded");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600);
+    });
+    expect(phase()).toBe("match");
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4600);
@@ -57,6 +62,19 @@ describe("BurnOverlay", () => {
   it("skip completes exactly once, mid-animation", async () => {
     const onComplete = vi.fn();
     render(<BurnOverlay onComplete={onComplete} />);
+    await userEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("skip during the strike jumps straight to completion", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onComplete = vi.fn();
+    render(<BurnOverlay onComplete={onComplete} />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000); // mid-strike
+    });
+    expect(phase()).toBe("match");
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });

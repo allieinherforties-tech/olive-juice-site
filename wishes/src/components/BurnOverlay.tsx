@@ -45,9 +45,13 @@ const EMBERS = [
  *  keyframes and this timeout must agree — it swaps in the char edge. */
 const CATCH_AT = 0.74;
 
+/** Where in the match phase the flaring head touches the wick and the
+ *  candle's flame catches. Mirrored by the keyframes, like CATCH_AT. */
+const STRIKE_AT = 0.6;
+
 /**
- * The nightly burn: folded → burning → smoke → star. The star is terminal —
- * the overlay unmounts after onComplete and there is no replay path.
+ * The nightly burn: folded → match → burning → smoke → star. The star is
+ * terminal — the overlay unmounts after onComplete and there is no replay path.
  */
 export default function BurnOverlay({
   onComplete,
@@ -55,6 +59,9 @@ export default function BurnOverlay({
   skipLabel = "Skip",
 }: BurnOverlayProps) {
   const [phase, setPhase] = useState<BurnPhase>(initialBurnPhase);
+  /** The match has struck: the wick lights, the shared flame catches —
+   *  the one-flame rule's ignition moment. */
+  const [struck, setStruck] = useState(false);
   /** The slip has touched the flame: char edge, ignition flash, flare,
    *  embers — the magical incineration begins here. */
   const [caught, setCaught] = useState(false);
@@ -80,6 +87,19 @@ export default function BurnOverlay({
   useEffect(() => {
     skipRef.current?.focus();
   }, []);
+
+  // The strike beat inside the match phase: the match slides in, then
+  // its head flares across the wick — the candle's ignition moment. The
+  // scene's dormant flame re-kindles exactly here (RitualApp gates
+  // candleDormant on burning, not match), so the strike is the one fire
+  // catching, never two.
+  useEffect(() => {
+    if (phase !== "match") return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reduced ? 800 : PHASE_MS.match;
+    const t = setTimeout(() => setStruck(true), Math.round(duration * STRIKE_AT));
+    return () => clearTimeout(t);
+  }, [phase]);
 
   // The catch beat inside the burning phase: when the slip's arc reaches
   // the flame (CATCH_AT, mirrored by the keyframes), the incineration
@@ -128,6 +148,7 @@ export default function BurnOverlay({
   /** Announced text per phase — the animation itself is decorative. */
   const phaseText = {
     folded: "The wish is folded in the flame’s path.",
+    match: "A match strikes.",
     burning: "The wish is burning.",
     smoke: "The wish has burned; the smoke is rising.",
     star: "The wish has become a star.",
@@ -139,7 +160,7 @@ export default function BurnOverlay({
       role="status"
       aria-live="polite"
       data-phase={phase}
-      style={{ "--candle-x": "calc(-1 * min(44vw, 204px))" } as React.CSSProperties}
+      style={{ "--candle-x": "calc(-1 * min(44vw, 204px))", "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
     >
       <p className={styles.srOnly}>{phaseText}</p>
       {/* The candle is burn staging: it mounts with the overlay and gutters
@@ -151,14 +172,14 @@ export default function BurnOverlay({
         }`}
         aria-hidden="true"
       >
-        <RitualFlame flare={phase === "burning" && caught} />
+        <RitualFlame flare={(phase === "match" && struck) || (phase === "burning" && caught)} />
       </div>
-      {phase === "folded" || phase === "burning" ? (
-        <div
-          className={`${styles.slip} ${phase === "burning" ? styles.burning : ""} ${
-            phase === "burning" && caught ? styles.ignited : ""
-          }`}
-        >
+      {phase === "folded" || phase === "match" ? (
+        <div className={`${styles.slip} ${styles.waiting}`}>
+          <span className={styles.handwriting} aria-hidden="true" />
+        </div>
+      ) : phase === "burning" ? (
+        <div className={`${styles.slip} ${styles.burning} ${caught ? styles.ignited : ""}`}>
           <span className={styles.handwriting} aria-hidden="true" />
         </div>
       ) : phase === "smoke" ? (
@@ -168,11 +189,31 @@ export default function BurnOverlay({
           className={styles.star}
           role="img"
           aria-label="A star joins the sky"
-          style={{ "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
         >
           ✦
         </span>
       )}
+        {/* The match: slides in during `match`, strikes at STRIKE_AT (head
+            flares), then rides out with the slip's rise. Its spent stub stays
+            through `burning` — the hand that lit the fire, seen leaving. */}
+        {phase === "match" || phase === "burning" ? (
+          <div
+            className={`${styles.match} ${
+              phase === "burning" || (phase === "match" && struck) ? styles.matchStruck : ""
+            }`}
+            aria-hidden="true"
+          >
+            <span className={styles.matchHead} />
+          </div>
+        ) : null}
+      {/* The carrier: the wish's last light, leaving the smoke column's
+          top for the star's exact spot (the scene keeps it after
+          onComplete). It crosses the smoke→star phase boundary — light
+          launched while the column climbs, landing as the star is born —
+          so the plume reads as one continuous waft. */}
+      {phase === "burning" || phase === "smoke" || (phase === "match" && struck) ? (
+        <span className={styles.carrier} aria-hidden="true" />
+      ) : null}
       {/* Embers lift from the burning edge and ride up into the smoke —
           they belong to the burn stage, not the slip, so they survive the
           slip's unmount and carry the eye upward into the star field. */}

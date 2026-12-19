@@ -12,8 +12,9 @@ describe("burn state machine", () => {
     expect(initialBurnPhase()).toBe("folded");
   });
 
-  it("walks folded → burning → smoke → star", () => {
-    expect(advanceBurnPhase("folded")).toBe("burning");
+  it("walks folded → match → burning → smoke → star", () => {
+    expect(advanceBurnPhase("folded")).toBe("match");
+    expect(advanceBurnPhase("match")).toBe("burning");
     expect(advanceBurnPhase("burning")).toBe("smoke");
     expect(advanceBurnPhase("smoke")).toBe("star");
   });
@@ -29,13 +30,14 @@ describe("burn state machine", () => {
 
   it("no earlier phase is terminal", () => {
     expect(isBurnTerminal("folded")).toBe(false);
+    expect(isBurnTerminal("match")).toBe(false);
     expect(isBurnTerminal("burning")).toBe(false);
     expect(isBurnTerminal("smoke")).toBe(false);
   });
 
   it("the whole burn stays under a minute", () => {
     expect(totalBurnMs()).toBe(
-      PHASE_MS.burning + PHASE_MS.smoke + PHASE_MS.star,
+      PHASE_MS.match + PHASE_MS.burning + PHASE_MS.smoke + PHASE_MS.star,
     );
     expect(totalBurnMs()).toBeLessThan(60_000);
   });

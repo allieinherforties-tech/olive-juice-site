@@ -94,6 +94,31 @@
   position: relative;
 }
 
+/* Tap-to-burn: an invisible overlay button exactly over the bowl. It is
+   the gesture AND the assistive-tech path (the bowl itself is aria-hidden);
+   the gold-lit head slip beneath shows sighted users which wish is next. */
+.tapBurn {
+  position: absolute;
+  /* Anchor to the bowl itself: same row, first child, then pin over it. */
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 320px;
+  max-width: 74vw;
+  min-height: 44px; /* WCAG 2.5.8 target size */
+  height: 100%;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 40px 40px 18px 18px; /* matches the bowl's own radii */
+}
+
+.tapBurn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 /* Origin of the burn stage: the bowl's visual middle. Everything in
    BurnOverlay positions from this point. `top` is the one tuning knob if
    the slip's start or the candle base sit off-target. */
