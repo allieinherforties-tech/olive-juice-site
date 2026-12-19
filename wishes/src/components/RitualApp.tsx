@@ -63,7 +63,7 @@ export default function RitualApp({
   const store = useMemo(() => new ApiRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
   const [burning, setBurning] = useState(false);
-  /** True between folding the bowl and the first completed burn. */
+  /** True between folding the jar and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
   /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
    *  participant taps onward — the ritual's beat of silence deserves
@@ -249,6 +249,10 @@ export default function RitualApp({
         skyline={skyline}
         settling={justSealed}
         candleDormant={burning}
+        canTapWish={
+          (action === "burn" || action === "catch-up") && !burning && !postBurnHold
+        }
+        onTapWish={() => setBurning(true)}
         burnSlot={
           burning && waiting.length > 0 ? (
             <BurnOverlay
@@ -284,15 +288,6 @@ export default function RitualApp({
             onClick={() => setPostBurnHold(false)}
           >
             {POST_BURN_CONTINUE}
-          </button>
-        ) : action === "burn" || action === "catch-up" ? (
-          <button
-            type="button"
-            className="btn-gold"
-            onClick={() => setBurning(true)}
-            disabled={burning}
-          >
-            {isCatchUp ? CATCH_UP.button : NIGHTLY.burnButton}
           </button>
         ) : null}
         <p className="remaining">

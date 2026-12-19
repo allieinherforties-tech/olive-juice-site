@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage } from "@/lib/walkthrough";
 import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME } from "@/lib/copy";
+import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 import { MAGIC_SENT_GO_BACK, MAGIC_SENT_REASSURANCE } from "@/components/RitualApp";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
@@ -81,13 +82,13 @@ describe("walkthrough burn stage (review finding 4)", () => {
     if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={nightlyBurn} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Set it alight" }));
+    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
 
-    // Burning (4.5s) + smoke (3.5s) land the star (the folded tick hands
-    // off first). onComplete fires at star entry — the live hold's beat.
-    // Advance in chunks: one giant step can skip the timeouts scheduled
-    // mid-advance by the phase-effect re-renders.
-    for (let tick = 0; tick < 8; tick += 1) {
+    // Match (1.5s) + burning (4.5s) + smoke (3.5s) land the star (the
+    // folded tick hands off first). onComplete fires at star entry — the
+    // live hold's beat. Advance in chunks: one giant step can skip the
+    // timeouts scheduled mid-advance by the phase-effect re-renders.
+    for (let tick = 0; tick < 9; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_000);
       });
@@ -98,12 +99,12 @@ describe("walkthrough burn stage (review finding 4)", () => {
     expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
     expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Set it alight" })).toBeNull();
+    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
 
     // Continue ends the hold; the stage is replayable again.
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Set it alight" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: TAP_BURN_LABEL })).toBeTruthy();
   });
 });
 

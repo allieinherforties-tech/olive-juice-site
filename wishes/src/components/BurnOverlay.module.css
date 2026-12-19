@@ -1,20 +1,24 @@
 /* The overlay no longer covers the room — it lives IN it, anchored to the
-   bowl by .burnAnchor (positioned parent). Children position from the
-   anchor: the candle stands on the sill beside the bowl, tonight's slip
-   lifts out of the bowl to the flame, smoke climbs into the star field,
+   jar by .burnAnchor (positioned parent). Children position from the
+   anchor: the candle stands on the sill beside the jar, tonight's slip
+   lifts out of the jar to the flame, smoke climbs into the star field,
    and the new star joins the sky at its seeded spot. */
 
+/* The slip's warm glow is occluded behind the jar's glass edge — keep
+   the read soft. The overlay slip rides above the glass in z-order so
+   the burn is never hidden. */
 .overlay {
   position: absolute;
   inset: 0;
   pointer-events: none; /* the scene behind stays interactive; skip re-enables */
+  z-index: 6; /* above the jar's glass edge, so the burn is never occluded */
 }
 
-/* — The candle: the ritual's fire, on the sill beside the bowl — */
+/* — The candle: the ritual's fire, on the sill beside the jar — */
 
 .candle {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the bowl's half-width */
+  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the jar's half-width */
   top: -58px; /* base rests on the sill line */
   width: 14px;
   height: 52px;
@@ -43,12 +47,12 @@
   }
 }
 
-/* — Tonight's slip: starts IN the bowl, travels to the candle, incinerates — */
+/* — Tonight's slip: starts IN the jar, travels to the candle, incinerates — */
 
 .slip {
   position: absolute;
   left: 0;
-  top: 0; /* the anchor: the bowl's middle */
+  top: 0; /* the anchor: the jar's middle */
   width: 120px;
   height: 84px;
   margin-left: -60px;
@@ -56,6 +60,112 @@
   background: var(--paper);
   border-radius: 6px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* The folded slip during `folded` and `match` — in the jar, waiting,
+   rising slightly as the match approaches (the wish leaning toward its
+   ignition). The `burning` arc takes over from here. */
+.waiting {
+  animation: slip-await 1.5s ease-in-out forwards;
+}
+
+@keyframes slip-await {
+  0%,
+  60% {
+    transform: translate(0, 26px) scale(1);
+  }
+  100% {
+    transform: translate(6px, -10px) rotate(2deg) scale(1.02);
+  }
+}
+
+/* — The match: slides in, strikes across the wick at the STRIKE_AT beat,
+   flares, then rides up with the first smoke — the hand that lit the fire,
+   seen leaving. Burns out with the flame it lit. — */
+
+.match {
+  position: absolute;
+  left: var(--candle-x);
+  top: -104px; /* the wick, where the strike lands */
+  width: 64px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6b4a2f 0%, #8a6238 70%, #a97c4b 100%);
+  transform-origin: 100% 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  animation: match-in 0.9s cubic-bezier(0.3, 0, 0.4, 1) 0.1s forwards,
+    match-hold 4.5s ease-in 1.5s forwards; /* strike, then ride the burn out */
+}
+
+@keyframes match-in {
+  0% {
+    opacity: 0;
+    transform: translate(90px, 46px) rotate(24deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(26px, 10px) rotate(8deg); /* the approach */
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated on the wick */
+  }
+}
+
+@keyframes match-hold {
+  /* the spent match drifts up and out with the first smoke, dimming */
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(10px, -60px) rotate(5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -150px) rotate(9deg);
+  }
+}
+
+.matchHead {
+  position: absolute;
+  right: -7px;
+  top: -3.5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #7a3b2a, #4a2018 75%);
+  filter: saturate(0.8);
+  transition: opacity 0.5s ease;
+}
+
+.matchStruck .matchHead {
+  /* the flare: the struck head ignites — bright core, hot halo — and
+     the spark that lights the wick */
+  background: radial-gradient(
+    circle at 45% 45%,
+    #fff3c4 0%,
+    var(--flame-core) 45%,
+    var(--flame-tongue) 80%
+  );
+  box-shadow:
+    0 0 14px rgba(246, 121, 7, 0.95),
+    0 0 34px rgba(246, 121, 7, 0.55);
+  filter: none;
+  animation: match-flare 0.7s ease-out 1;
+}
+
+@keyframes match-flare {
+  0% {
+    transform: scale(0.7);
+  }
+  40% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1.1);
+  }
 }
 
 /* Decorative quill-lines: the slip reads as "your words" without holding
@@ -92,7 +202,7 @@
 }
 
 .burning {
-  /* slip: rise out of the bowl, arc to the candle, catch at 66% (the
+  /* slip: rise out of the jar, arc to the candle, catch at 66% (the
      CATCH_AT beat in BurnOverlay swaps in the char edge), burn to ash —
      the rotation follows the arc so the paper carries a little weight
      in the turn */
@@ -102,11 +212,11 @@
 @keyframes slip-to-candle {
   0% {
     opacity: 0;
-    transform: translate(0, 6px) scale(0.35);
-  } /* in the bowl */
+    transform: translate(0, 30px) scale(0.35);
+  } /* inside the jar */
   10% {
     opacity: 1;
-    transform: translate(0, -40px) scale(1);
+    transform: translate(0, -60px) scale(1);
   } /* lifted out */
   25% {
     transform: translate(calc(var(--candle-x) / 2), -90px) scale(1) rotate(-3deg);
@@ -252,7 +362,10 @@
   }
 }
 
-/* — Smoke: up from the candle, past the sill, through the frame, into the sky — */
+/* — Smoke: up from the candle, past the sill, through the frame, into
+   the sky — then ON to the star: the column's last, brightest wisp is
+   the carrier, and it lands at the exact seeded spot the new star
+   occupies. One continuous plume: flame → column → carrier → star. — */
 
 .smoke {
   position: absolute;
@@ -289,9 +402,55 @@
   box-shadow: 0 0 7px rgba(246, 121, 7, 0.8);
 }
 
+/* The carrier: the wish's last light, launched from the column's top.
+   It lands exactly at the star's spot — --plume-x/--plume-y are the
+   delta from the column top to the star, built from the same --star-x/
+   --star-y values and mapping formula the .star element uses, so plume
+   and star meet by construction. The 70% keyframe bows the path, giving
+   the waft a curve instead of a straight ruler line. */
+.carrier {
+  position: absolute;
+  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
+  top: -380px; /* the column's top, where its last wisp fades */
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, var(--flame-core) 55%, transparent 100%);
+  box-shadow: 0 0 12px rgba(246, 121, 7, 0.85), 0 0 26px rgba(212, 175, 55, 0.4);
+  opacity: 0;
+  --plume-x: calc(
+    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(44vw, 204px)
+  );
+  --plume-y: calc(
+    -96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 380px
+  );
+  animation: carry 2.4s cubic-bezier(0.45, 0.1, 0.5, 1) 0.9s forwards;
+}
+
+@keyframes carry {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  70% {
+    /* the bow: a sideways lean mid-flight, the waft in the plume */
+    opacity: 0.95;
+    transform: translate(calc(var(--plume-x) * 0.7 + 34px), calc(var(--plume-y) * 0.7)) scale(1);
+  }
+  100% {
+    /* the light lands — the star's own bloom takes it over */
+    opacity: 0.95;
+    transform: translate(var(--plume-x), var(--plume-y)) scale(1.25);
+  }
+}
+
 @keyframes rise {
   /* −260px carries puffs from the flame, past the sill, across the frame,
-     into the star field */
+     into the star field, where the carrier takes the light onward */
   0% {
     opacity: 0;
     transform: translateX(-50%) translateY(0) scale(0.6);
@@ -305,7 +464,9 @@
   }
 }
 
-/* — The star joins the sky, at the exact seeded spot the scene will keep — */
+/* — The star joins the sky, at the exact seeded spot the scene will keep.
+   --star-x / --star-y ride on the overlay root: the carrier lands by the
+   same values, so plume and star meet. — */
 
 .star {
   position: absolute;
@@ -315,7 +476,8 @@
   animation: settle 2s ease-out both;
   /* nextStar is a % of the window box; the window is centered on the
      anchor's vertical axis, so map its % onto the window width via the
-     same formula. */
+     same formula. The overlay root holds the same values as --star-x/
+     --star-y, so the carrier can land here. */
   left: calc((var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100);
   top: calc(-96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100));
   translate: -50% -50%;
@@ -400,7 +562,8 @@
 
 /* Reduced motion: a gentle crossfade carries the same beat — no travel,
    no flame licks, no embers, no sparks, no bloom; static smoke, static
-   flame. */
+   flame, a static match seated at the wick (no strike motion), and the
+   carrier already at the star's spot, crossfading as the bloom fires. */
 @media (prefers-reduced-motion: reduce) {
   .candle::before {
     animation: none; /* static flame */
@@ -423,13 +586,26 @@
   }
 
   .burning {
-    animation-name: slip-fade; /* crossfade in bowl, no travel */
+    animation-name: slip-fade; /* crossfade in jar, no travel */
   }
 
   .ignited {
     transition: none;
     animation-duration: 0.8s;
     animation-name: slip-fade;
+  }
+
+  .waiting {
+    animation-duration: 0.8s; /* the wish leans in, gently */
+  }
+
+  .match {
+    animation: match-hold 0.8s ease-in forwards; /* no strike travel */
+    opacity: 1;
+  }
+
+  .matchStruck .matchHead {
+    animation: none; /* the lit head, still */
   }
 
   .ember {
@@ -446,6 +622,13 @@
     display: none; /* no sparks riding the smoke */
   }
 
+  .carrier {
+    animation: none;
+    /* already at the star: no travel, a quiet light at the spot */
+    opacity: 0.9;
+    transform: translate(var(--plume-x), var(--plume-y));
+  }
+
   .star {
     animation-duration: 0.8s; /* crossfade at its sky spot */
   }
@@ -458,11 +641,11 @@
 @keyframes slip-fade {
   0% {
     opacity: 0;
-    transform: translate(0, 0) scale(0.35);
+    transform: translate(0, 26px) scale(0.35);
   }
   100% {
     opacity: 0;
-    transform: translate(0, 0) scale(0.35);
+    transform: translate(0, 26px) scale(0.35);
     filter: brightness(0.3) sepia(0.6);
   }
 }

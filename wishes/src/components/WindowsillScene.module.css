@@ -67,6 +67,16 @@
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
 }
 
+/* OD-3: the landmark layer — same treatment as the bars (sky-deep fill
+   on the night gradient), pinned to the window's floor. */
+.landmarks {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 65%;
+  display: block;
+}
+
 .viewRow {
   display: flex;
   justify-content: flex-end;
@@ -90,11 +100,34 @@
   margin-top: 1.6rem;
   width: min(92vw, 560px);
   /* The burn anchor's positioning context (the burn stage lives in the
-     room, anchored to the bowl — see .burnAnchor). */
+     room, anchored to the jar — see .burnAnchor). */
   position: relative;
 }
 
-/* Origin of the burn stage: the bowl's visual middle. Everything in
+/* Tap-to-burn: an invisible overlay button exactly over the jar. It is
+   the gesture AND the assistive-tech path (the jar itself is aria-hidden);
+   the gold-lit head slip beneath shows sighted users which wish is next. */
+.tapBurn {
+  position: absolute;
+  top: -38px; /* include the lid in the hit area */
+  left: 50%;
+  translate: -50% 0;
+  width: 200px;
+  height: 278px; /* lid + neck + glass body */
+  min-height: 44px; /* WCAG 2.5.8 target size */
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 36px 36px 22px 22px; /* matches the jar's own radii */
+}
+
+.tapBurn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Origin of the burn stage: the jar's visual middle. Everything in
    BurnOverlay positions from this point. `top` is the one tuning knob if
    the slip's start or the candle base sit off-target. */
 .burnAnchor {
@@ -107,9 +140,9 @@
 }
 
 /* Fold-and-settle: on the just-sealed view, the thirteen slips drop into
-   the bowl and settle (art_IDzTG1EM). Cosmetic only: it plays after the
+   the jar and settle (art_IDzTG1EM). Cosmetic only: it plays after the
    save lands, and the end frame is the exact pre-animation static render. */
-.bowlSettling .slip {
+.jarSettling .slip {
   animation: slip-fold-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1.1) both;
   animation-delay: calc(var(--i) * 90ms);
 }
@@ -117,7 +150,7 @@
 @keyframes slip-fold-in {
   0% {
     opacity: 0;
-    /* Unfolded above the bowl, tilted — a slip in the hand. */
+    /* Unfolded above the jar's mouth, tilted — a slip in the hand. */
     transform: translateY(-72px) rotateX(180deg) scale(1.4);
   }
   45% {
@@ -133,14 +166,14 @@
   }
 }
 
-/* — The ritual's candle: standing on the sill beside the bowl for as long
-   as the bowl holds slips (art_OAWQGxYU). Geometry mirrors the burn
+/* — The ritual's candle: standing on the sill beside the jar for as long
+   as the jar holds slips (art_OAWQGxYU). Geometry mirrors the burn
    overlay's candle exactly (same --candle-x formula, same base line), so
    the two render as one candle when the overlay mounts. */
 
 .candle {
   position: absolute;
-  left: calc(50% - min(44vw, 204px)); /* clear of the bowl's half-width */
+  left: calc(50% - min(44vw, 204px)); /* clear of the jar's half-width */
   bottom: calc(100% + 1.6rem - 3px); /* base rests on the sill line */
   translate: -50% 0;
   width: 14px;
@@ -158,13 +191,13 @@
    the shared RitualFlame component — the same fire the burn overlay's
    candle renders, so every flame in the app burns identically. */
 
-/* The bowl gives one soft acknowledgment as the last slip lands. */
-.bowlSettling {
-  animation: bowl-receive 0.5s ease-out both;
+/* The jar gives one soft acknowledgment as the last slip lands. */
+.jarSettling {
+  animation: jar-receive 0.5s ease-out both;
   animation-delay: calc(13 * 90ms + 0.55s);
 }
 
-@keyframes bowl-receive {
+@keyframes jar-receive {
   0%,
   100% {
     transform: translateY(0);
@@ -174,19 +207,76 @@
   }
 }
 
-.bowl {
+.jar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  background: var(--sky-lift);
-  border-radius: 40px 40px 18px 18px;
-  padding: 18px 22px 14px;
-  /* Shrinks on phones so the candle keeps its place beside the bowl:
-     the candle's offset (min(44vw, 204px)) must clear the bowl's
-     half-width at every viewport — see the scene candle comment. */
-  max-width: min(320px, 74vw);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  align-content: flex-end;
+  align-items: flex-end;
+  gap: 5px;
+  position: relative;
+  width: 200px;
+  height: 240px;
+  padding: 0 16px 14px;
+  box-sizing: border-box;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.13) 8%,
+      rgba(255, 255, 255, 0.02) 24%,
+      rgba(255, 255, 255, 0.06) 68%,
+      rgba(255, 255, 255, 0.1) 88%,
+      rgba(255, 255, 255, 0.03) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--moon) 16%, transparent) 0%,
+      color-mix(in srgb, var(--moon) 8%, transparent) 100%
+    );
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 36px 36px 22px 22px;
+  box-shadow:
+    inset 0 0 26px rgba(255, 255, 255, 0.06),
+    inset -8px 0 14px -10px rgba(255, 255, 255, 0.22),
+    inset 8px 0 14px -10px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* The neck: a short shoulder above the jar's mouth. */
+.jar::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  translate: -50% 0;
+  width: 84px;
+  height: 16px;
+  background: inherit;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+
+/* The screw lid: metal with ridged teeth (repeating-conic ticks), a
+   rounded cap like the mood mock. */
+.jar::after {
+  content: "";
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  translate: -50% 0;
+  width: 106px;
+  height: 24px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.22) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07));
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 10px 10px 6px 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
 .slip {
@@ -197,7 +287,7 @@
      slip; --paper stays the fallback for any span without one. */
   background: var(--paper-tone, var(--paper));
   color: var(--ink);
-  /* Slip paper vanishes on the light-mode bowl; the ink edge keeps the
+  /* Slip paper vanishes on the light-mode jar; the ink edge keeps the
      slips visible there (dark mode carries it via the paper fill). */
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
   /* Asymmetric radii read as folded paper, not UI chips (finding 2). */
@@ -266,8 +356,8 @@
   /* The living flame (RitualFlame) holds still under its own reduced-
      motion block; nothing candle-specific remains here. */
 
-  .bowlSettling,
-  .bowlSettling .slip {
+  .jarSettling,
+  .jarSettling .slip {
     animation: none; /* settled state renders immediately, as today */
   }
 }

@@ -29,19 +29,20 @@ interface BurnStageProps {
   burnedCount: number;
   foldedCount: number;
   headline: string;
-  button: string;
   followUp?: string;
 }
 
 /**
- * The windowsill with its one gold button, wired exactly like RitualApp:
- * the BurnOverlay mounts in the scene's burnSlot with the scene's own
- * next-star position. The pre-burn → burn → smoke → star sequence plays
- * for real — including PR #48's scene physics — and reduced-motion works
- * because it is the production component. The replayable lastBurned bump
- * settles the finished star into the sky, so the jump can replay.
+ * The windowsill with its tap-to-burn bowl, wired exactly like RitualApp:
+ * the folded wish is the trigger (the same TAP_BURN_LABEL control, the
+ * same hit area), and the BurnOverlay mounts in the scene's burnSlot with
+ * the scene's own next-star position. The pre-burn → match → burn →
+ * smoke → star sequence plays for real — including PR #48's scene physics
+ * and OD-3's match strike — and reduced-motion works because it is the
+ * production component. The replayable lastBurned bump settles the
+ * finished star into the sky, so the jump can replay.
  */
-function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: BurnStageProps) {
+function BurnStage({ burnedCount, foldedCount, headline, followUp }: BurnStageProps) {
   const [burning, setBurning] = useState(false);
   const [lastBurned, setLastBurned] = useState<number | null>(null);
   // The post-burn moment holds until Continue — parity with RitualApp's
@@ -62,6 +63,8 @@ function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: Bur
       foldedCount={shownFolded}
       skyline={skyline}
       candleDormant={burning}
+      canTapWish={!burning && !postBurnHold}
+      onTapWish={() => setBurning(true)}
       burnSlot={
         burning ? (
           <BurnOverlay
@@ -90,16 +93,7 @@ function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: Bur
         >
           {POST_BURN_CONTINUE}
         </button>
-      ) : (
-        <button
-          type="button"
-          className="btn-gold"
-          onClick={() => setBurning(true)}
-          disabled={burning}
-        >
-          {button}
-        </button>
-      )}
+      ) : null}
       <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - shownBurned))}</p>
     </WindowsillScene>
   );
@@ -162,7 +156,6 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
           burnedCount={0}
           foldedCount={12}
           headline={NIGHTLY.preBurnInvitation}
-          button={NIGHTLY.burnButton}
         />
       );
     case "post-burn":
@@ -175,7 +168,6 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
           burnedCount={2}
           foldedCount={10}
           headline={CATCH_UP.oneMissed}
-          button={CATCH_UP.button}
           followUp={CATCH_UP.oneMissedFollowUp}
         />
       );
@@ -185,7 +177,6 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
           burnedCount={2}
           foldedCount={10}
           headline={CATCH_UP.oneMissed}
-          button={CATCH_UP.button}
           followUp={CATCH_UP.severalMissed}
         />
       );

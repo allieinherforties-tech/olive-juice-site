@@ -23,9 +23,10 @@ describe("WindowsillScene skyline", () => {
         skyline={resolveSkyline("us-new-york")}
       />,
     );
-    const cityClass = cityContainer.querySelector('[class*="skyline"]');
-    expect(cityClass).toBeTruthy();
-    expect(cityClass!.querySelectorAll("span").length).toBeGreaterThan(0);
+    // NYC is a landmark row (OD-3): its silhouette is the SVG layer.
+    const citySvg = cityContainer.querySelector("svg");
+    expect(citySvg).toBeTruthy();
+    expect(citySvg!.querySelectorAll("path").length).toBeGreaterThan(0);
 
     cleanup();
 

@@ -21,7 +21,9 @@ describe("resolveSkyline", () => {
   it("resolves a known city key to its skyline", () => {
     const nyc = resolveSkyline("us-new-york");
     expect(nyc.label).toBe("New York City");
-    expect(nyc.silhouette.length).toBeGreaterThan(0);
+    // NYC is a landmark row now (OD-3): its view is the SVG layer, not bars.
+    expect(nyc.landmarks).toBeDefined();
+    expect(nyc.landmarks!.paths.length).toBeGreaterThan(0);
   });
 
   it("falls back to Big Sky for an unknown key, null, and undefined", () => {

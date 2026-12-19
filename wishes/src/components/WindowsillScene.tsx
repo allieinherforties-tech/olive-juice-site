@@ -1,8 +1,15 @@
 import type { Skyline } from "@/lib/skyline";
 import { starPositions, starSeed } from "@/lib/skyline";
+import { LANDMARK_VIEWBOX } from "@/lib/skylines";
 import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
+
+// Not a Copy Deck row — the deck's burn button ("Set it alight") predates
+// tap-to-burn: the folded wish itself is now the trigger, and this is its
+// accessible name (the bowl is decorative). Flagged in the PR for Allie's
+// copyedit.
+export const TAP_BURN_LABEL = "Burn tonight's wish";
 
 /** Warm paper tones for the folded slips, inside the --paper family
  *  (review finding 2): pure white was the hardest edge in the scene. */
@@ -34,13 +41,21 @@ interface WindowsillSceneProps {
   skyline: Skyline;
   /** Presence of the handler renders the surface-13 correction control. */
   onCityPick?: (cityKey: string) => void;
-  /** Just sealed: the thirteen slips fold-and-settle into the bowl
+  /** Just sealed: the thirteen slips fold-and-settle into the jar
    *  (art_IDzTG1EM). Rendering-only — the save has already landed. */
   settling?: boolean;
   /** While a slip burns, the BurnOverlay's candle stands in and this
    *  scene candle's flame dims to an ember — one fire on screen at a
    *  time (review finding 1). Restored when the overlay leaves. */
   candleDormant?: boolean;
+  /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
+   *  is the trigger. The queue-head slip glows and a labeled button (the
+   *  AT path — the jar itself is aria-hidden) overlays the jar with a
+   *  full-size hit area. Tap = gesture: the fixed shuffled order decides
+   *  which wish burns, never the slip chosen. */
+  canTapWish?: boolean;
+  /** Presence of the handler arms the tap affordance. */
+  onTapWish?: () => void;
   /** When burning, RitualApp passes the BurnOverlay through; it is
    *  anchored inside the bowl row so the burn happens in the room. */
   burnSlot?: React.ReactNode;
@@ -59,6 +74,8 @@ export default function WindowsillScene({
   onCityPick,
   settling = false,
   candleDormant = false,
+  canTapWish = false,
+  onTapWish,
   burnSlot,
   children,
 }: WindowsillSceneProps) {
@@ -81,7 +98,33 @@ export default function WindowsillScene({
             </span>
           ))}
         </div>
-        {skyline.silhouette.length > 0 ? (
+        {/* OD-3: the landmark layer — hand-authored SVG silhouettes for
+            the eleven views (spires, domes, bridge cables) the bars can't
+            draw. Decorative like the bars; the window's aria-label carries
+            the meaning. Bars remain the fallback for cities without a
+            landmark file. */}
+        {skyline.landmarks ? (
+          <svg
+            className={styles.landmarks}
+            viewBox={`0 0 ${LANDMARK_VIEWBOX.width} ${LANDMARK_VIEWBOX.height}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {skyline.landmarks.paths.map((path, i) =>
+              path.stroke ? (
+                <path
+                  key={i}
+                  d={path.d}
+                  fill="none"
+                  stroke="var(--sky-deep)"
+                  strokeWidth="1.5"
+                />
+              ) : (
+                <path key={i} d={path.d} fill="var(--sky-deep)" />
+              ),
+            )}
+          </svg>
+        ) : skyline.silhouette.length > 0 ? (
           <div className={styles.skyline} aria-hidden="true">
             {skyline.silhouette.map((height, i) => (
               <span
@@ -101,7 +144,7 @@ export default function WindowsillScene({
       <div className={styles.sill} />
       <div className={styles.bowlRow}>
         <div
-          className={`${styles.bowl} ${settling ? styles.bowlSettling : ""}`}
+          className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
           aria-hidden="true"
         >
           {Array.from({ length: foldedCount }, (_, i) => {
@@ -109,12 +152,14 @@ export default function WindowsillScene({
             // server and client must render the same slips): a tilt in
             // ±7°, a sink in ±3px, one of four warm paper tones. Review
             // finding 2: identical flat chips read as a keyboard, not a
-            // bowl of folded paper.
+            // jar of folded paper.
             const { tilt, sink, tone } = slipVariation(i);
             return (
               <span
                 key={i}
-                className={`${styles.slip} ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
+                className={`${styles.slip} ${
+                  canTapWish && i === 0 ? styles.slipGlow : ""
+                } ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
                 style={
                   {
                     ...(settling ? { "--i": i } : null),
@@ -127,6 +172,19 @@ export default function WindowsillScene({
             );
           })}
         </div>
+        {/* Tap-to-burn: the gesture affordance sits OUTSIDE the aria-hidden
+            jar so assistive tech can reach it; the gold-lit head slip shows
+            pointer users which wish is next (the order is fixed — tap = go,
+            never tap = choose). The ≥44px hit area clears WCAG 2.5.8 where
+            the 26×16px slips cannot. */}
+        {canTapWish && onTapWish ? (
+          <button
+            type="button"
+            className={styles.tapBurn}
+            aria-label={TAP_BURN_LABEL}
+            onClick={onTapWish}
+          />
+        ) : null}
         <div className={styles.content}>{children}</div>
         <div
           className={styles.progress}
