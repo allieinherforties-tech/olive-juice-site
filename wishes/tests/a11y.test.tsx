@@ -3,7 +3,7 @@
 // contrast is checked separately against the token math (audit-contrast
 // script + the light/dark token table) — jsdom cannot compute painted
 // contrast, so that rule is disabled here.
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import SkylinePicker from "@/components/SkylinePicker";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
+import { SIGNUP, WELCOME } from "@/lib/copy";
 import { BIG_SKY } from "@/lib/skyline";
 
 beforeAll(() => {
@@ -40,17 +41,61 @@ async function expectNoAxeViolations(container: HTMLElement): Promise<void> {
 }
 
 describe("WCAG AA structure (axe-core)", () => {
-  it("welcome screen — labels, form, copy", async () => {
+  it("welcome — first impression (the wordless sky is still a landmark)", async () => {
     const { container } = render(
-      <WelcomeScreen lateJoiner={false} error={null} onSubmit={() => {}} />,
+      <WelcomeScreen
+        lateJoiner={false}
+        error={null}
+        onSubmit={() => {}}
+        initialDoorView={{ kind: "first-impression" }}
+      />,
     );
     await expectNoAxeViolations(container);
   });
 
-  it("welcome screen — signup error is announced content", async () => {
+  it("welcome — invitation copy with the form revealed", async () => {
+    const user = userEvent.setup();
     const { container } = render(
-      <WelcomeScreen lateJoiner={false} error="That didn't send." onSubmit={() => {}} />,
+      <WelcomeScreen
+        lateJoiner={false}
+        error={null}
+        onSubmit={() => {}}
+        initialDoorView={{ kind: "invitation" }}
+      />,
     );
+    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    await expectNoAxeViolations(container);
+  });
+
+  it("welcome — signup error is announced content", async () => {
+    const { container } = render(
+      <WelcomeScreen
+        lateJoiner={false}
+        error="That didn't send."
+        onSubmit={() => {}}
+        initialDoorView={{ kind: "invitation" }}
+      />,
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it("welcome — story overlay open, then closed with focus returned", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <WelcomeScreen
+        lateJoiner={false}
+        error={null}
+        onSubmit={() => {}}
+        initialDoorView={{ kind: "story-overlay" }}
+      />,
+    );
+    const dialog = container.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole("button", { name: "Close the story" }));
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
     await expectNoAxeViolations(container);
   });
 

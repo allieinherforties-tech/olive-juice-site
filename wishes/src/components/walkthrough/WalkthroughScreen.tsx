@@ -121,8 +121,35 @@ function MagicLinkSent() {
 
 export default function WalkthroughScreen({ stage }: { stage: RenderableStage }) {
   switch (stage.id) {
+    case "welcome-first-impression":
+      // Pinned pre-fade: the sky stands alone on purpose, no timer.
+      return (
+        <WelcomeScreen
+          lateJoiner={false}
+          error={null}
+          onSubmit={noop}
+          initialDoorView={{ kind: "first-impression" }}
+        />
+      );
     case "welcome":
-      return <WelcomeScreen lateJoiner={false} error={null} onSubmit={noop} />;
+      // Pinned past the fade: the invitation, with Begin revealing the form.
+      return (
+        <WelcomeScreen
+          lateJoiner={false}
+          error={null}
+          onSubmit={noop}
+          initialDoorView={{ kind: "invitation" }}
+        />
+      );
+    case "story-overlay":
+      return (
+        <WelcomeScreen
+          lateJoiner={false}
+          error={null}
+          onSubmit={noop}
+          initialDoorView={{ kind: "story-overlay" }}
+        />
+      );
     case "writing-empty":
       return <WritingDesk initial={[]} onSave={noop} />;
     case "writing-prefilled":

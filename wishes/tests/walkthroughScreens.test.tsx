@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage } from "@/lib/walkthrough";
-import { MAGIC_LINK, NIGHTLY } from "@/lib/copy";
+import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME } from "@/lib/copy";
 import { MAGIC_SENT_GO_BACK, MAGIC_SENT_REASSURANCE } from "@/components/RitualApp";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
@@ -19,6 +20,55 @@ beforeAll(() => {
 const nightlyBurn = findWalkthroughStage("nightly-burn");
 const postBurnFinalNight = findWalkthroughStage("post-burn-final-night");
 const magicSent = findWalkthroughStage("magic-link-sent");
+const welcomeFirstImpression = findWalkthroughStage("welcome-first-impression");
+const welcome = findWalkthroughStage("welcome");
+const storyOverlay = findWalkthroughStage("story-overlay");
+
+function requireStage(stage: ReturnType<typeof findWalkthroughStage>) {
+  if (!stage || !stage.available) throw new Error("stage missing");
+  return stage;
+}
+
+describe("walkthrough Door stages (OD-4, PR A)", () => {
+  afterEach(cleanup);
+
+  it("first impression holds the pre-fade sky: no words, no controls", () => {
+    render(<WalkthroughScreen stage={requireStage(welcomeFirstImpression)} />);
+    // The pinned empty sky is reviewable on purpose — the fade must never
+    // read as loading, so the walkthrough shows the before state too.
+    expect(screen.queryByText(WELCOME.doorLine)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("the invitation shows the Door copy, and Begin reveals the signup form", async () => {
+    const user = userEvent.setup();
+    render(<WalkthroughScreen stage={requireStage(welcome)} />);
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+    expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
+    expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    // The invitation copy stays; only the CTA swaps for the form.
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+  });
+
+  it("the story overlay opens the letter verbatim and closes back to the invitation", async () => {
+    const user = userEvent.setup();
+    render(<WalkthroughScreen stage={requireStage(storyOverlay)} />);
+    const dialog = screen.getByRole("dialog", { name: WELCOME.storyLink });
+    expect(dialog).toBeTruthy();
+    // Allie's narrative, whole — the overlay retypes nothing. Compared
+    // raw: the explanation carries real paragraph breaks, which RTL's
+    // string matcher does not normalize across in this setup.
+    const narrative = dialog.querySelector("p");
+    expect(narrative?.textContent).toBe(WELCOME.explanation);
+
+    await user.click(screen.getByRole("button", { name: "Close the story" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+  });
+});
 
 describe("walkthrough burn stage (review finding 4)", () => {
   afterEach(() => {
