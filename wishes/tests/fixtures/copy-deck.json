@@ -4,7 +4,7 @@
     "element": "Subject",
     "copy": "A New Year's Gift",
     "withName": null,
-    "notes": "Alt subject: 'Made you a little ritual'. Allie picks; her voice wins.",
+    "notes": "Alt subject: 'Made you a little ritual'. Allie picks; her voice wins. Resolved (subject-drift fix, Dec 19): cell aligned to Allie's Dec 18 comment revision (cm_xauoYY, comment wins over cell), matching the shipped copy-deck fixture.",
     "resolvedFrom": "cell aligned to Allie's Dec 18 comment revision (cm_xauoYY, comment wins over cell), matching the shipped copy-deck fixture."
   },
   {
@@ -17,17 +17,17 @@
   {
     "surface": "1. Gift invite email",
     "element": "Body / paragraph 1",
-    "copy": "I made you something. Every year around the solstice I do a little ritual called the Rauhnächte. You write thirteen wishes for the year ahead, fold them into a bowl, and each night between the solstice and New Year's you burn one without ever reading it again. The thirteenth stays folded until January 1. That one is yours, and it's the wish you work toward all year.",
+    "copy": "I made you something. Every year around the solstice I do a little ritual called the Rauhnächte. You write thirteen wishes for the year ahead, fold them into a big mason jar, and each night between the solstice and New Year's you burn one without ever reading it again. The thirteenth stays folded until January 1. That one is yours, and it's the wish you work toward all year.",
     "withName": "Same either way.",
-    "notes": "Length is a real choice: this is the full explanation, or she can trim to two sentences and let the welcome page do the teaching.",
+    "notes": "Length is a real choice: this is the full explanation, or she can trim to two sentences and let the welcome page do the teaching. Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): reveal date is January 1, matching the keepsake and night-13 email. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired.",
     "resolvedFrom": "reveal date is January 1, matching the keepsake and night-13 email."
   },
   {
     "surface": "1. Gift invite email",
     "element": "Body / paragraph 2",
-    "copy": "This year I built you a private corner of the internet for it. Your bowl, your candle, your own patch of night sky. One small fire a night, no matches to lose.",
+    "copy": "This year I built you a private corner of the internet for it. Your jar, your candle, your own patch of night sky. One small fire a night, no matches to lose.",
     "withName": "Same either way.",
-    "notes": "Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): 'matches' -> 'candle' in the gift list; decision scope only — the rest of Moreno's rewritten paragraph is not adopted."
+    "notes": "Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): 'matches' -> 'candle' in the gift list; decision scope only — the rest of Moreno's rewritten paragraph is not adopted. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "1. Gift invite email",
@@ -67,9 +67,9 @@
   {
     "surface": "2. Welcome page",
     "element": "Ritual explanation",
-    "copy": "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a bowl so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "copy": "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a big mason jar so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
     "withName": "Same either way.",
-    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat. Dec 19: Allie's welcome rewrite is authoritative for this row (verbatim from her message; see the app fixture's resolvedFrom). Dec 19, round 3: Copy set verbatim from Allie's Google Doc welcome tab (a stray space before 'unread' in the doc normalized)."
+    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat. Dec 19: Allie's welcome rewrite is authoritative for this row (verbatim from her message; see the app fixture's resolvedFrom). Dec 19, round 3: Copy set verbatim from Allie's Google Doc welcome tab (a stray space before 'unread' in the doc normalized). Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "2. Welcome page",
@@ -90,7 +90,7 @@
     "element": "First name label",
     "copy": "First name (optional)",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "3. Signup",
@@ -104,7 +104,7 @@
     "element": "Email label",
     "copy": "Email",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "3. Signup",
@@ -132,7 +132,7 @@
     "element": "Title",
     "copy": "Write your thirteen wishes.",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "4. Writing screen",
@@ -158,37 +158,37 @@
   {
     "surface": "4. Writing screen",
     "element": "Save button",
-    "copy": "Fold them into the bowl",
+    "copy": "Fold them into the jar",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": "Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "4. Writing screen",
     "element": "Edit-until-sealed notice",
     "copy": "You can continue to edit the 13 wishes until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "4. Writing screen",
     "element": "Sealing whisper",
-    "copy": "The bowl gathers them for the last week of December. That part matters.",
+    "copy": "The jar gathers them for the last week of December. That part matters.",
     "withName": "Same either way.",
-    "notes": "Moreno Option 1 (art_A2MSRlU5), approved. Shown at the fold; Allie may drop it after seeing it live."
+    "notes": "Moreno Option 1 (art_A2MSRlU5), approved. Shown at the fold; Allie may drop it after seeing it live. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "4. Writing screen",
     "element": "Bowl-sealed confirmation",
-    "copy": "The bowl is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
-    "withName": "Late joiners: 'The bowl is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.'",
-    "notes": "Voice pass: late-joiner variant rebuilt in the same voice instead of compressed; 'See you at tonight's flame' only fits before the first fire, so it stays out of the late-joiner cut."
+    "copy": "The jar is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
+    "withName": "Late joiners: 'The jar is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.'",
+    "notes": "Voice pass: late-joiner variant rebuilt in the same voice instead of compressed; 'See you at tonight's flame' only fits before the first fire, so it stays out of the late-joiner cut. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "5. Nightly burn page",
     "element": "Pre-burn invitation",
-    "copy": "A wish is waiting in the bowl on the sill.",
+    "copy": "A wish is waiting in the jar on the sill.",
     "withName": "Same either way.",
-    "notes": "Static nightly line. Alternative: rotate a small set. Allie's call."
+    "notes": "Static nightly line. Alternative: rotate a small set. Allie's call. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "5. Nightly burn page",
@@ -214,9 +214,9 @@
   {
     "surface": "5. Nightly burn page",
     "element": "Remaining count, final night",
-    "copy": "One wish left in the bowl — the one you keep.",
+    "copy": "One wish left in the jar — the one you keep.",
     "withName": "Same either way.",
-    "notes": "The final night's count of one; the template fill would read wrong at one. Approved (Allie's approval of Moreno's flagged decisions (Dec 19)): final-night variant as Moreno specified."
+    "notes": "The final night's count of one; the template fill would read wrong at one. Approved (Allie's approval of Moreno's flagged decisions (Dec 19)): final-night variant as Moreno specified. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "6. Catch-up flow",
@@ -230,21 +230,21 @@
     "element": "One missed night, follow-up",
     "copy": "Last night's wish is still folded, still unread. Give it the flame first, and tonight's after it.",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "6. Catch-up flow",
     "element": "Several nights behind",
-    "copy": "A few nights drifted by. The wishes held their places in the bowl, every one still unread. We'll send them up one at a time.",
+    "copy": "A few nights drifted by. The wishes held their places in the jar, every one still unread. We'll send them up one at a time.",
     "withName": "Same either way.",
-    "notes": "'Drifted by' chosen over 'missed' to keep guilt out. If Allie wants plainer: 'A few nights passed.' Voice pass: 'We'll send them up' implies the app acts and the friend watches; if she wants the friend holding the matches, 'You'll send them up one at a time' is the same line with the agency flipped."
+    "notes": "'Drifted by' chosen over 'missed' to keep guilt out. If Allie wants plainer: 'A few nights passed.' Voice pass: 'We'll send them up' implies the app acts and the friend watches; if she wants the friend holding the matches, 'You'll send them up one at a time' is the same line with the agency flipped. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "6. Catch-up flow",
     "element": "Catch-up button",
     "copy": "Burn the first waiting wish",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "7. Nightly email, night 1",
@@ -256,9 +256,9 @@
   {
     "surface": "7. Nightly email, night 1",
     "element": "Body",
-    "copy": "The bowl is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "withName": "{first name}, the bowl is sealed, and in it waits a wish folded by your own hand.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant."
+    "copy": "The jar is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+    "withName": "{first name}, the jar is sealed, and in it waits a wish folded by your own hand.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "7. Nightly email, night 2",
@@ -340,9 +340,9 @@
   {
     "surface": "7. Nightly email, night 7",
     "element": "Body",
-    "copy": "Seven flames, seven stars, and the bowl still has its secrets. What tonight's slip says, only you ever knew.",
+    "copy": "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
     "withName": "{first name}, what tonight's slip says, only you ever knew.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: rebuilt so night 7 shares no image with night 1 ('folded by your own hand') and no shape with night 4."
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: rebuilt so night 7 shares no image with night 1 ('folded by your own hand') and no shape with night 4. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "7. Nightly email, night 8",
@@ -382,9 +382,9 @@
   {
     "surface": "7. Nightly email, night 10",
     "element": "Body",
-    "copy": "Ten wishes in the wind. Three left in the bowl, and it feels lighter every night.",
+    "copy": "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
     "withName": "{first name}, ten wishes in the wind.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant trimmed so it does not recite the whole first sentence back; '{first name}, ten wishes in the wind. Three left in the bowl.'"
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant trimmed so it does not recite the whole first sentence back; '{first name}, ten wishes in the wind. Three left in the bowl.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "7. Nightly email, night 11",
@@ -410,9 +410,9 @@
   {
     "surface": "7. Nightly email, night 12",
     "element": "Body",
-    "copy": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the bowl, and it has your name on it. Come back tomorrow night to open it.",
+    "copy": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
     "withName": "{first name}, tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded, and it has your name on it.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.'"
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "7a. Beginning email",
@@ -431,9 +431,9 @@
   {
     "surface": "7a. Beginning email",
     "element": "Body, opening",
-    "copy": "Your bowl is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
+    "copy": "Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
     "withName": null,
-    "notes": "Riley's approved draft (second edition, Dec 19) with the flagged timing edit: the draft's 'Tonight the first fire lights' became 'Your bowl is sealed, and the first fire lights soon' — the code seals at the fold, which can be any hour of any day."
+    "notes": "Riley's approved draft (second edition, Dec 19) with the flagged timing edit: the draft's 'Tonight the first fire lights' became 'Your bowl is sealed, and the first fire lights soon' — the code seals at the fold, which can be any hour of any day. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "7a. Beginning email",
@@ -475,21 +475,21 @@
     "element": "Button",
     "copy": "Open the last wish",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "9. Reveal screen",
     "element": "Headline",
     "copy": "This one's yours.",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "9. Reveal screen",
     "element": "Invitation for 2027",
     "copy": "This is the wish that you're responsible for this year. Keep it where you'll see it. Small steps towards a big wish accumulate with purpose.",
     "withName": "Same either way.",
-    "notes": "Second sentence carries the invitation without lecturing. Alternative if she wants it plainer: 'Work toward it all year.'",
+    "notes": "Second sentence carries the invitation without lecturing. Alternative if she wants it plainer: 'Work toward it all year.' Resolved (comment wins over cell, Dec 19): cell aligned to Allie's approved comment (cm_GBtjMvj8, Dec 18 23:52) — invitation rewrite.",
     "resolvedFrom": "cell aligned to Allie's approved comment (cm_GBtjMvj8, Dec 18 23:52) — invitation rewrite."
   },
   {
@@ -497,14 +497,14 @@
     "element": "Save-as-image button",
     "copy": "Save it as an image",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "9. Reveal screen",
     "element": "Email-me-a-copy button",
     "copy": "Email me a copy",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "9. Reveal screen",
@@ -525,7 +525,7 @@
     "element": "Date line",
     "copy": "Opened January 1, 2027",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "10. Keepsake image",
@@ -546,7 +546,7 @@
     "element": "Button",
     "copy": "Send my key",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "11. Magic-link fallback",
@@ -565,9 +565,9 @@
   {
     "surface": "12. Error states",
     "element": "Network fail during the burn",
-    "copy": "The smoke paused, and so did we. Your wish is safe in the bowl: nothing burned twice, and nothing got read. Try again when you're ready.",
+    "copy": "The smoke paused, and so did we. Your wish is safe in the jar: nothing burned twice, and nothing got read. Try again when you're ready.",
     "withName": "Same either way.",
-    "notes": "The reassurance line. 'Nothing burned twice' also covers the double-tap fear."
+    "notes": "The reassurance line. 'Nothing burned twice' also covers the double-tap fear. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
   },
   {
     "surface": "13. Skyline control",
@@ -581,7 +581,7 @@
     "element": "Skyline picker title",
     "copy": "Pick the view from your window",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "13. Skyline control",
@@ -616,7 +616,7 @@
     "element": "Credit",
     "copy": "Made by Olive Juice Digital",
     "withName": "Same either way.",
-    "notes": ""
+    "notes": null
   },
   {
     "surface": "15. Delete-everything flow",
@@ -630,7 +630,7 @@
     "element": "Confirmation line",
     "copy": "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, but nothing lingers here.",
     "withName": "Same either way.",
-    "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product.",
+    "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product. Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): the shipped code's leaner line stands — 'but nothing lingers here'.",
     "resolvedFrom": "the shipped code's leaner line stands — 'but nothing lingers here'."
   },
   {
@@ -645,7 +645,7 @@
     "element": "Goodbye line",
     "copy": "Gone. Thank you for playing with fire.",
     "withName": "Same either way.",
-    "notes": "Final screen. Warmth level is Allie's call; a colder cut: 'Everything is deleted.'",
+    "notes": "Final screen. Warmth level is Allie's call; a colder cut: 'Everything is deleted.' Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): the shipped code's lean line stands, without the sky insert.",
     "resolvedFrom": "the shipped code's lean line stands, without the sky insert."
   }
 ]

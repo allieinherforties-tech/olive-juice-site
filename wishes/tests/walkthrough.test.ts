@@ -78,4 +78,18 @@ describe("WALKTHROUGH_STAGES", () => {
     const finalNight = findWalkthroughStage("post-burn-final-night");
     expect(finalNight?.available).toBe(true);
   });
+
+  it("lists the stepper stages as renderable (OD-4, PR B)", () => {
+    // Every Writing Desk state the stepper can show needs a pinned stage
+    // so the recapture loop sees it.
+    for (const id of [
+      "writing-empty",
+      "writing-prefilled",
+      "writing-mid-stepper",
+      "writing-list",
+    ]) {
+      const stage = findWalkthroughStage(id);
+      expect(stage?.available).toBe(true);
+    }
+  });
 });

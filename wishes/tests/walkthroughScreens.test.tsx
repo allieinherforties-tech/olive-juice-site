@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
-import { findWalkthroughStage } from "@/lib/walkthrough";
-import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME } from "@/lib/copy";
+import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
+import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, WRITING } from "@/lib/copy";
 import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 import { MAGIC_SENT_GO_BACK, MAGIC_SENT_REASSURANCE } from "@/components/RitualApp";
 
@@ -68,6 +68,66 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     await user.click(screen.getByRole("button", { name: "Close the story" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+  });
+});
+
+describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
+  afterEach(cleanup);
+
+  it("writing-empty holds the stepper's first blank slip", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-empty"))} />,
+    );
+    // One slip on screen, the visible counter matching its label, the
+    // desk whisper above, and the fold still locked.
+    expect(screen.getByText(WRITING.deskWhisper)).toBeTruthy();
+    expect(screen.getByText("Wish 1 of 13")).toBeTruthy();
+    expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
+    const fold = screen.getByRole("button", { name: WRITING.save });
+    expect((fold as HTMLButtonElement).disabled).toBe(true);
+    // The Back control is dead on the first slip.
+    expect(
+      (screen.getByRole("button", { name: "Back" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("writing-prefilled shows the first slip written with the fold armed", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-prefilled"))} />,
+    );
+    expect(
+      (screen.getByLabelText("Wish 1 of 13") as HTMLTextAreaElement).value,
+    ).toBe(SAMPLE_WISHES[0]);
+    const fold = screen.getByRole("button", { name: WRITING.save });
+    expect((fold as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("writing-mid-stepper pins slip 7 and Next advances one slip", async () => {
+    const user = userEvent.setup();
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-mid-stepper"))} />,
+    );
+    expect(screen.getByText("Wish 7 of 13")).toBeTruthy();
+    // Slips 1-6 are written; slip 7 is the one on screen, still blank.
+    expect(
+      (screen.getByLabelText("Wish 7 of 13") as HTMLTextAreaElement).value,
+    ).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Wish 8 of 13")).toBeTruthy();
+    expect(screen.getByLabelText("Wish 8 of 13")).toBeTruthy();
+  });
+
+  it("writing-list shows all thirteen labelled slips with the framing guidance", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-list"))} />,
+    );
+    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
+    for (let i = 1; i <= 13; i += 1) {
+      expect(screen.getByLabelText(`Wish ${i} of 13`)).toBeTruthy();
+    }
+    // A way back to one slip at a time.
+    expect(screen.getByRole("button", { name: "One at a time" })).toBeTruthy();
   });
 });
 

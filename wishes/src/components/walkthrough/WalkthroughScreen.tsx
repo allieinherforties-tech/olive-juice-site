@@ -145,9 +145,28 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
         />
       );
     case "writing-empty":
+      // Default pin: the stepper's first slip, blank.
       return <WritingDesk initial={[]} onSave={noop} />;
     case "writing-prefilled":
       return <WritingDesk initial={[...SAMPLE_WISHES]} onSave={noop} />;
+    case "writing-mid-stepper":
+      // Pinned to slip 7: the first six written, the rest still blank.
+      return (
+        <WritingDesk
+          initial={SAMPLE_WISHES.map((wish, i) => (i < 6 ? wish : ""))}
+          onSave={noop}
+          initialView={{ kind: "stepper", slipIndex: 6 }}
+        />
+      );
+    case "writing-list":
+      // Pinned to the show-all list the stepper's toggle opens.
+      return (
+        <WritingDesk
+          initial={[...SAMPLE_WISHES]}
+          onSave={noop}
+          initialView={{ kind: "list" }}
+        />
+      );
     case "sealed":
       return <SealedStage />;
     case "nightly-burn":
