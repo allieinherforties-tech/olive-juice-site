@@ -356,9 +356,11 @@
     var(--flame-core) 55%,
     var(--flame-tongue) 100%
   );
-  box-shadow: 0 0 6px rgba(246, 121, 7, 0.9);
+  box-shadow:
+    0 0 8px rgba(255, 236, 170, 1),
+    0 0 16px rgba(246, 121, 7, 0.9);
   opacity: 0;
-  animation: spark-fly 0.7s ease-out both;
+  animation: spark-fly 0.9s ease-out both;
 }
 
 @keyframes spark-fly {

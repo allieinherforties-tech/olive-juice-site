@@ -50,15 +50,15 @@ const EMBERS = [
   { delay: 4400, x: "-2px", drift: "18px", rise: "-130px" },
 ];
 
-/** The strike's spark bloom: twelve deterministic sparks radiating from
+/** The strike's spark bloom: sixteen deterministic sparks radiating from
  *  the striker at the drag's end (the mood mock's gold-orange burst).
  *  Angles sweep a fan up and around the head; distances and delays come
  *  from index arithmetic — never Math.random — so server and client agree. */
-const SPARKS = Array.from({ length: 12 }, (_, i) => ({
-  angle: -170 + i * 15 + (i % 3) * 6, // a fan biased upward around the head
-  dist: 34 + ((i * 13) % 40),
-  delay: (i % 4) * 40,
-  size: 2.5 + ((i * 7) % 3),
+const SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  angle: -175 + i * 11 + (i % 3) * 5, // a fan biased upward around the head
+  dist: 42 + ((i * 17) % 52),
+  delay: (i % 5) * 55,
+  size: 3 + ((i * 7) % 4),
 }));
 
 /** Where in the arc the slip touches the flame and catches. The CSS
