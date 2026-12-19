@@ -25,10 +25,10 @@
   {
     "surface": "1. Gift invite email",
     "element": "Body / paragraph 2",
-    "copy": "This year I built you a private corner of the internet in the style of the Rauhnachte, a seasonal ritual that allows you to set your intentions and work in harmony with the universe. Next year, we'll all use our brass matchboxes. But until then...",
+    "copy": "This year I built you a private corner of the internet for it. Your bowl, your candle, your own patch of night sky. One small fire a night, no matches to lose.",
     "withName": "Same either way.",
     "notes": null,
-    "resolvedFrom": "Comment cm_4qISyoVrv (Dec 18 19:11): paragraph rewrite, comment wins over cell"
+    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): 'matches' -> 'candle' in the gift list (the app's verb is 'Light the candle'); decision scope only — the rest of Moreno's rewritten paragraph is not adopted."
   },
   {
     "surface": "1. Gift invite email",
@@ -189,9 +189,18 @@
   {
     "surface": "5. Nightly burn page",
     "element": "Remaining count",
-    "copy": "11 wishes remain in the bowl.",
+    "copy": "11 wishes still folded. One of them is the one you keep.",
     "withName": "Same either way.",
-    "notes": "Template with the count filled per night. Alternative with warmth: 'Eleven folded, twelve stars to go.' Pick one style."
+    "notes": "Template with the count filled per night. Count of one has its own line: see 'Remaining count, final night'.",
+    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): replaced '11 wishes remain in the bowl.' with Moreno's line."
+  },
+  {
+    "surface": "5. Nightly burn page",
+    "element": "Remaining count, final night",
+    "copy": "One wish left in the bowl — the one you keep.",
+    "withName": "Same either way.",
+    "notes": "The final night's count of one; the template fill would read wrong at one.",
+    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): final-night variant as Moreno specified."
   },
   {
     "surface": "6. Catch-up flow",
@@ -567,7 +576,7 @@
     "copy": "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, but nothing lingers here.",
     "withName": "Same either way.",
     "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product. Confirm the theology with Allie: whether deletion truly retrieves what the stars caught, or the line is doing comfort work.",
-    "resolvedFrom": "Comment cm_g1tjzo3q (Dec 18 23:45): confirmation rewrite, comment wins over cell"
+    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19) (decision 3): deck aligned to the shipped code's leaner line — 'but nothing lingers here' stands; the deck's 'and nothing comes back' is dropped."
   },
   {
     "surface": "15. Delete-everything flow",
@@ -582,6 +591,6 @@
     "copy": "Gone. Thank you for playing with fire.",
     "withName": "Same either way.",
     "notes": "Final screen. Warmth level is Allie's call; a colder cut: 'Everything is deleted.'",
-    "resolvedFrom": "Comment cm_ORg1X3pa (Dec 18 23:46): goodbye rewrite, comment wins over cell"
+    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19) (decision 3): deck aligned to the shipped code's lean line; the deck's 'The bowl, the stars, the whole quiet sky.' insert is not adopted."
   }
 ]

@@ -60,10 +60,10 @@ const sanctionedInDeckProse: [string, string][] = [
   ],
 ];
 
-// The count line is a deck template row ("Template with the count filled per
-// night"); only the 11-fill exists verbatim in the deck.
-const computed = [remainingLine(11)];
-const countPattern = /^\d+ wishes remain in the bowl\.$/;
+// The count lines are deck rows: the 11-fill stands for the per-night
+// template, and the final night has its own approved line.
+const computed = [remainingLine(11), remainingLine(1)];
+const countPattern = /^\d+ wishes still folded\. One of them is the one you keep\.$/;
 
 const allStrings: [string, string][] = Object.entries({
   ...WELCOME,
@@ -103,7 +103,9 @@ describe("content fidelity against the Copy Deck", () => {
     for (const line of computed) {
       expect(deckHas(line), `unaccounted count line: ${line}`).toBe(true);
     }
-    for (const n of [0, 1, 5, 11]) {
+    // The final night's count of one gets its own deck-approved line.
+    expect(remainingLine(1)).toBe("One wish left in the bowl — the one you keep.");
+    for (const n of [0, 2, 5, 11]) {
       expect(remainingLine(n)).toMatch(countPattern);
     }
   });

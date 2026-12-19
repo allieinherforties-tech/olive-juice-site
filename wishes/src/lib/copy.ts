@@ -52,11 +52,14 @@ export const NIGHTLY = {
   preBurnInvitation: "A wish is waiting in the bowl on the sill.",
   burnButton: "Set it alight",
   postBurnLine: "You never saw it. You never will. The universe has it now.",
-  /** Deck row is filled with the count per night ("11 wishes remain in the bowl."). */
-  remainingTemplate: "11 wishes remain in the bowl.",
+  /** Deck row is filled with the count per night ("11 wishes still folded. …"). */
+  remainingTemplate: "11 wishes still folded. One of them is the one you keep.",
+  /** Deck row: Moreno's final-night variant for a count of one. */
+  remainingFinalNight: "One wish left in the bowl — the one you keep.",
 } as const;
 
 export function remainingLine(count: number): string {
+  if (count === 1) return NIGHTLY.remainingFinalNight;
   return NIGHTLY.remainingTemplate.replace("11", String(count));
 }
 
