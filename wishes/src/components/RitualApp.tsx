@@ -30,6 +30,12 @@ import { MAGIC_LINK } from "@/lib/copy";
 // error text: a bare "Email" alert identifies nothing (SC 3.3.1).
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
 
+// Not a Copy Deck row either — the deck has no post-burn continue control;
+// flagged in the PR for Allie's copyedit. The post-burn moment holds until
+// the participant taps onward.
+const POST_BURN_CONTINUE = "Continue";
+export { POST_BURN_CONTINUE };
+
 /**
  * The whole ritual journey (spec D3), mounted by app/page.tsx — which also
  * decides whether the staging-only burn preview is armed. `previewEnabled`
@@ -49,6 +55,10 @@ export default function RitualApp({
   const [burning, setBurning] = useState(false);
   /** True between folding the bowl and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
+  /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
+   *  participant taps onward — the ritual's beat of silence deserves
+   *  room; it never auto-advances into the next invitation. */
+  const [postBurnHold, setPostBurnHold] = useState(false);
   /** Signup sent: the key email is on its way (or staged for preview). */
   const [signup, setSignup] = useState<{ previewLink: string | null } | null>(
     null,
@@ -190,22 +200,26 @@ export default function RitualApp({
   }
 
   const isCatchUp = action === "catch-up";
-  // Headline priority: the just-sealed confirmation, then the catch-up seed
-  // line, then the nightly invitation. The "wait" state (all caught up,
-  // reveal not open) shows only the remaining count — no deck line exists
-  // for it; flagged in the PR.
-  const headline = justSealed
-    ? night >= 1
-      ? WRITING.sealedConfirmationLateJoiner
-      : WRITING.sealedConfirmation
-    : isCatchUp
-      ? CATCH_UP.oneMissed
-      : action === "burn"
-        ? NIGHTLY.preBurnInvitation
-        : null;
+  // Headline priority: the post-burn moment, then the just-sealed
+  // confirmation, then the catch-up seed line, then the nightly invitation.
+  // The late-joiner sealed line keys on MISSED fires (nights that closed
+  // without their fire), not on the night number alone — at night 1 with
+  // zero fires passed, nothing has been missed and the standard line is
+  // the honest one.
+  const headline = postBurnHold
+    ? NIGHTLY.postBurnLine
+    : justSealed
+      ? catchUpCount(state, night) > 0
+        ? WRITING.sealedConfirmationLateJoiner
+        : WRITING.sealedConfirmation
+      : isCatchUp
+        ? CATCH_UP.oneMissed
+        : action === "burn"
+          ? NIGHTLY.preBurnInvitation
+          : null;
 
   return (
-    <>
+    <div className={previewEnabled ? "preview-pad" : undefined}>
       <WindowsillScene
         burnedCount={burned}
         foldedCount={waiting.length}
@@ -219,6 +233,8 @@ export default function RitualApp({
                 update(applyBurn(state, waiting[0].ordinal));
                 setBurning(false);
                 setJustSealed(false);
+                // The burn just landed: hold the post-burn moment.
+                setPostBurnHold(true);
               }}
             />
           ) : undefined
@@ -237,7 +253,15 @@ export default function RitualApp({
             <p className="remaining">{CATCH_UP.oneMissedFollowUp}</p>
           )
         ) : null}
-        {action === "burn" || action === "catch-up" ? (
+        {postBurnHold ? (
+          <button
+            type="button"
+            className="btn-quiet"
+            onClick={() => setPostBurnHold(false)}
+          >
+            {POST_BURN_CONTINUE}
+          </button>
+        ) : action === "burn" || action === "catch-up" ? (
           <button
             type="button"
             className="btn-gold"
@@ -252,6 +276,6 @@ export default function RitualApp({
         </p>
       </WindowsillScene>
       {previewBar}
-    </>
+    </div>
   );
 }

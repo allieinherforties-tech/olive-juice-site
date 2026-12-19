@@ -97,6 +97,13 @@ textarea::placeholder {
   margin: 0;
 }
 
+/* Staging only (BURN_PREVIEW=1): the fixed preview pill floats over the
+   bottom of the viewport — reserve its height so it never covers the
+   remaining-count line on phones. */
+.preview-pad {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
 .remaining {
   color: var(--moon);
   font-size: 0.9rem;

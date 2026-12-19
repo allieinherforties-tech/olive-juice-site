@@ -1,5 +1,15 @@
 /* Walkthrough chrome only — scene and screen CSS stay with their owners
- * (PRs #48/#49). Positioned clear of the screens' own compositions. */
+ * (PRs #48/#49). The page wrapper reserves the fixed bar's height so the
+ * bar never covers a screen's own last line (the remaining count) — the
+ * overlap the 375px review caught. */
+
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* Tall enough for the bar plus breathing room at the smallest target. */
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
 
 .chrome {
   position: fixed;
