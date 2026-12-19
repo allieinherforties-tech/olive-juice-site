@@ -48,6 +48,11 @@ interface WindowsillSceneProps {
    *  scene candle's flame dims to an ember — one fire on screen at a
    *  time (review finding 1). Restored when the overlay leaves. */
   candleDormant?: boolean;
+  /** The nightly opener re-ordered the fire's birth (Allie, Dec 19: the
+   *  spark is the point — the lit candle read confusing): while the burn
+   *  is pending, the candle stands unlit — no steady flame until the
+   *  strike has earned one. It lights when the burn completes. */
+  candleUnlit?: boolean;
   /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
    *  is the trigger. The queue-head slip glows and a labeled button (the
    *  AT path — the jar itself is aria-hidden) overlays the jar with a
@@ -74,6 +79,7 @@ export default function WindowsillScene({
   onCityPick,
   settling = false,
   candleDormant = false,
+  candleUnlit = false,
   canTapWish = false,
   onTapWish,
   burnSlot,
@@ -147,6 +153,9 @@ export default function WindowsillScene({
           className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
           aria-hidden="true"
         >
+          {/* The embossed glass script of the approved mock (art_3lO8fouR):
+              decorative letterforms in the glass, part of the jar. */}
+          <span className={styles.jarMark} />
           {Array.from({ length: foldedCount }, (_, i) => {
             // Hand-varied, deterministic per slip (no Math.random — the
             // server and client must render the same slips): a tilt in
@@ -204,8 +213,11 @@ export default function WindowsillScene({
             overlay's candle occupies the exact same spot — during a burn the
             two overlap; when the overlay's gutters out, this one remains. */}
         {foldedCount > 0 ? (
-          <div className={styles.candle} aria-hidden="true">
-            <RitualFlame dormant={candleDormant} />
+          <div
+            className={`${styles.candle} ${candleUnlit ? styles.candleUnlit : ""}`}
+            aria-hidden="true"
+          >
+            {candleUnlit ? <span className={styles.wick} /> : <RitualFlame dormant={candleDormant} />}
           </div>
         ) : null}
       </div>

@@ -12,14 +12,22 @@
   inset: 0;
   pointer-events: none; /* the scene behind stays interactive; skip re-enables */
   z-index: 6; /* above the jar's glass edge, so the burn is never occluded */
+  /* The pick pose — where the lit match hovers while the participant
+     chooses a wish: above the slip pile, just left of center, independent
+     of where the candle sits (the candle-x var shifts with the viewport). */
+  --pick-pose: translate(
+      calc(-1 * var(--candle-x, -204px) + 1px),
+      -90px
+    )
+    rotate(16deg);
 }
 
 /* — The candle: the ritual's fire, on the sill beside the jar — */
 
 .candle {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the jar's half-width */
-  top: -58px; /* base rests on the sill line */
+  left: var(--candle-x, calc(-1 * min(38vw, 204px))); /* clear of the jar's half-width */
+  top: 21px; /* base rests on the sill, level with the jar's base */
   width: 14px;
   height: 52px;
   translate: -50% 0;
@@ -32,9 +40,28 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
+/* The unlit candle (Allie, Dec 19: the already-burning look read
+   confusing): a charred wick, no flame — the fire is born at the strike
+   and lights the slip later. */
+.candleUnlit::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 2px;
+  height: 7px;
+  background: #241a14;
+  border-radius: 1px;
+}
+
+.wick {
+  position: absolute;
+  inset: 0;
+}
+
 /* The living flame itself (layers, flicker, spill, flare) is the shared
-   RitualFlame component — the scene's candle renders the same one, so
-   every fire in the app burns identically. */
+   RitualFlame component — rendered only from the catch onward. */
 
 /* The candle gutters out once its work is done (smoke/star phases). */
 .candleOut {
@@ -47,12 +74,12 @@
   }
 }
 
-/* — Tonight's slip: starts IN the jar, travels to the candle, incinerates — */
+/* — Tonight's slip: starts IN the jar, travels to the flame, incinerates — */
 
 .slip {
   position: absolute;
   left: 0;
-  top: 0; /* the anchor: the jar's middle */
+  top: 0; /* the anchor: the slip pile in the jar's belly */
   width: 120px;
   height: 84px;
   margin-left: -60px;
@@ -62,9 +89,9 @@
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
-/* The folded slip during `folded` and `match` — in the jar, waiting,
-   rising slightly as the match approaches (the wish leaning toward its
-   ignition). The `burning` arc takes over from here. */
+/* The folded slip during `pick` and `folded` — in the jar, waiting,
+   rising slightly as the lit match sweeps over (the wish leaning toward
+   its ignition). The `burning` arc takes over from here. */
 .waiting {
   animation: slip-await 1.5s ease-in-out forwards;
 }
@@ -79,33 +106,126 @@
   }
 }
 
-/* — The match: slides in, strikes across the wick at the STRIKE_AT beat,
-   flares, then rides up with the first smoke — the hand that lit the fire,
-   seen leaving. Burns out with the flame it lit. — */
+/* — The matchbox: the striker the opener drags across, on the sill
+   between the candle and the jar. Staging like the candle — it mounts
+   with the overlay and fades once the flame's work is done. — */
+
+.matchbox {
+  position: absolute;
+  left: calc(var(--candle-x, -204px) + 30px);
+  top: 50px; /* base on the sill line, beside the candle */
+  width: 58px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4a3626 0%, #38281a 60%, #241a10 100%);
+  border: 1px solid rgba(216, 220, 224, 0.28);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* The striker: the dark, gritty side the head scrapes. */
+.matchbox::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto 3px;
+  height: 9px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(
+      54deg,
+      rgba(255, 255, 255, 0.08) 0 1px,
+      transparent 1px 3px
+    ),
+    #191310;
+}
+
+.matchboxOut {
+  animation: candle-out 1s ease-out forwards;
+}
+
+/* — The match: one match for the whole gesture. Base geometry is the
+   seated-at-the-wick pose (head touching the candle's wick); every phase
+   animates from there. — */
 
 .match {
   position: absolute;
-  left: var(--candle-x);
-  top: -104px; /* the wick, where the strike lands */
+  left: calc(var(--candle-x, -204px) - 31px);
+  top: 21px; /* the wick, where the flame meets it */
   width: 64px;
   height: 7px;
   border-radius: 4px;
   background: linear-gradient(90deg, #6b4a2f 0%, #8a6238 70%, #a97c4b 100%);
-  transform-origin: 100% 50%;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   opacity: 0;
-  animation: match-in 0.9s cubic-bezier(0.3, 0, 0.4, 1) 0.1s forwards,
-    match-hold 4.5s ease-in 1.5s forwards; /* strike, then ride the burn out */
 }
 
-@keyframes match-in {
+/* The opener: the match drifts in on its own (no hands), plants its head
+   at the striker's edge, drags across in one quick scrape — the spark
+   burst fires at 43% (STRIKE_AT, mirrored by the JS beat) — the flame
+   catches and settles, and the match lifts to hover over the jar, where
+   the pick waits. */
+.matchOpener {
+  animation: match-strike 3.2s cubic-bezier(0.3, 0, 0.4, 1) 0.1s forwards;
+}
+
+@keyframes match-strike {
   0% {
     opacity: 0;
-    transform: translate(90px, 46px) rotate(24deg);
+    transform: translate(260px, 110px) rotate(60deg);
   }
-  55% {
+  18% {
     opacity: 1;
-    transform: translate(26px, 10px) rotate(8deg); /* the approach */
+    transform: translate(190px, 70px) rotate(130deg); /* the drift in */
+  }
+  34% {
+    transform: translate(102px, 35px) rotate(200deg); /* head plants at the strip's end */
+  }
+  43% {
+    transform: translate(57px, 35px) rotate(200deg); /* the quick drag — sparks */
+  }
+  60% {
+    transform: translate(55px, 34px) rotate(202deg); /* the press; flame settles */
+  }
+  82% {
+    transform: translate(10px, -15px) rotate(180deg); /* lifting off the box */
+  }
+  100% {
+    opacity: 1;
+    transform: var(--pick-pose); /* hanging over the jar — the pick */
+  }
+}
+
+/* The pick: the lit match hangs over the jar, breathing — the machine
+   holds here until the participant taps a wish. */
+.matchWaiting {
+  opacity: 1;
+  animation: match-wait 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes match-wait {
+  0%,
+  100% {
+    opacity: 1;
+    transform: var(--pick-pose);
+  }
+  50% {
+    transform: translate(
+        calc(-1 * var(--candle-x, -204px) + 1px),
+        -98px
+      )
+      rotate(13deg);
+  }
+}
+
+/* The pick lands: the match sweeps back to the candle as the slip rises
+   to meet it — one continuous gesture, already lit. */
+.matchToWick {
+  animation: match-to-wick 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes match-to-wick {
+  0% {
+    opacity: 1;
+    transform: var(--pick-pose);
   }
   100% {
     opacity: 1;
@@ -113,8 +233,14 @@
   }
 }
 
+/* The ride out: the spent match drifts up and out with the first smoke,
+   dimming. */
+.matchRide {
+  opacity: 1;
+  animation: match-hold 4.5s ease-in forwards;
+}
+
 @keyframes match-hold {
-  /* the spent match drifts up and out with the first smoke, dimming */
   0% {
     opacity: 1;
     transform: translate(0, 0) rotate(0deg);
@@ -141,8 +267,8 @@
 }
 
 .matchStruck .matchHead {
-  /* the flare: the struck head ignites — bright core, hot halo — and
-     the spark that lights the wick */
+  /* the flare: the struck head ignites — bright core, hot halo — the
+     spark that lights the whole gesture */
   background: radial-gradient(
     circle at 45% 45%,
     #fff3c4 0%,
@@ -165,6 +291,90 @@
   }
   100% {
     transform: scale(1.1);
+  }
+}
+
+/* — The spark burst: the hero of the opener. Twelve deterministic sparks
+   fan off the striker where the drag ends, gold-orange against the dark
+   sky; the glow that remains after they die is the flame settling. — */
+
+.burst {
+  position: absolute;
+  left: calc(var(--candle-x, -204px) + 29px);
+  top: 56px; /* the striker, where the head drags */
+  width: 0;
+  height: 0;
+}
+
+.burstWait {
+  opacity: 0; /* the bloom holds until the drag lands */
+}
+
+.burstGlow {
+  position: absolute;
+  left: -45px;
+  top: -45px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 170, 0.95) 0%,
+    rgba(246, 121, 7, 0.5) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  animation: glow-bloom 1.8s ease-out both;
+  animation-delay: calc(3.2s * 0.43);
+}
+
+@keyframes glow-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.4; /* the flame's settled glow, held on the head */
+    transform: scale(1.1);
+  }
+}
+
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--spark-size, 3px);
+  height: var(--spark-size, 3px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff3c4 0%,
+    var(--flame-core) 55%,
+    var(--flame-tongue) 100%
+  );
+  box-shadow:
+    0 0 8px rgba(255, 236, 170, 1),
+    0 0 16px rgba(246, 121, 7, 0.9);
+  opacity: 0;
+  animation: spark-fly 0.9s ease-out both;
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle, 0deg)) translateX(0) scale(1);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle, 0deg)) translateX(var(--spark-dist, 40px))
+      scale(0.4);
   }
 }
 
@@ -202,7 +412,7 @@
 }
 
 .burning {
-  /* slip: rise out of the jar, arc to the candle, catch at 66% (the
+  /* slip: rise out of the jar, arc to the flame, catch at 74% (the
      CATCH_AT beat in BurnOverlay swaps in the char edge), burn to ash —
      the rotation follows the arc so the paper carries a little weight
      in the turn */
@@ -213,26 +423,26 @@
   0% {
     opacity: 0;
     transform: translate(0, 30px) scale(0.35);
-  } /* inside the jar */
+  } /* inside the jar, in the pile */
   10% {
     opacity: 1;
-    transform: translate(0, -60px) scale(1);
-  } /* lifted out */
+    transform: translate(0, -80px) scale(1);
+  } /* lifted out of the pile */
   25% {
-    transform: translate(calc(var(--candle-x) / 2), -90px) scale(1) rotate(-3deg);
+    transform: translate(calc(var(--candle-x) / 2), 10px) scale(1) rotate(-3deg);
   } /* arcing across */
   38% {
-    transform: translate(var(--candle-x), -120px) scale(1) rotate(2deg);
+    transform: translate(var(--candle-x), -4px) scale(1) rotate(2deg);
   } /* arriving at the flame */
   66% {
-    transform: translate(var(--candle-x), -118px) scale(1) rotate(-1deg);
+    transform: translate(var(--candle-x), -2px) scale(1) rotate(-1deg);
   } /* touching the flame — the catch */
   84% {
-    transform: translate(var(--candle-x), -114px) scale(0.94) rotate(1deg);
+    transform: translate(var(--candle-x), 2px) scale(0.94) rotate(1deg);
   } /* burning on the wick */
   100% {
     opacity: 0;
-    transform: translate(var(--candle-x), -96px) scale(0.2) rotate(3deg);
+    transform: translate(var(--candle-x), 15px) scale(0.2) rotate(3deg);
     filter: brightness(0.25) sepia(0.7);
   } /* gone into the flame */
 }
@@ -335,7 +545,7 @@
 .ember {
   position: absolute;
   left: var(--ember-x, 0);
-  top: -128px; /* the slip's burning edge, riding its hover point */
+  top: -10px; /* the slip's burning edge, riding its hover point */
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -362,15 +572,15 @@
   }
 }
 
-/* — Smoke: up from the candle, past the sill, through the frame, into
+/* — Smoke: up from the flame, past the sill, through the frame, into
    the sky — then ON to the star: the column's last, brightest wisp is
    the carrier, and it lands at the exact seeded spot the new star
    occupies. One continuous plume: flame → column → carrier → star. — */
 
 .smoke {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
-  top: -120px; /* the flame's mouth */
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
+  top: -10px; /* the flame's mouth */
   width: 120px;
   height: 0;
 }
@@ -410,8 +620,8 @@
    the waft a curve instead of a straight ruler line. */
 .carrier {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
-  top: -380px; /* the column's top, where its last wisp fades */
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
+  top: -270px; /* the column's top, where its last wisp fades */
   width: 10px;
   height: 10px;
   margin: -5px;
@@ -420,10 +630,10 @@
   box-shadow: 0 0 12px rgba(246, 121, 7, 0.85), 0 0 26px rgba(212, 175, 55, 0.4);
   opacity: 0;
   --plume-x: calc(
-    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(44vw, 204px)
+    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(38vw, 204px)
   );
   --plume-y: calc(
-    -96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 380px
+    26px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 270px
   );
   animation: carry 2.4s cubic-bezier(0.45, 0.1, 0.5, 1) 0.9s forwards;
 }
@@ -479,7 +689,7 @@
      same formula. The overlay root holds the same values as --star-x/
      --star-y, so the carrier can land here. */
   left: calc((var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100);
-  top: calc(-96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100));
+  top: calc(26px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100));
   translate: -50% -50%;
 }
 
@@ -563,7 +773,8 @@
 /* Reduced motion: a gentle crossfade carries the same beat — no travel,
    no flame licks, no embers, no sparks, no bloom; static smoke, static
    flame, a static match seated at the wick (no strike motion), and the
-   carrier already at the star's spot, crossfading as the bloom fires. */
+   carrier already at the star's spot, crossfading as the bloom fires.
+   The spark burst reduces to a brief glow frame at the striker. */
 @media (prefers-reduced-motion: reduce) {
   .candle::before {
     animation: none; /* static flame */
@@ -599,8 +810,18 @@
     animation-duration: 0.8s; /* the wish leans in, gently */
   }
 
-  .match {
-    animation: match-hold 0.8s ease-in forwards; /* no strike travel */
+  /* The opener: no drift, no drag, no burst — the match stands lit at
+     the wick, and the spark burst is a brief glow frame at the striker. */
+  .matchOpener,
+  .matchWaiting,
+  .matchToWick {
+    animation: none;
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, still */
+  }
+
+  .matchRide {
+    animation: match-hold 0.8s ease-in forwards; /* a quiet exit */
     opacity: 1;
   }
 
@@ -608,8 +829,17 @@
     animation: none; /* the lit head, still */
   }
 
-  .ember {
+  .spark {
     display: none; /* no spark storm */
+  }
+
+  .burstGlow {
+    animation: glow-bloom 0.8s ease-out both; /* the brief glow frame */
+    animation-delay: 0s;
+  }
+
+  .ember {
+    display: none; /* no ember ride */
   }
 
   .puff {

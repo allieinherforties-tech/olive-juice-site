@@ -130,6 +130,27 @@ describe("WindowsillScene", () => {
     );
   });
 
+  it("stands the candle unlit while a burn is pending, lighting it after (the opener's fire)", () => {
+    // Allie, Dec 19: the lit candle read confusing — the spark is the
+    // point. Pre-burn the scene candle shows a charred wick and no flame;
+    // the fire is born at the strike, and the scene candle lights when
+    // the burn completes (the post-burn hold).
+    const { container, rerender } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={BIG_SKY} candleUnlit>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).toMatch(/candleUnlit/);
+    expect(container.querySelector("svg") ?? container.querySelector("span[class*=flame]")).toBeNull();
+    // After the burn: the class goes, the living flame returns.
+    rerender(
+      <WindowsillScene burnedCount={1} foldedCount={11} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).not.toMatch(/candleUnlit/);
+  });
+
   it("dims the scene candle while a slip burns, restoring it after (review finding 1)", () => {
     // Two flames at once contradicted the ritual's own logic: the candle
     // is the only fire. While burning, the scene candle's living flame

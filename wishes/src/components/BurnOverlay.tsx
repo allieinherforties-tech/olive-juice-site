@@ -5,6 +5,7 @@ import {
   advanceBurnPhase,
   initialBurnPhase,
   isBurnTerminal,
+  isPickPhase,
   PHASE_MS,
   type BurnPhase,
 } from "@/lib/burnMachine";
@@ -20,6 +21,14 @@ interface BurnOverlayProps {
   /** Skip control per the blueprint ("friends who want to skip tap once");
    *  not a Copy Deck row — flagged in the PR. */
   skipLabel?: string | null;
+  /** The participant's pick, lifted from the scene: when true during the
+   *  `pick` phase, the chosen slip rises to the lit match and the burn
+   *  begins. One continuous gesture — the match struck in the opener is
+   *  the match that lights the slip. */
+  picked: boolean;
+  /** Called when the machine reaches `pick`: the opener is done, the jar
+   *  arms (the scene's labeled tap targets go live). */
+  onPicking: () => void;
 }
 
 const PUFFS = [
@@ -41,32 +50,58 @@ const EMBERS = [
   { delay: 4400, x: "-2px", drift: "18px", rise: "-130px" },
 ];
 
+/** The strike's spark bloom: sixteen deterministic sparks radiating from
+ *  the striker at the drag's end (the mood mock's gold-orange burst).
+ *  Angles sweep a fan up and around the head; distances and delays come
+ *  from index arithmetic — never Math.random — so server and client agree. */
+const SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  angle: -175 + i * 11 + (i % 3) * 5, // a fan biased upward around the head
+  dist: 42 + ((i * 17) % 52),
+  delay: (i % 5) * 55,
+  size: 3 + ((i * 7) % 4),
+}));
+
 /** Where in the arc the slip touches the flame and catches. The CSS
  *  keyframes and this timeout must agree — it swaps in the char edge. */
 const CATCH_AT = 0.74;
 
-/** Where in the match phase the flaring head touches the wick and the
- *  candle's flame catches. Mirrored by the keyframes, like CATCH_AT. */
-const STRIKE_AT = 0.6;
+/** Where in the strike phase the head's drag across the striker ends and
+ *  the phosphorus flares into the spark burst. Mirrored by the keyframes
+ *  (the .matchOpener drag lands at 43%) and the .burst's delays. */
+const STRIKE_AT = 0.43;
 
 /**
- * The nightly burn: folded → match → burning → smoke → star. The star is
- * terminal — the overlay unmounts after onComplete and there is no replay path.
+ * The nightly burn, in Allie's order (Dec 19): strike → pick → folded →
+ * burning → smoke → star. The strike is the opening act — the match bursts
+ * into sparks on its own, no hands — then the pick waits for the
+ * participant, then the lit match carries to the slip and it burns. The
+ * star is terminal — the overlay unmounts after onComplete and there is no
+ * replay path.
  */
 export default function BurnOverlay({
   onComplete,
   nextStar = null,
   skipLabel = "Skip",
+  picked,
+  onPicking,
 }: BurnOverlayProps) {
   const [phase, setPhase] = useState<BurnPhase>(initialBurnPhase);
-  /** The match has struck: the wick lights, the shared flame catches —
-   *  the one-flame rule's ignition moment. */
+  /** The head has dragged across the striker: the phosphorus flares into
+   *  the spark burst, then the flame settles on the head — the one-flame
+   *  rule's ignition moment, moved to the opener. */
   const [struck, setStruck] = useState(false);
   /** The slip has touched the flame: char edge, ignition flash, flare,
    *  embers — the magical incineration begins here. */
   const [caught, setCaught] = useState(false);
   const completedRef = useRef(false);
   const skipRef = useRef<HTMLButtonElement>(null);
+
+  // The pick event, resolved in render (the lint-clean shape of an effect
+  // here): the participant has tapped a wish during the waiting phase —
+  // the slip rises to the lit match. Converges: `folded` leaves this branch.
+  if (phase === "pick" && picked) {
+    setPhase("folded");
+  }
 
   useEffect(() => {
     if (isBurnTerminal(phase)) {
@@ -76,8 +111,11 @@ export default function BurnOverlay({
       }
       return;
     }
+    // The pick is the machine's one event-driven phase: the clock holds
+    // until the participant taps a wish.
+    if (isPickPhase(phase)) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ms = reduced ? 800 : PHASE_MS[phase as Exclude<BurnPhase, "folded">];
+    const ms = reduced ? 800 : PHASE_MS[phase as Exclude<BurnPhase, "pick">];
     const t = setTimeout(() => setPhase(advanceBurnPhase(phase)), ms);
     return () => clearTimeout(t);
   }, [phase, onComplete]);
@@ -88,15 +126,15 @@ export default function BurnOverlay({
     skipRef.current?.focus();
   }, []);
 
-  // The strike beat inside the match phase: the match slides in, then
-  // its head flares across the wick — the candle's ignition moment. The
-  // scene's dormant flame re-kindles exactly here (RitualApp gates
-  // candleDormant on burning, not match), so the strike is the one fire
-  // catching, never two.
+  // The strike beat: the match drifts to the box, then its head drags
+  // across the striker — at STRIKE_AT the drag ends and the head flares
+  // into the spark burst. The scene's candle stays dark through here (the
+  // lit candle is what read confusing); the only fire is born from the
+  // spark, and it lights the slip later.
   useEffect(() => {
-    if (phase !== "match") return;
+    if (phase !== "strike") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 800 : PHASE_MS.match;
+    const duration = reduced ? 800 : PHASE_MS.strike;
     const t = setTimeout(() => setStruck(true), Math.round(duration * STRIKE_AT));
     return () => clearTimeout(t);
   }, [phase]);
@@ -112,6 +150,11 @@ export default function BurnOverlay({
     const t = setTimeout(() => setCaught(true), Math.round(duration * CATCH_AT));
     return () => clearTimeout(t);
   }, [phase]);
+
+  // Reaching `pick` arms the scene: the jar's tap targets go live.
+  useEffect(() => {
+    if (phase === "pick") onPicking();
+  }, [phase, onPicking]);
 
   const puffs = useMemo(
     () =>
@@ -145,14 +188,38 @@ export default function BurnOverlay({
     [],
   );
 
-  /** Announced text per phase — the animation itself is decorative. */
+  const sparks = useMemo(
+    () =>
+      SPARKS.map((s, i) => (
+        <span
+          key={i}
+          className={styles.spark}
+          style={
+            {
+              animationDelay: `${Math.round(PHASE_MS.strike * STRIKE_AT) + s.delay}ms`,
+              "--spark-angle": `${s.angle}deg`,
+              "--spark-dist": `${s.dist}px`,
+              "--spark-size": `${s.size}px`,
+            } as React.CSSProperties
+          }
+        />
+      )),
+    [],
+  );
+
+  /** Announced text per phase — the animation itself is decorative. The
+   *  strike keeps the match line, the pick keeps the folded line: no new
+   *  announcements beyond the flow this reorder replaces. */
   const phaseText = {
+    strike: "A match strikes.",
+    pick: "The wish is folded in the flame’s path.",
     folded: "The wish is folded in the flame’s path.",
-    match: "A match strikes.",
     burning: "The wish is burning.",
     smoke: "The wish has burned; the smoke is rising.",
     star: "The wish has become a star.",
   }[phase];
+
+  const burningLit = phase === "burning" && caught;
 
   return (
     <div
@@ -160,21 +227,23 @@ export default function BurnOverlay({
       role="status"
       aria-live="polite"
       data-phase={phase}
-      style={{ "--candle-x": "calc(-1 * min(44vw, 204px))", "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
+      style={{ "--candle-x": "calc(-1 * min(38vw, 204px))", "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
     >
       <p className={styles.srOnly}>{phaseText}</p>
       {/* The candle is burn staging: it mounts with the overlay and gutters
           out once its work is done — the scene gains no permanent element.
-          The living flame flares when the slip catches. */}
+          It stands UNLIT until the slip catches: no steady flame before the
+          strike, no fire the participant did not earn (the confusing
+          already-burning look). The living flame appears at the catch. */}
       <div
         className={`${styles.candle} ${
           phase === "smoke" || phase === "star" ? styles.candleOut : ""
-        }`}
+        } ${burningLit ? "" : styles.candleUnlit}`}
         aria-hidden="true"
       >
-        <RitualFlame flare={(phase === "match" && struck) || (phase === "burning" && caught)} />
+        {burningLit ? <RitualFlame flare /> : <span className={styles.wick} />}
       </div>
-      {phase === "folded" || phase === "match" ? (
+      {phase === "folded" ? (
         <div className={`${styles.slip} ${styles.waiting}`}>
           <span className={styles.handwriting} aria-hidden="true" />
         </div>
@@ -184,7 +253,7 @@ export default function BurnOverlay({
         </div>
       ) : phase === "smoke" ? (
         <div className={styles.smoke} aria-hidden="true">{puffs}</div>
-      ) : (
+      ) : phase === "star" ? (
         <span
           className={styles.star}
           role="img"
@@ -192,18 +261,42 @@ export default function BurnOverlay({
         >
           ✦
         </span>
-      )}
-        {/* The match: slides in during `match`, strikes at STRIKE_AT (head
-            flares), then rides out with the slip's rise. Its spent stub stays
-            through `burning` — the hand that lit the fire, seen leaving. */}
-        {phase === "match" || phase === "burning" ? (
+      ) : null}
+        {/* The match: one match for the whole gesture. It drifts in and
+            strikes itself across the box's striker (strike), hovers lit
+            over the jar while the participant picks (pick), sweeps to the
+            candle as the slip rises (folded), then rides out with the
+            smoke (burning) — the hand that lit the fire, seen leaving. */}
+        {phase !== "smoke" && phase !== "star" ? (
           <div
-            className={`${styles.match} ${
-              phase === "burning" || (phase === "match" && struck) ? styles.matchStruck : ""
+            className={`${styles.match} ${struck ? styles.matchStruck : ""} ${
+              phase === "strike"
+                ? styles.matchOpener
+                : phase === "pick"
+                  ? styles.matchWaiting
+                  : phase === "folded"
+                    ? styles.matchToWick
+                    : styles.matchRide
             }`}
             aria-hidden="true"
           >
             <span className={styles.matchHead} />
+          </div>
+        ) : null}
+        {/* The matchbox on the sill: the striker the opener drags across.
+            Staging like the candle — present through the strike, pick and
+            rise, gone with the flame's work done. */}
+        {phase !== "smoke" && phase !== "star" ? (
+          <div className={`${styles.matchbox} ${phase === "burning" ? styles.matchboxOut : ""}`} aria-hidden="true" />
+        ) : null}
+        {/* The spark burst: the hero. The bloom fires at the drag's end —
+            gold-orange sparks fanning off the head against the dark sky —
+            and the brief glow that remains when the sparks die is the
+            flame settling on the head. */}
+        {phase === "strike" ? (
+          <div className={`${styles.burst} ${struck ? "" : styles.burstWait}`} aria-hidden="true">
+            <span className={styles.burstGlow} />
+            {sparks}
           </div>
         ) : null}
       {/* The carrier: the wish's last light, leaving the smoke column's

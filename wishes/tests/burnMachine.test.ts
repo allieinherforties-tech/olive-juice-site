@@ -3,20 +3,32 @@ import {
   advanceBurnPhase,
   initialBurnPhase,
   isBurnTerminal,
+  isPickPhase,
   PHASE_MS,
   totalBurnMs,
 } from "@/lib/burnMachine";
 
 describe("burn state machine", () => {
-  it("starts folded", () => {
-    expect(initialBurnPhase()).toBe("folded");
+  it("starts with the strike — the opener is the opening act", () => {
+    expect(initialBurnPhase()).toBe("strike");
   });
 
-  it("walks folded → match → burning → smoke → star", () => {
-    expect(advanceBurnPhase("folded")).toBe("match");
-    expect(advanceBurnPhase("match")).toBe("burning");
+  it("walks strike → pick → folded → burning → smoke → star", () => {
+    expect(advanceBurnPhase("strike")).toBe("pick");
+    expect(advanceBurnPhase("pick")).toBe("folded");
+    expect(advanceBurnPhase("folded")).toBe("burning");
     expect(advanceBurnPhase("burning")).toBe("smoke");
     expect(advanceBurnPhase("smoke")).toBe("star");
+  });
+
+  it("pick is the machine's one event-driven phase — no clock duration", () => {
+    expect(isPickPhase("pick")).toBe(true);
+    // The pick waits for the participant: it has no entry in PHASE_MS.
+    expect("pick" in PHASE_MS).toBe(false);
+    // Every other phase advances on the clock.
+    for (const phase of ["strike", "folded", "burning", "smoke", "star"] as const) {
+      expect(isPickPhase(phase)).toBe(false);
+    }
   });
 
   it("star is terminal — no replay path", () => {
@@ -29,15 +41,18 @@ describe("burn state machine", () => {
   });
 
   it("no earlier phase is terminal", () => {
-    expect(isBurnTerminal("folded")).toBe(false);
-    expect(isBurnTerminal("match")).toBe(false);
-    expect(isBurnTerminal("burning")).toBe(false);
-    expect(isBurnTerminal("smoke")).toBe(false);
+    for (const phase of ["strike", "pick", "folded", "burning", "smoke"] as const) {
+      expect(isBurnTerminal(phase)).toBe(false);
+    }
   });
 
   it("the whole burn stays under a minute", () => {
     expect(totalBurnMs()).toBe(
-      PHASE_MS.match + PHASE_MS.burning + PHASE_MS.smoke + PHASE_MS.star,
+      PHASE_MS.strike +
+        PHASE_MS.folded +
+        PHASE_MS.burning +
+        PHASE_MS.smoke +
+        PHASE_MS.star,
     );
     expect(totalBurnMs()).toBeLessThan(60_000);
   });
