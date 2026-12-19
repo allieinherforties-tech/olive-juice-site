@@ -14,6 +14,46 @@
   margin: 0;
 }
 
+.whisper {
+  font-style: italic;
+  color: var(--moon);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.slipCount {
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+/* CTA gold fails as text on the light page (1.88:1); deep gold passes. */
+@media (prefers-color-scheme: light) {
+  .slipCount {
+    color: var(--gold-deep);
+  }
+}
+
+.textarea {
+  width: 100%;
+  background: var(--sky-lift);
+  border: 1px solid var(--moon);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  resize: vertical;
+  min-height: 2.6rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 .guidance {
   color: var(--moon);
   font-size: 0.95rem;
@@ -48,16 +88,11 @@
   }
 }
 
-.textarea {
-  flex: 1;
-  background: var(--sky-lift);
-  border: 1px solid var(--moon);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 0.6rem 0.8rem;
-  font: inherit;
-  resize: vertical;
-  min-height: 2.6rem;
+.foldWhisper {
+  font-style: italic;
+  color: var(--moon);
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 .notice {

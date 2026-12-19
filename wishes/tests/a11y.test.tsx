@@ -104,8 +104,22 @@ describe("WCAG AA structure (axe-core)", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("writing desk — thirteen labelled slips", async () => {
+  it("writing desk — stepper (one labelled slip on screen)", async () => {
     const { container } = render(<WritingDesk initial={[]} onSave={() => {}} />);
+    // One slip at a time: exactly one labelled textarea, its visible
+    // counter matching the accessible label.
+    expect(screen.getAllByLabelText("Wish 1 of 13")).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
+  it("writing desk — show-all list keeps a labelled control per slip", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<WritingDesk initial={[]} onSave={() => {}} />);
+    await user.click(screen.getByRole("button", { name: "Show all" }));
+    // The list view: all thirteen slips, each still labelled.
+    for (let i = 1; i <= 13; i += 1) {
+      expect(screen.getByLabelText(`Wish ${i} of 13`)).toBeTruthy();
+    }
     await expectNoAxeViolations(container);
   });
 

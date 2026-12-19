@@ -51,7 +51,7 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 2, 'When the first fire is lit' — Notes: \"For late joiners after the 21st, swap to: '…'\"",
   ],
   [
-    "The bowl is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.",
+    "The jar is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.",
     "Surface 4, 'Bowl-sealed confirmation' — With-name variant: \"Late joiners: '…'\"",
   ],
   [
@@ -104,7 +104,7 @@ describe("content fidelity against the Copy Deck", () => {
       expect(deckHas(line), `unaccounted count line: ${line}`).toBe(true);
     }
     // The final night's count of one gets its own deck-approved line.
-    expect(remainingLine(1)).toBe("One wish left in the bowl — the one you keep.");
+    expect(remainingLine(1)).toBe("One wish left in the jar — the one you keep.");
     for (const n of [0, 2, 5, 11]) {
       expect(remainingLine(n)).toMatch(countPattern);
     }

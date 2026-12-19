@@ -46,6 +46,8 @@ export type RenderableStageId =
   | "story-overlay"
   | "writing-empty"
   | "writing-prefilled"
+  | "writing-mid-stepper"
+  | "writing-list"
   | "sealed"
   | "nightly-burn"
   | "post-burn"
@@ -105,13 +107,25 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
     id: "writing-empty",
     title: "Writing Desk — empty state",
-    note: "Thirteen blank slips, the placeholder voice, save still locked.",
+    note: "The stepper's first slip, blank: the desk whisper, the Wish 1 of 13 counter, the placeholder voice, save still locked.",
     available: true,
   },
   {
     id: "writing-prefilled",
-    title: "Writing Desk — 13 sample wishes",
-    note: "Slips filled with sample wishes; save renders but writes nothing.",
+    title: "Writing Desk — first slip, 13 sample wishes",
+    note: "The stepper with all thirteen sample wishes written; the first slip on screen, fold armed but writing nothing.",
+    available: true,
+  },
+  {
+    id: "writing-mid-stepper",
+    title: "Writing Desk — mid-stepper",
+    note: "Slip 7 of 13 on screen: earlier slips written, later ones blank, Back and Next both live. Live, Next/Back move one slip at a time.",
+    available: true,
+  },
+  {
+    id: "writing-list",
+    title: "Writing Desk — show-all list",
+    note: "The full thirteen-slip wall behind 'Show all': the framing guidance, every slip labelled, the fold armed with the sample wishes.",
     available: true,
   },
   {

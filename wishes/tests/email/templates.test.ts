@@ -183,7 +183,7 @@ describe("beginning email rendering (deck surface 7a)", () => {
     expect(email.subject).toBe("Your thirteen, to keep");
     expect(email.text).toContain("Hey,");
     expect(email.text).toContain(
-      "Your bowl is sealed, and the first fire lights soon;",
+      "Your jar is sealed, and the first fire lights soon;",
     );
     expect(email.text).toContain(
       "Check the list before the first flame. After that, the fire does the editing.",

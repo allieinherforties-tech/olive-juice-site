@@ -141,7 +141,7 @@ export const BEGINNING_EMAIL_COPY = {
   greeting: "Hey,",
   namedGreeting: "{first name},",
   opening:
-    "Your bowl is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
+    "Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
   closing:
     "The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.",
   lastLine:
