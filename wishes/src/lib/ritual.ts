@@ -57,7 +57,11 @@ export function nextAction(state: RitualState, night: number): NextAction {
   if (burned >= BURN_NIGHTS) {
     return night >= NIGHT_COUNT ? "reveal" : "wait";
   }
-  // Behind the calendar (or joining late): the oldest unburned wish goes first.
+  // Hard gate (spec): nothing burns before the first fire lights — a
+  // sealed bowl waits out the pre-ritual days (night 0).
+  if (night < 1) return "wait";
+  // Behind the lighting: a missed night's wish burns inside the night
+  // that is now lit — oldest waiting wish first, one flame at a time.
   return burned < night - 1 ? "catch-up" : "burn";
 }
 

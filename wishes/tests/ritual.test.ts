@@ -49,6 +49,12 @@ describe("nextAction", () => {
     expect(nextAction(partial, 5)).toBe("write");
   });
 
+  it("holds a sealed bowl until the first fire lights (hard gate)", () => {
+    // Before Dec 21's 8pm lighting, even a fully written and sealed bowl
+    // shows the waiting state — nothing burns before the first fire.
+    expect(nextAction(sealedState(), 0)).toBe("wait");
+  });
+
   it("offers tonight's burn when on pace", () => {
     expect(nextAction(sealedState(), 1)).toBe("burn");
     // On pace = one burn per closed night.
@@ -59,6 +65,16 @@ describe("nextAction", () => {
   it("routes to catch-up when behind the calendar", () => {
     const behind = burned(sealedState(), 1);
     expect(nextAction(behind, 3)).toBe("catch-up");
+  });
+
+  it("shows the missed-night state the moment the next night lights", () => {
+    // Night 2's lighting closes night 1; an unburned night-1 wish settles
+    // into catch-up and the bowl's counts reflect what burned and what
+    // didn't — burned inside the still-open night-2 window.
+    expect(nextAction(sealedState(), 2)).toBe("catch-up");
+    expect(catchUpCount(sealedState(), 2)).toBe(1);
+    const caught = burned(sealedState(), 1);
+    expect(nextAction(caught, 2)).toBe("burn");
   });
 
   it("gates the reveal on twelve burns AND night thirteen", () => {

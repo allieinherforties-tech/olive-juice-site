@@ -9,7 +9,7 @@ import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
-import { isRevealOpen, ritualNight } from "@/lib/nights";
+import { isRevealOpen, litNight } from "@/lib/nights";
 import {
   applyBurn,
   applySeal,
@@ -24,8 +24,6 @@ import { previewNightOverride, stepNight } from "@/lib/burnPreview";
 import { resolveSkyline } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
-
-const FIRST_BURN = new Date("2026-12-21T20:00:00Z");
 
 // Not a Copy Deck row (the deck has no signup-failure surface) — flagged in
 // the PR for Allie's copyedit. The deck's own labels must never double as
@@ -66,6 +64,11 @@ export default function RitualApp({
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
+  // All schedule gating is participant-local (spec D5/D6): the ritual
+  // runs on the device's own clock — the same IANA zone the participant
+  // supplied at signup.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   if (!state) {
     if (signup) {
       return (
@@ -83,7 +86,7 @@ export default function RitualApp({
     }
     return (
       <WelcomeScreen
-        lateJoiner={ritualNight(new Date(), FIRST_BURN) >= 1}
+        lateJoiner={litNight(new Date(), timeZone) >= 1}
         error={signupError}
         onSubmit={(firstName, email) => {
           void (async () => {
@@ -118,7 +121,7 @@ export default function RitualApp({
     );
   }
 
-  const realNight = ritualNight(new Date(), FIRST_BURN);
+  const realNight = litNight(new Date(), timeZone);
   const night = nightOverride ?? realNight;
   const action = nextAction(state, night);
   const skyline = resolveSkyline(state.cityKey ?? null);

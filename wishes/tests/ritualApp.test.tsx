@@ -1,13 +1,22 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
-import { NIGHTLY, CATCH_UP } from "@/lib/copy";
+import { CATCH_UP, NIGHTLY, remainingLine } from "@/lib/copy";
+
+// The component gates on the real clock (participant-local lit night).
+// Pin it to a pre-ritual moment so these tests are deterministic and
+// stay green after Dec 21 — 2026-12-19T21:30Z is night 0 in every zone.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-19T21:30:00Z"));
+});
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   // jsdom's location persists across tests; a ?night left by an earlier
   // case would seed the next one's override.
@@ -44,12 +53,13 @@ describe("RitualApp burn preview gate", () => {
     window.history.replaceState(null, "", "/?night=13");
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
-    // Real clock at test time is night 0 or earlier: a sealed bowl on the
-    // on-pace path shows the nightly burn invitation — not night 13's
+    // Real clock is pinned before the first fire (night 0): a sealed bowl
+    // holds — no burn button, no invitation — and never night 13's
     // catch-up state, and never the preview bar.
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: NIGHTLY.burnButton })).toBeTruthy(),
+      expect(screen.getByText(remainingLine(12))).toBeTruthy(),
     );
+    expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
     expect(screen.queryByText(/Preview · night/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Burn preview controls" })).toBeNull();
   });
@@ -71,10 +81,8 @@ describe("RitualApp burn preview gate", () => {
     const later = await screen.findByRole("button", {
       name: "Preview a later night",
     });
-    // Today the real clock sits before the first fire (night −1); two
-    // steps reach night 1.
-    await user.click(later);
-    expect(screen.getByText(/Preview · night 0 of 13/)).toBeTruthy();
+    // The pinned clock sits before the first fire (night 0); one step
+    // reaches night 1.
     await user.click(later);
     expect(screen.getByText(/Preview · night 1 of 13/)).toBeTruthy();
     // The override mirrors into the URL so a refresh keeps the night.

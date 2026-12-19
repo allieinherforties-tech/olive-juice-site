@@ -1,4 +1,10 @@
-import { NIGHT_COUNT } from "@/lib/nights";
+import {
+  FIRST_BURN_LOCAL_DATE,
+  NIGHT_COUNT,
+  dayNumberFromLocalDate,
+  localDate,
+  localHour,
+} from "@/lib/nights";
 
 /**
  * Timezone-aware ritual scheduling (spec D6): each participant's send
@@ -6,40 +12,12 @@ import { NIGHT_COUNT } from "@/lib/nights";
  * All computations use the IANA tz database through Intl — no offsets
  * hardcoded, DST handled by the platform (Dec 21–Jan 2 sits inside one
  * DST regime for US zones; southern-hemisphere zones are handled too,
- * since Intl applies each zone's real rules).
+ * since Intl applies each zone's real rules). The timezone primitives
+ * and the first-burn date live in the schedule core (lib/nights).
  */
-
-/** The ritual's first burn date, in every participant's local calendar. */
-export const FIRST_BURN_LOCAL_DATE = "2026-12-21";
 
 /** The hour of the nightly send, local time: 8pm. */
 export const SEND_HOUR_LOCAL = 20;
-
-function dayNumberFromLocalDate(localDate: string): number {
-  const [y, m, d] = localDate.split("-").map(Number);
-  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
-}
-
-/** The participant's local calendar date, YYYY-MM-DD. Throws on an unknown zone. */
-export function localDate(now: Date, timeZone: string): string {
-  // en-CA formats as YYYY-MM-DD, stable and sortable.
-  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(now);
-}
-
-/** The participant's local hour, 0–23. Throws on an unknown zone. */
-export function localHour(now: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const hour = parts.find((p) => p.type === "hour")?.value;
-  const parsed = Number(hour);
-  if (!Number.isInteger(parsed)) {
-    throw new Error(`could not resolve local hour for timezone ${timeZone}`);
-  }
-  return parsed;
-}
 
 /**
  * Which ritual night the participant is living through at `now`, in their
