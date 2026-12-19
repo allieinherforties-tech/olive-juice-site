@@ -68,3 +68,34 @@ describe("ensureAuthUser", () => {
     expect(participant?.firstName).toBe("C");
   });
 });
+
+
+// Regression (staging signup 500): Supabase's real auth.users has NO
+// default on id — GoTrue mints the uuid. The local shim's
+// gen_random_uuid() default masked an insert that omitted id: green
+// locally and in CI, 23502 (null id) on real Supabase. Dropping the
+// default reproduces the real shape here, so an insert that omits id
+// can never pass this suite again.
+describe("ensureAuthUser against a Supabase-shaped auth.users", () => {
+  beforeAll(async () => {
+    await admin.query(
+      "alter table auth.users alter column id drop default",
+    );
+  });
+
+  afterAll(async () => {
+    // Restore the shim's default for anything that runs after this file.
+    await admin.query(
+      "alter table auth.users alter column id set default gen_random_uuid()",
+    );
+  });
+
+  it("supplies the uuid itself instead of relying on a column default", async () => {
+    const id = await store.ensureAuthUser(
+      "auth-test-supabase-shape@example.com",
+    );
+    expect(id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+  });
+});
