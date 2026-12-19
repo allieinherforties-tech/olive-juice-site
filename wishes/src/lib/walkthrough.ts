@@ -1,0 +1,185 @@
+import { NIGHT_COUNT } from "./nights";
+
+/**
+ * Staging-only walkthrough (the "let Allie review page by page" seam).
+ *
+ * Mounted only by app/walkthrough/*, which gates on BURN_PREVIEW=1 — the
+ * same staging project env var as the PR #43 burn preview, absent from
+ * every production config. Fail closed: without the flag both routes
+ * call notFound() and this module never loads.
+ */
+
+/**
+ * The synthetic participant every walkthrough screen pretends to be.
+ * Never persisted: the walkthrough renders screens from constants and
+ * no-op handlers, so no store row exists for it — exactly the isolation
+ * the burn preview uses.
+ */
+export const PREVIEW_PARTICIPANT = {
+  firstName: "Preview",
+  // Not a real mailbox; never leaves this module.
+  email: "preview@staging",
+} as const;
+
+/** Thirteen abundance-themed placeholders in the deck's "I am ..." voice.
+ *  The thirteenth is the keeper, so it reads as a Jan 1 intention. */
+export const SAMPLE_WISHES: readonly string[] = [
+  "I am open to good news that finds me first.",
+  "I am money that arrives easily and leaves gently.",
+  "I am work that feeds the family and the spirit alike.",
+  "I am a home that holds us and whoever knocks.",
+  "I am health that carries me up the hill without stopping.",
+  "I am friendships that outlast the paint drying.",
+  "I am a calendar with room for the unplanned.",
+  "I am generosity I can comfortably afford.",
+  "I am clients who pay on time and stay for years.",
+  "I am rest that arrives without guilt.",
+  "I am luck that shows up early and stays late.",
+  "I am a table full of people I love.",
+  "I am already enough, and still becoming.",
+];
+
+/** Every screen the walkthrough can jump to, in tour order. */
+export type RenderableStageId =
+  | "welcome"
+  | "writing-empty"
+  | "writing-prefilled"
+  | "sealed"
+  | "nightly-burn"
+  | "post-burn"
+  | "catch-up-one"
+  | "catch-up-several"
+  | "magic-link-request"
+  | "magic-link-sent"
+  | "magic-link-expired"
+  | "reveal-keepsake";
+
+/** Surfaces the app has not built yet — listed, but never linked. */
+export type UnavailableStageId = "delete-flow" | "email-preview";
+
+export type WalkthroughStageId = RenderableStageId | UnavailableStageId;
+
+interface StageBase {
+  /** Index-page label. */
+  title: string;
+  /** What the jump pretends, so the reviewer knows what they are looking at. */
+  note: string;
+}
+
+/** A stage with a screen to render: linked from the index. */
+export interface RenderableStage extends StageBase {
+  id: RenderableStageId;
+  available: true;
+}
+
+/** A not-yet-built surface: shown dimmed on the index, 404s if opened. */
+export interface UnavailableStage extends StageBase {
+  id: UnavailableStageId;
+  available: false;
+}
+
+export type WalkthroughStage = RenderableStage | UnavailableStage;
+
+export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
+  {
+    id: "welcome",
+    title: "Welcome (signup)",
+    note: "The gift arrives; name and email ask. Submitting here does nothing.",
+    available: true,
+  },
+  {
+    id: "writing-empty",
+    title: "Writing Desk — empty state",
+    note: "Thirteen blank slips, the placeholder voice, save still locked.",
+    available: true,
+  },
+  {
+    id: "writing-prefilled",
+    title: "Writing Desk — 13 sample wishes",
+    note: "Slips filled with sample wishes; save renders but writes nothing.",
+    available: true,
+  },
+  {
+    id: "sealed",
+    title: "Sealed bowl",
+    note: "Just-sealed confirmation over the windowsill, thirteen slips folded.",
+    available: true,
+  },
+  {
+    id: "nightly-burn",
+    title: "Nightly burn — pre-burn to star",
+    note: "Open the overlay and watch folded → burning → smoke → star.",
+    available: true,
+  },
+  {
+    id: "post-burn",
+    title: "Post-burn state",
+    note: "One star up, the remaining count ticked down.",
+    available: true,
+  },
+  {
+    id: "catch-up-one",
+    title: "Catch-up — one missed night",
+    note: "Behind by one: the catch-up button and follow-up line.",
+    available: true,
+  },
+  {
+    id: "catch-up-several",
+    title: "Catch-up — several missed nights",
+    note: "Behind by several: the several-missed seed line.",
+    available: true,
+  },
+  {
+    id: "magic-link-request",
+    title: "Magic link — request",
+    note: "The fallback screen every email-less visit lands on.",
+    available: true,
+  },
+  {
+    id: "magic-link-sent",
+    title: "Magic link — sent",
+    note: "The sent confirmation, as after a signup or a key request.",
+    available: true,
+  },
+  {
+    id: "magic-link-expired",
+    title: "Magic link — expired",
+    note: "The stale-key line above a fresh request form.",
+    available: true,
+  },
+  {
+    id: "reveal-keepsake",
+    title: "Reveal + keepsake (Jan 1)",
+    note: "The kept wish and its twelve-star keepsake canvas, together.",
+    available: true,
+  },
+  {
+    id: "delete-flow",
+    title: "Delete flow (entry + confirmation)",
+    note: "Not built yet — the app has no delete surface to render.",
+    available: false,
+  },
+  {
+    id: "email-preview",
+    title: "Nightly email preview",
+    note: "Not exposed yet — PR #43 shipped a night stepper, not an email preview.",
+    available: false,
+  },
+];
+
+/** The stage a /walkthrough/[stage] URL names, or null if there is none. */
+export function findWalkthroughStage(id: string): WalkthroughStage | null {
+  return WALKTHROUGH_STAGES.find((stage) => stage.id === id) ?? null;
+}
+
+/**
+ * The fail-closed gate, as a pure function so tests can pin it: anything
+ * but exactly "1" — unset, empty, "0", "true" — is off. Mirrors the
+ * burn preview's `process.env.BURN_PREVIEW === "1"` check.
+ */
+export function walkthroughEnabled(flag: string | undefined): boolean {
+  return flag === "1";
+}
+
+/** Sample wishes must cover every slip, keeper included. */
+export const SAMPLE_WISH_COUNT = NIGHT_COUNT;

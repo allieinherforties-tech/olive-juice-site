@@ -1,0 +1,187 @@
+"use client";
+
+import { useState } from "react";
+import BurnOverlay from "@/components/BurnOverlay";
+import FallbackScreen from "@/components/FallbackScreen";
+import RevealScreen from "@/components/RevealScreen";
+import WelcomeScreen from "@/components/WelcomeScreen";
+import WindowsillScene from "@/components/WindowsillScene";
+import WritingDesk from "@/components/WritingDesk";
+import { CATCH_UP, MAGIC_LINK, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
+import { BURN_NIGHTS } from "@/lib/ritual";
+import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
+import { SAMPLE_WISHES, type RenderableStage } from "@/lib/walkthrough";
+
+/**
+ * Renders one walkthrough stage: the real screen component, dressed for a
+ * synthetic moment of the ritual (PREVIEW_PARTICIPANT + SAMPLE_WISHES in
+ * lib/walkthrough.ts). Every handler is a no-op and no store is mounted —
+ * the same isolation as the burn preview, so a jump cannot create a row
+ * the real ritual clock, emails, or burn gating can see.
+ */
+
+/** No-op handlers keep interactive previews harmless: local edits only. */
+const noop = (): void => undefined;
+
+interface BurnStageProps {
+  burnedCount: number;
+  foldedCount: number;
+  headline: string;
+  button: string;
+  followUp?: string;
+}
+
+/**
+ * The windowsill with its one gold button, wired exactly like RitualApp:
+ * the BurnOverlay mounts in the scene's burnSlot with the scene's own
+ * next-star position. The pre-burn → burn → smoke → star sequence plays
+ * for real — including PR #48's scene physics — and reduced-motion works
+ * because it is the production component. The replayable lastBurned bump
+ * settles the finished star into the sky, so the jump can replay.
+ */
+function BurnStage({ burnedCount, foldedCount, headline, button, followUp }: BurnStageProps) {
+  const [burning, setBurning] = useState(false);
+  const [lastBurned, setLastBurned] = useState<number | null>(null);
+  const [cityKey, setCityKey] = useState<string | null>(null);
+  const skyline = resolveSkyline(cityKey);
+
+  const shownBurned = lastBurned ?? burnedCount;
+  const shownFolded = lastBurned === null ? foldedCount : foldedCount - 1;
+  const nextStar =
+    starPositions(shownBurned + 1, starSeed(skyline.id)).at(-1) ?? null;
+
+  return (
+    <WindowsillScene
+      burnedCount={shownBurned}
+      foldedCount={shownFolded}
+      skyline={skyline}
+      burnSlot={
+        burning ? (
+          <BurnOverlay
+            nextStar={nextStar}
+            onComplete={() => {
+              setBurning(false);
+              setLastBurned(burnedCount + 1);
+            }}
+          />
+        ) : undefined
+      }
+      onCityPick={setCityKey}
+    >
+      <p className="invitation">{headline}</p>
+      {followUp ? <p className="remaining">{followUp}</p> : null}
+      <button
+        type="button"
+        className="btn-gold"
+        onClick={() => setBurning(true)}
+        disabled={burning}
+      >
+        {button}
+      </button>
+      <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - shownBurned))}</p>
+    </WindowsillScene>
+  );
+}
+
+/** Sent-confirmation state, mirroring RitualApp's post-signup screen. */
+function MagicLinkSent() {
+  return (
+    <main className="welcome">
+      <h1 className="headline">{MAGIC_LINK.sentConfirmation}</h1>
+    </main>
+  );
+}
+
+export default function WalkthroughScreen({ stage }: { stage: RenderableStage }) {
+  switch (stage.id) {
+    case "welcome":
+      return <WelcomeScreen lateJoiner={false} error={null} onSubmit={noop} />;
+    case "writing-empty":
+      return <WritingDesk initial={[]} onSave={noop} />;
+    case "writing-prefilled":
+      return <WritingDesk initial={[...SAMPLE_WISHES]} onSave={noop} />;
+    case "sealed":
+      return <SealedStage />;
+    case "nightly-burn":
+      return (
+        <BurnStage
+          burnedCount={0}
+          foldedCount={12}
+          headline={NIGHTLY.preBurnInvitation}
+          button={NIGHTLY.burnButton}
+        />
+      );
+    case "post-burn":
+      return <PostBurnStage />;
+    case "catch-up-one":
+      return (
+        <BurnStage
+          burnedCount={2}
+          foldedCount={10}
+          headline={CATCH_UP.oneMissed}
+          button={CATCH_UP.button}
+          followUp={CATCH_UP.oneMissedFollowUp}
+        />
+      );
+    case "catch-up-several":
+      return (
+        <BurnStage
+          burnedCount={2}
+          foldedCount={10}
+          headline={CATCH_UP.oneMissed}
+          button={CATCH_UP.button}
+          followUp={CATCH_UP.severalMissed}
+        />
+      );
+    case "magic-link-request":
+      return <FallbackScreen staleKey={false} />;
+    case "magic-link-sent":
+      return <MagicLinkSent />;
+    case "magic-link-expired":
+      return <FallbackScreen staleKey />;
+    case "reveal-keepsake":
+      return (
+        <RevealScreen wish={SAMPLE_WISHES[12]} burnedCount={12} onEmailCopy={noop} />
+      );
+    default: {
+      // Unavailable stages never reach here: the [stage] page 404s them
+      // before mounting. Exhaustiveness guard for future registry rows.
+      const exhaustive: never = stage.id;
+      throw new Error(`Walkthrough stage not wired: ${exhaustive as string}`);
+    }
+  }
+}
+
+/**
+ * The just-sealed bowl (PR #48's fold-and-settle moment): thirteen slips
+ * settling in the bowl under the sealed confirmation, view picker on.
+ */
+function SealedStage() {
+  const [cityKey, setCityKey] = useState<string | null>(null);
+  return (
+    <WindowsillScene
+      burnedCount={0}
+      foldedCount={13}
+      skyline={resolveSkyline(cityKey)}
+      settling
+      onCityPick={setCityKey}
+    >
+      <p className="invitation">{WRITING.sealedConfirmation}</p>
+    </WindowsillScene>
+  );
+}
+
+/** One star up, the remaining count ticked down — the wait state. */
+function PostBurnStage() {
+  const [cityKey, setCityKey] = useState<string | null>(null);
+  return (
+    <WindowsillScene
+      burnedCount={1}
+      foldedCount={11}
+      skyline={resolveSkyline(cityKey)}
+      onCityPick={setCityKey}
+    >
+      <p className="remaining">{remainingLine(BURN_NIGHTS - 1)}</p>
+    </WindowsillScene>
+  );
+}
