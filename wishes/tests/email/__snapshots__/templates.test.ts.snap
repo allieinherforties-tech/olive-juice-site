@@ -1,5 +1,45 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`beginning email rendering (deck surface 7a) > snapshots the beginning email 1`] = `
+{
+  "html": "<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1026;padding:32px 16px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
+          <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
+            Robin,<br /><br />Your bowl is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.<br /><br />I am running a marathon in every season<br />Learn to make pasta from scratch<br /><br />The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.<br /><br />Check the list before the first flame. After that, the fire does the editing.
+          </td></tr>
+          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
+            <p style="margin:0 0 8px;">You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
+            <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Stop the nightly emails</a></p>
+            <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
+            <p style="margin:0;font-size:10px;color:#5d6589;">Made by Olive Juice Digital</p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>",
+  "subject": "Your thirteen, to keep",
+  "text": "Robin,
+
+Your bowl is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.
+
+I am running a marathon in every season
+Learn to make pasta from scratch
+
+The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.
+
+Check the list before the first flame. After that, the fire does the editing.
+
+You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!
+Stop the nightly emails: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub
+Made by Olive Juice Digital",
+}
+`;
+
 exports[`nightly email rendering > snapshots all twelve nightly bodies (base and named variants) 1`] = `
 [
   {

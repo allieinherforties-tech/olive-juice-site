@@ -85,20 +85,60 @@ export class FakeWishStore implements WishStore {
     if (p) p.unsubscribedAt = at;
   }
 
-  async saveWish(): Promise<WishRecord> {
-    throw new Error("saveWish is not part of email-engine tests");
+  /**
+   * Minimal but honest wish semantics: the beginning-email tests need to
+   * seal a list and burn out of it (the short-list case), so the fake
+   * mirrors the store's real shape — content lives until the burn.
+   */
+  wishes = new Map<string, WishRecord[]>();
+
+  async saveWish(
+    participantId: string,
+    ordinal: number,
+    content: string,
+  ): Promise<WishRecord> {
+    const list = this.wishes.get(participantId) ?? [];
+    const record: WishRecord = {
+      ordinal,
+      content,
+      status: "writing",
+      burnedAt: null,
+    };
+    const i = list.findIndex((w) => w.ordinal === ordinal);
+    if (i >= 0) list[i] = record;
+    else list.push(record);
+    this.wishes.set(participantId, list);
+    return record;
   }
 
-  async getWishes(): Promise<WishRecord[]> {
-    return [];
+  async getWishes(participantId: string): Promise<WishRecord[]> {
+    return [...(this.wishes.get(participantId) ?? [])].sort(
+      (a, b) => a.ordinal - b.ordinal,
+    );
   }
 
-  async burnWish(): Promise<WishRecord> {
-    throw new Error("burnWish is not part of email-engine tests");
+  async burnWish(
+    participantId: string,
+    ordinal: number,
+  ): Promise<WishRecord> {
+    const list = this.wishes.get(participantId) ?? [];
+    const i = list.findIndex((w) => w.ordinal === ordinal);
+    if (i < 0 || list[i].status === "burned") {
+      throw new Error(`wish ${ordinal} cannot burn from the fake store`);
+    }
+    // One transaction in Postgres: burned and content-less together.
+    list[i] = { ...list[i], status: "burned", content: null, burnedAt: new Date() };
+    return list[i];
   }
 
-  async sealWishes(): Promise<void> {
-    throw new Error("sealWishes is not part of email-engine tests");
+  async sealWishes(participantId: string): Promise<void> {
+    const list = this.wishes.get(participantId) ?? [];
+    this.wishes.set(
+      participantId,
+      list.map((w) =>
+        w.status === "writing" ? { ...w, status: "sealed" as const } : w,
+      ),
+    );
   }
 
   async logSend(entry: SendLogRecord): Promise<void> {
@@ -130,26 +170,42 @@ export class FakeWishStore implements WishStore {
     throw new Error("deleteParticipant is not part of email-engine tests");
   }
 
-  ritualMeta = new Map<string, { sealedAt: Date | null; revealedOrdinal: number | null }>();
+  ritualMeta = new Map<
+    string,
+    {
+      sealedAt: Date | null;
+      revealedOrdinal: number | null;
+      beginningEmailSentAt: Date | null;
+    }
+  >();
 
   async getRitualMeta(participantId: string): Promise<{
     sealedAt: Date | null;
     revealedOrdinal: number | null;
+    beginningEmailSentAt: Date | null;
   }> {
     return this.ritualMeta.get(participantId) ?? {
       sealedAt: null,
       revealedOrdinal: null,
+      beginningEmailSentAt: null,
     };
   }
 
   async saveRitualMeta(
     participantId: string,
-    meta: { sealedAt?: string | null; revealedOrdinal?: number | null },
+    meta: {
+      sealedAt?: string | null;
+      revealedOrdinal?: number | null;
+      beginningEmailSentAt?: string | null;
+    },
   ): Promise<void> {
     const current = this.ritualMeta.get(participantId) ?? {
       sealedAt: null,
       revealedOrdinal: null,
+      beginningEmailSentAt: null,
     };
+    // Same coalesce contract as Postgres: null keys keep the stored value
+    // (the seal never unseals, the marker is never unstamped).
     this.ritualMeta.set(participantId, {
       sealedAt:
         meta.sealedAt !== undefined
@@ -161,6 +217,12 @@ export class FakeWishStore implements WishStore {
         meta.revealedOrdinal !== undefined
           ? meta.revealedOrdinal
           : current.revealedOrdinal,
+      beginningEmailSentAt:
+        meta.beginningEmailSentAt !== undefined
+          ? meta.beginningEmailSentAt
+            ? new Date(meta.beginningEmailSentAt)
+            : current.beginningEmailSentAt
+          : current.beginningEmailSentAt,
     });
   }
 }

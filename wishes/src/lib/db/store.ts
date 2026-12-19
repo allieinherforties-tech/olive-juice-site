@@ -113,18 +113,29 @@ export interface WishStore {
   deleteParticipant(id: string): Promise<boolean>;
 
   /**
-   * Ritual meta beyond the wishes themselves: when the bowl sealed, and
-   * which wish the reveal kept. Nulls when nothing is recorded yet.
+   * Ritual meta beyond the wishes themselves: when the bowl sealed, which
+   * wish the reveal kept, and whether the one-time beginning email went
+   * out (spec OD-5's idempotency marker — never a send_log row, so
+   * decideCatchUp cannot see it). Nulls when nothing is recorded yet.
    */
   getRitualMeta(
     participantId: string,
-  ): Promise<{ sealedAt: Date | null; revealedOrdinal: number | null }>;
+  ): Promise<{
+    sealedAt: Date | null;
+    revealedOrdinal: number | null;
+    beginningEmailSentAt: Date | null;
+  }>;
 
   /** Persist ritual meta. Null keys leave the stored value unchanged —
-   *  the seal never unseals and the reveal is never un-kept. */
+   *  the seal never unseals, the reveal is never un-kept, and the
+   *  beginning-email marker is never unstamped. */
   saveRitualMeta(
     participantId: string,
-    meta: { sealedAt?: string | null; revealedOrdinal?: number | null },
+    meta: {
+      sealedAt?: string | null;
+      revealedOrdinal?: number | null;
+      beginningEmailSentAt?: string | null;
+    },
   ): Promise<void>;
 }
 

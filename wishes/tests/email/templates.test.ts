@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { nightlyEmail } from "@/lib/email/copy";
 import {
+  BEGINNING_EMAIL_COPY,
+  EMAIL_FOOTER,
+  nightlyEmail,
+} from "@/lib/email/copy";
+import {
+  renderBeginningEmail,
   renderMagicLinkEmail,
   renderNightlyEmail,
   renderRevealEmail,
@@ -133,9 +138,13 @@ describe("magic-link fallback email", () => {
 
 describe("no wish content in any rendered email", () => {
   it("no wish text appears in any nightly, reveal, or magic-link email", () => {
-    // The sweep: every rendered email, checked against a wish that the
-    // participant wrote. Templates have no wish-content binding by
-    // construction; this asserts it holds end to end.
+    // The sweep: every rendered email EXCEPT the beginning email, checked
+    // against a wish the participant wrote. The beginning email is the
+    // deck's single sanctioned exception (surface 7a — it sends her own
+    // words back to her), deliberately excluded here in the same change
+    // that adds it; its fidelity is enforced by beginning.test.ts
+    // (ordinal order, verbatim, escaped) instead of this sweep. A silent
+    // widening of that exception would be a regression.
     const emails = [
       ...Array.from({ length: 12 }, (_, i) => [
         renderNightlyEmail({ night: i + 1, firstName: null, links: LINKS }),
@@ -158,5 +167,71 @@ describe("no wish content in any rendered email", () => {
     const a = renderNightlyEmail({ night: 3, firstName: null, links: LINKS });
     const b = renderNightlyEmail({ night: 3, firstName: null, links: LINKS });
     expect(a).toEqual(b);
+  });
+});
+
+describe("beginning email rendering (deck surface 7a)", () => {
+  const UNSUBSCRIBE_URL =
+    "https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub";
+
+  it("carries the deck subject and the timing-edited copy", () => {
+    const email = renderBeginningEmail({
+      firstName: null,
+      wishes: ["Wish one", "Wish two"],
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+    });
+    expect(email.subject).toBe("Your thirteen, to keep");
+    expect(email.text).toContain("Hey,");
+    expect(email.text).toContain(
+      "Your bowl is sealed, and the first fire lights soon;",
+    );
+    expect(email.text).toContain(
+      "Check the list before the first flame. After that, the fire does the editing.",
+    );
+    expect(email.text).toContain(EMAIL_FOOTER.unsubscribe + ": " + UNSUBSCRIBE_URL);
+  });
+
+  it("renders the with-name greeting variant", () => {
+    const email = renderBeginningEmail({
+      firstName: "Robin",
+      wishes: ["Wish one"],
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+    });
+    expect(email.text).toContain("Robin,");
+    expect(email.text).not.toContain("{first name}");
+  });
+
+  it("lists the wishes one per line, in ordinal order, escaped", () => {
+    const email = renderBeginningEmail({
+      firstName: null,
+      wishes: ["first & foremost", "<b>second</b>"],
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+    });
+    // Each line routed through escapeHtml, joined one per line.
+    expect(email.html).toContain("first &amp; foremost<br />&lt;b&gt;second&lt;/b&gt;");
+    expect(email.html).not.toContain("<b>second</b>");
+    expect(email.text).toContain("first & foremost\n<b>second</b>");
+  });
+
+  it("renders no wish content when the list is empty (copy only)", () => {
+    const email = renderBeginningEmail({
+      firstName: null,
+      wishes: [],
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+    });
+    expect(email.text).toContain(BEGINNING_EMAIL_COPY.opening);
+  });
+
+  it("snapshots the beginning email", () => {
+    expect(
+      renderBeginningEmail({
+        firstName: "Robin",
+        wishes: [
+          "I am running a marathon in every season",
+          "Learn to make pasta from scratch",
+        ],
+        unsubscribeUrl: UNSUBSCRIBE_URL,
+      }),
+    ).toMatchSnapshot();
   });
 });
