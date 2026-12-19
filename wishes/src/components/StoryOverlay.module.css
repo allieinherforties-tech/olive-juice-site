@@ -1,0 +1,62 @@
+/* The Door's letter: a full-viewport sheet on the paper tone (OD-4, PR A).
+   Ink on paper, generous margins — a letter, not a modal card. */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(24px, 6vw, 64px);
+  animation: story-sheet-in 0.4s ease-out both;
+}
+
+@keyframes story-sheet-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.letter {
+  max-width: 36rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.narrative {
+  /* The narrative carries its own paragraph breaks as \n\n. */
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.close {
+  align-self: flex-end;
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.close:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* Reduced motion: the sheet appears instantly, no fade (the WelcomeScreen
+   pattern — motionless under prefers-reduced-motion). */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}

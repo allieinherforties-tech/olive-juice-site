@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
-import { CATCH_UP, NIGHTLY, remainingLine } from "@/lib/copy";
+import { CATCH_UP, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
+
+beforeAll(() => {
+  // jsdom does not implement matchMedia; the Door's fade reads reduced-motion.
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
 
 // The component gates on the real clock (participant-local lit night).
 // Pin it to a pre-ritual moment so these tests are deterministic and
@@ -47,6 +57,60 @@ function stubStore(state: RitualState | null): void {
     ),
   );
 }
+
+describe("the signup path through the Door (OD-4, seam unchanged)", () => {
+  it("a first interaction skips the sky, Begin reveals the form, and submit still POSTs the signup", async () => {
+    const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      if (url.includes("/api/city")) {
+        return Response.json({ cityKey: "big-sky" });
+      }
+      if (url.includes("/api/auth/signup")) {
+        return Response.json({ previewLink: null }, { status: 200 });
+      }
+      return Response.json({ state: null }, { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<RitualApp previewEnabled={false} />);
+
+    // Sky-first: the welcome mounts once the store load resolves, the
+    // invitation waits for the first interaction (or its short timer).
+    // A tap skips the beat without touching the clock.
+    await screen.findByRole("main");
+    fireEvent.pointerDown(window);
+    await user.click(
+      await screen.findByRole("button", { name: WELCOME.beginButton }),
+    );
+    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+
+    await user.type(
+      screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
+      "allie@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
+
+    await waitFor(() =>
+      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy(),
+    );
+    // The POST the Door's CTA must keep making: firstName, email, and
+    // the client-fetched city key (never the raw IP).
+    const signupCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/api/auth/signup"),
+    );
+    expect(signupCall).toBeTruthy();
+    const body = JSON.parse((signupCall?.[1] as RequestInit).body as string) as {
+      firstName: string;
+      email: string;
+      cityKey: string;
+      timezone: string;
+    };
+    expect(body.firstName).toBe("");
+    expect(body.email).toBe("allie@example.com");
+    expect(body.cityKey).toBe("big-sky");
+    expect(typeof body.timezone).toBe("string");
+  });
+});
 
 describe("RitualApp burn preview gate", () => {
   it("with the flag off, a leaked ?night=13 changes nothing (fail closed)", async () => {

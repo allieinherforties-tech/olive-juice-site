@@ -41,7 +41,9 @@ export const SAMPLE_WISHES: readonly string[] = [
 
 /** Every screen the walkthrough can jump to, in tour order. */
 export type RenderableStageId =
+  | "welcome-first-impression"
   | "welcome"
+  | "story-overlay"
   | "writing-empty"
   | "writing-prefilled"
   | "sealed"
@@ -83,9 +85,21 @@ export type WalkthroughStage = RenderableStage | UnavailableStage;
 
 export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
+    id: "welcome-first-impression",
+    title: "Welcome — first impression",
+    note: "The pre-fade sky: stars, bowl, candle, no words. Live, the invitation fades in after a beat or on first tap/scroll; this pin holds it for review.",
+    available: true,
+  },
+  {
     id: "welcome",
-    title: "Welcome (signup)",
-    note: "The gift arrives; name and email ask. Submitting here does nothing.",
+    title: "Welcome — the Door (invitation + signup)",
+    note: "The invitation after the fade: door line, first-fire line, Begin, story link. Begin reveals the signup form; submitting does nothing.",
+    available: true,
+  },
+  {
+    id: "story-overlay",
+    title: "Welcome — story overlay",
+    note: "The letter on paper: Allie's narrative verbatim, opened from 'the story behind this'. Escape or the close returns to the invitation.",
     available: true,
   },
   {

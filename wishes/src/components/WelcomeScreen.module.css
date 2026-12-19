@@ -149,26 +149,64 @@
   }
 }
 
+/* The Door (OD-4, PR A): the invitation fades in over the existing sky
+   after the first-impression beat. The animation runs only when the
+   block mounts (leaving the pre-fade sky); later reveals of the form
+   re-render inside it and never re-trigger the fade. */
+.invitation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: center;
+  animation: invitation-fade 1.2s ease-out both;
+}
+
+@keyframes invitation-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: the invitation appears instantly, no fade — the JS
+   timer skips the beat too; this is the CSS layer of the same promise. */
+@media (prefers-reduced-motion: reduce) {
+  .invitation {
+    animation: none;
+  }
+}
+
+/* "the story behind this": a quiet link under the CTA, sized like the
+   SkylinePicker trigger (44px target, underlined, moon text). */
+.storyLink {
+  background: none;
+  border: none;
+  color: var(--moon);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--moon) 50%, transparent);
+}
+
+.storyLink:hover {
+  color: var(--paper);
+}
+
 .headline {
   font-size: clamp(1.5rem, 5vw, 2.2rem);
   font-weight: 400;
   margin: 0;
 }
 
-.explanation {
-  white-space: pre-line;
-  color: var(--moon);
-  margin: 0;
-}
-
-/* Review finding 8: the stale-key reason is a whisper under the prompt,
-   not a second heading — demoted per the review's delta. */
-.staleNote {
-  font-size: 0.875rem;
-  opacity: 0.72;
-  margin: 0 0 1.5rem;
-}
-
+/* The sent screen's body line (RitualApp + walkthrough MagicLinkSent)
+   still typesets through this module. */
 .whatNext {
   color: var(--text);
   margin: 0;

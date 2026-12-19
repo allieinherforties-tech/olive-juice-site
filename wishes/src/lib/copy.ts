@@ -10,6 +10,15 @@
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
+  // The Door (OD-4, PR A): the landing's visible invitation. Deck surface 2,
+  // 'Door line' (Moreno Option 1, approved by Allie).
+  doorLine: "I made you a ritual for the turn of the year.",
+  // Deck surface 2, 'Story link' — opens the letter overlay.
+  storyLink: "the story behind this",
+  // Deck surface 1, 'Body / button label' — the CTA that reveals the
+  // signup form (the deck row lives on the invite-email surface; the
+  // app borrows the approved line).
+  beginButton: "Begin the ritual",
   // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
   // tab (her punctuation: ‘90’s, '&'… stand as written). Deck rows and the
   // fixture carry the provenance.
@@ -17,6 +26,8 @@ export const WELCOME = {
     "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
   explanation:
     "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a bowl so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+  // Left the landing in the Door (OD-4) but the deck row stands until
+  // Allie retires it — copy-fidelity iterates exports, not usage.
   whatHappensNext:
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine: "The first fire lights December 21 at 8pm, your time.",
