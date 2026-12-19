@@ -21,7 +21,7 @@ import {
   type RitualState,
 } from "@/lib/ritual";
 import { previewNightOverride, stepNight } from "@/lib/burnPreview";
-import { resolveSkyline } from "@/lib/skyline";
+import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
 
@@ -127,6 +127,10 @@ export default function RitualApp({
   const skyline = resolveSkyline(state.cityKey ?? null);
   const waiting = waitingWishes(state);
   const burned = state.burnedOrdinals.length;
+  // The star the burn overlay lands in the sky: the LCG generates
+  // sequentially, so the last position of a burned+1 run is exactly the
+  // star the scene renders after onComplete — no pop on hand-off.
+  const nextStar = starPositions(burned + 1, starSeed(skyline.id)).at(-1) ?? null;
 
   /** Preview-only: shift the app's view of "tonight" and mirror it in the
    *  URL so a given night survives a refresh or a shared link. */
@@ -206,6 +210,19 @@ export default function RitualApp({
         burnedCount={burned}
         foldedCount={waiting.length}
         skyline={skyline}
+        settling={justSealed}
+        burnSlot={
+          burning && waiting.length > 0 ? (
+            <BurnOverlay
+              nextStar={nextStar}
+              onComplete={() => {
+                update(applyBurn(state, waiting[0].ordinal));
+                setBurning(false);
+                setJustSealed(false);
+              }}
+            />
+          ) : undefined
+        }
         onCityPick={(cityKey) => {
           // Correction persists through the store (the participant record
           // seam); the scene re-renders against the new city key.
@@ -234,15 +251,6 @@ export default function RitualApp({
           {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
         </p>
       </WindowsillScene>
-      {burning && waiting.length > 0 ? (
-        <BurnOverlay
-          onComplete={() => {
-            update(applyBurn(state, waiting[0].ordinal));
-            setBurning(false);
-            setJustSealed(false);
-          }}
-        />
-      ) : null}
       {previewBar}
     </>
   );

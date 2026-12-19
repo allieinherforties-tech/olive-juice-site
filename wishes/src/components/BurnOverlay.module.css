@@ -1,33 +1,151 @@
+/* The overlay no longer covers the room — it lives IN it, anchored to the
+   bowl by .burnAnchor (positioned parent). Children position from the
+   anchor: the candle stands on the sill beside the bowl, tonight's slip
+   lifts out of the bowl to the flame, smoke climbs into the star field,
+   and the new star joins the sky at its seeded spot. */
+
 .overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  background: rgba(18, 18, 31, 0.92);
-  z-index: 10;
+  pointer-events: none; /* the scene behind stays interactive; skip re-enables */
 }
 
+/* — The candle: the ritual's fire, on the sill beside the bowl — */
+
+.candle {
+  position: absolute;
+  left: var(--candle-x, calc(-1 * (min(23vw, 160px) + 44px))); /* clear of the bowl's half-width */
+  top: -58px; /* base rests on the sill line */
+  width: 14px;
+  height: 52px;
+  translate: -50% 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 85%, var(--ember)) 0%,
+    var(--paper) 100%
+  );
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.candle::before {
+  /* the flame — the ritual's fire */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 22px;
+  height: 34px;
+  translate: -50% 0;
+  background: linear-gradient(0deg, var(--ember), var(--flame-tongue) 55%, var(--flame-core));
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  transform-origin: bottom;
+  animation: flame-burn 0.9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.55));
+}
+
+@keyframes flame-burn {
+  from {
+    transform: scaleY(0.92) scaleX(1);
+  }
+  to {
+    transform: scaleY(1.08) scaleX(0.94);
+  }
+}
+
+/* The candle gutters out once its work is done (smoke/star phases). */
+.candleOut {
+  animation: candle-out 1s ease-out forwards;
+}
+
+@keyframes candle-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* — Tonight's slip: starts IN the bowl, travels to the candle, incinerates — */
+
 .slip {
+  position: absolute;
+  left: 0;
+  top: 0; /* the anchor: the bowl's middle */
   width: 120px;
   height: 84px;
+  margin-left: -60px;
+  margin-top: -42px;
   background: var(--paper);
   border-radius: 6px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
-/* Burning: flame licks up, edges char. */
+/* Decorative quill-lines: the slip reads as "your words" without holding
+   any. Texture, never text — the ritual burns wishes unread, so no wish
+   content (not even a glyph of it) is ever rendered here. */
+.handwriting {
+  position: absolute;
+  inset: 12px 14px;
+  opacity: 0.55;
+  /* Three layered stroke fields at different pitches and angles — blurred
+     just enough that no line could be read as a letter. */
+  background:
+    repeating-linear-gradient(
+      100deg,
+      transparent 0 7px,
+      color-mix(in srgb, var(--ink) 55%, transparent) 7px 8px,
+      transparent 8px 15px
+    ),
+    repeating-linear-gradient(
+      94deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--ink) 40%, transparent) 5px 6px,
+      transparent 6px 13px
+    ),
+    repeating-linear-gradient(
+      87deg,
+      transparent 0 11px,
+      color-mix(in srgb, var(--ink) 30%, transparent) 11px 12px,
+      transparent 12px 22px
+    );
+  border-radius: 3px;
+  filter: blur(0.7px);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+}
+
 .burning {
-  animation: char 4.5s ease-in forwards;
+  /* slip: rise out of the bowl, arc to the candle, burn — the rotation
+     follows the arc so the paper carries a little weight in the turn */
+  animation: slip-to-candle 4.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes slip-to-candle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.35);
+  } /* in the bowl */
+  10% {
+    opacity: 1;
+    transform: translate(0, -40px) scale(1);
+  } /* lifted out */
+  25% {
+    transform: translate(calc(var(--candle-x) / 2), -90px) scale(1) rotate(-3deg);
+  } /* arcing across */
+  35% {
+    transform: translate(var(--candle-x), -120px) scale(1) rotate(2deg);
+  } /* hovering at the flame */
+  60% {
+    transform: translate(var(--candle-x), -116px) scale(0.9) rotate(-1deg);
+    filter: brightness(0.7) sepia(0.4);
+  } /* catching */
+  100% {
+    opacity: 0;
+    transform: translate(var(--candle-x), -90px) scale(0.2) rotate(3deg);
+    filter: brightness(0.25) sepia(0.7);
+  } /* incinerated in the flame */
 }
 
 .burning::after {
+  /* the flame's glare climbs the slip as it catches */
   content: "";
   position: absolute;
   inset: 0;
@@ -36,17 +154,6 @@
   opacity: 0;
   animation: flame-lick 4.5s ease-in forwards;
   mix-blend-mode: screen;
-}
-
-@keyframes char {
-  0% {
-    filter: brightness(1);
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    filter: brightness(0.35) sepia(0.6);
-    transform: translateY(6px) scale(0.96) rotate(1.5deg);
-  }
 }
 
 @keyframes flame-lick {
@@ -64,11 +171,14 @@
   }
 }
 
-/* Smoke: puffs curl up the pane. */
+/* — Smoke: up from the candle, past the sill, through the frame, into the sky — */
+
 .smoke {
-  position: relative;
+  position: absolute;
+  left: var(--candle-x, calc(-1 * (min(23vw, 160px) + 44px)));
+  top: -120px; /* the flame's mouth */
   width: 120px;
-  height: 160px;
+  height: 0;
 }
 
 .puff {
@@ -81,10 +191,12 @@
   background: var(--moon);
   opacity: 0;
   filter: blur(9px);
-  animation: rise 3.5s ease-out forwards;
+  animation: rise 3.5s cubic-bezier(0.3, 0, 0.6, 1) forwards;
 }
 
 @keyframes rise {
+  /* −260px carries puffs from the flame, past the sill, across the frame,
+     into the star field */
   0% {
     opacity: 0;
     transform: translateX(-50%) translateY(0) scale(0.6);
@@ -94,16 +206,24 @@
   }
   100% {
     opacity: 0;
-    transform: translateX(calc(-50% + var(--drift, 14px))) translateY(-150px) scale(1.8);
+    transform: translateX(calc(-50% + var(--drift, 14px))) translateY(-260px) scale(1.9);
   }
 }
 
-/* Star: the ember settles into the sky. */
+/* — The star joins the sky, at the exact seeded spot the scene will keep — */
+
 .star {
+  position: absolute;
   color: var(--gold);
   font-size: 2.2rem;
   text-shadow: 0 0 18px rgba(212, 175, 55, 0.9);
   animation: settle 2s ease-out both;
+  /* nextStar is a % of the window box; the window is centered on the
+     anchor's vertical axis, so map its % onto the window width via the
+     same formula. */
+  left: calc((var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100);
+  top: calc(-96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100));
+  translate: -50% -50%;
 }
 
 @keyframes settle {
@@ -120,20 +240,19 @@
   }
 }
 
-.line {
-  font-style: italic;
-  color: var(--paper);
-  text-align: center;
-  margin: 0;
-  padding: 0 1.5rem;
-  max-width: 30rem;
-}
-
-/* The sheet is night in both modes; pin the quiet button to night values so
-   light mode's ink-toned --moon never lands on the dark backdrop. */
+/* The skip button floats over the room; give it its own night pill so it
+   reads on any page mode (replaces the old sheet-provided contrast). */
 .skip {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
   color: var(--paper);
   border-color: var(--paper);
+  background: rgba(18, 18, 31, 0.85);
+  border-radius: 999px;
+  padding: 8px 18px;
 }
 
 /* Screen-reader text carrying the phase (the visual is decorative). */
@@ -150,17 +269,41 @@
 }
 
 /* Reduced motion: a gentle crossfade carries the same beat — no travel, no
-   flame licks, static smoke. */
+   flame licks, static smoke, static flame. */
 @media (prefers-reduced-motion: reduce) {
+  .candle::before {
+    animation: none; /* static flame */
+  }
+
+  .slip,
   .burning,
-  .burning::after,
-  .star {
+  .burning::after {
     animation-duration: 0.8s;
+  }
+
+  .burning {
+    animation-name: slip-fade; /* crossfade in bowl, no travel */
   }
 
   .puff {
     animation: none;
     opacity: 0.5;
-    transform: translateX(-50%);
+    transform: translateX(-50%); /* static smoke, as today */
+  }
+
+  .star {
+    animation-duration: 0.8s; /* crossfade at its sky spot */
+  }
+}
+
+@keyframes slip-fade {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.35);
+    filter: brightness(0.3) sepia(0.6);
   }
 }
