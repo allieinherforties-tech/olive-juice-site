@@ -1,6 +1,7 @@
 /* Design tokens from "13 Wishes — Visual Direction & Design Tokens"
-   (art_IQM2n3QO). Dark-first; light fallback via prefers-color-scheme.
-   Lapis, violet, and ember are surfaces/fills only — never small text. */
+   (art_IQM2n3QO). Force-dark per the approved Welcome Revision Spec
+   (art_5JoHdjmD): the light fallback is retired. Lapis, violet, and ember
+   are surfaces/fills only — never small text. */
 
 :root {
   --sky-base: #1a1a2e;
@@ -23,21 +24,6 @@
   --text: #f5f2ec;
 
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --sky-base: #f5f2ec;
-    --sky-deep: #ede8de;
-    --sky-lift: #fbf9f4;
-    --moon: #3a3a55;
-    /* gold + night-ink pairing is kept in both modes (8.11:1) */
-    --gold-deep: #8a6a0e;
-    --reveal-accent: #8a6a0e;
-    --text: #1a1a2e;
-
-    color-scheme: light;
-  }
 }
 
 html {
@@ -95,13 +81,6 @@ button {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-}
-
-/* Gold ring fails on the light page background (1.88:1). */
-@media (prefers-color-scheme: light) {
-  :focus-visible {
-    outline-color: var(--text);
-  }
 }
 
 /* UA default placeholders sit near the AA floor on the lifted surfaces. */

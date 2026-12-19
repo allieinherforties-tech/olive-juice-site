@@ -12,6 +12,9 @@
   /* Night tone into lapis at the horizon — the same ramp the windowsill
      window uses — plus the static half of the star scatter. */
   background:
+    /* Moon glow, painted first so it sits on top of the sky. Decorative
+     only — no text pairing rides on it (spec art_5JoHdjmD, change 7). */
+    radial-gradient(42px 42px at 78% 18%, var(--moon) 0%, color-mix(in srgb, var(--moon) 40%, transparent) 55%, transparent 72%),
     radial-gradient(1.2px 1.2px at 8% 14%, var(--gold) 70%, transparent 100%),
     radial-gradient(1px 1px at 22% 34%, var(--gold) 70%, transparent 100%),
     radial-gradient(1.4px 1.4px at 31% 9%, var(--gold) 70%, transparent 100%),
@@ -22,7 +25,7 @@
     radial-gradient(1.6px 1.6px at 91% 38%, var(--gold) 70%, transparent 100%),
     radial-gradient(1px 1px at 15% 52%, var(--gold) 70%, transparent 100%),
     radial-gradient(1.2px 1.2px at 76% 48%, var(--gold) 70%, transparent 100%),
-    linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-base) 55%, var(--lapis) 130%);
+    linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-base) 55%, var(--lapis) 105%);
 }
 
 /* The twinkling half of the scatter: a separate sparse layer whose whole
@@ -59,40 +62,6 @@
   }
 }
 
-/* Light fallback follows the direction's light demo: pale lapis horizon,
-   deep-gold stars. --lapis stays out of the text pairings; the horizon is
-   a decorative wash the dark ink clears AA over. */
-@media (prefers-color-scheme: light) {
-  .welcome::before {
-    background:
-      radial-gradient(1.2px 1.2px at 8% 14%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 22% 34%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.4px 1.4px at 31% 9%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 44% 22%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 57% 6%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 68% 28%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 82% 15%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.6px 1.6px at 91% 38%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 15% 52%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 76% 48%, var(--gold-deep) 70%, transparent 100%),
-      linear-gradient(
-        180deg,
-        var(--sky-deep) 0%,
-        var(--sky-base) 55%,
-        color-mix(in srgb, var(--lapis) 30%, var(--paper)) 130%
-      );
-  }
-
-  .welcome::after {
-    background-image:
-      radial-gradient(1.6px 1.6px at 40% 40%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 64% 55%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(2px 2px at 86% 24%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 50% 12%, var(--gold-deep) 70%, transparent 100%),
-      radial-gradient(1px 1px at 93% 60%, var(--gold-deep) 70%, transparent 100%);
-  }
-}
-
 /* The welcome CTA carries the candle glow: soft gold light around the
    fill, scoped to this form so the windowsill burn button stays as-is.
    Static by design — the flame motion belongs to the burn, not the signup. */
@@ -100,14 +69,6 @@
   box-shadow:
     0 0 20px rgba(212, 175, 55, 0.4),
     0 0 44px rgba(212, 175, 55, 0.18);
-}
-
-@media (prefers-color-scheme: light) {
-  .form :global(.btn-gold) {
-    box-shadow:
-      0 0 18px rgba(201, 162, 39, 0.35),
-      0 0 40px rgba(201, 162, 39, 0.15);
-  }
 }
 
 .form {
@@ -161,6 +122,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Center the 34rem column in the viewport (spec art_5JoHdjmD, change 5):
+     margin-inline centers it horizontally, min-height + justify-content
+     vertically. 100svh keeps the form above mobile browser chrome. */
+  margin-inline: auto;
+  min-height: 100svh;
+  justify-content: center;
   gap: 1.2rem;
   text-align: center;
   max-width: 34rem;
