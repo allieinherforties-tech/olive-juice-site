@@ -305,3 +305,77 @@ describe("deep-link redemption", () => {
     });
   });
 });
+
+describe("beginning-email safety net", () => {
+  /** Seal a participant's thirteen wishes so the net has a final list. */
+  async function sealThirteen(store: FakeWishStore): Promise<void> {
+    await store.upsertParticipant(fakeParticipant({ id: "p-1" }));
+    for (let i = 1; i <= 13; i += 1) {
+      await store.saveWish("p-1", i, `Wish number ${i}`);
+    }
+    await store.sealWishes("p-1");
+    await store.saveRitualMeta("p-1", { sealedAt: "2026-12-19T22:10:00.000Z" });
+  }
+
+  it("a cleared marker sends exactly once, then the marker is the lock", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT1_NY);
+      await sealThirteen(store);
+
+      const first = await runNightlySends(deps);
+      expect(first.beginningEmailSafetyNet).toBe(1);
+      // The beginning email AND night 1's nightly email both went out.
+      expect(transport.sent()).toHaveLength(2);
+      expect(transport.sent()[0].subject).toBe("Your thirteen, to keep");
+      const meta = await store.getRitualMeta("p-1");
+      expect(meta.beginningEmailSentAt).not.toBeNull();
+
+      const second = await runNightlySends(deps);
+      // The marker, not the run, is the lock: no second beginning email,
+      // and night 1's nightly email is already-sent, so nothing new goes.
+      expect(second.beginningEmailSafetyNet).toBe(0);
+      expect(second.alreadySent).toBe(1);
+      expect(transport.sent()).toHaveLength(2);
+    });
+  });
+
+  it("a post-burn short list is tolerated, not a failure", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT1_NY);
+      await sealThirteen(store);
+      // A late-joiner's catch-up burn already took two wishes' text.
+      await store.burnWish("p-1", 4);
+      await store.burnWish("p-1", 9);
+
+      const result = await runNightlySends(deps);
+      expect(result.failed).toBe(0);
+      expect(result.beginningEmailSafetyNet).toBe(1);
+      const beginning = transport.sent()[0];
+      expect(beginning.subject).toBe("Your thirteen, to keep");
+      // The net sends what remains: eleven lines, no burned text.
+      expect(beginning.text).toContain("Wish number 1");
+      expect(beginning.text).not.toContain("Wish number 4");
+      expect(beginning.text).not.toContain("Wish number 9");
+    });
+  });
+
+  it("does not fire before the bowl seals or outside the ritual", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT1_NY);
+      // Unsealed: wishes still editable, no beginning email.
+      await store.upsertParticipant(fakeParticipant({ id: "p-1" }));
+      for (let i = 1; i <= 13; i += 1) {
+        await store.saveWish("p-1", i, `Wish number ${i}`);
+      }
+      const result = await runNightlySends(deps);
+      expect(result.beginningEmailSafetyNet).toBe(0);
+      // The nightly engine still sends night 1's email — the net is what
+      // held back (the list isn't final yet).
+      expect(transport.sent()).toHaveLength(1);
+      expect(transport.sent()[0].subject).toBe("Night 1 of 12: the first fire");
+      expect(await store.getRitualMeta("p-1")).toMatchObject({
+        beginningEmailSentAt: null,
+      });
+    });
+  });
+});

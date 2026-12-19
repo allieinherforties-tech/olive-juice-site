@@ -1,4 +1,5 @@
 import type { ParticipantRecord, WishStore } from "@/lib/db/store";
+import { sendBeginningEmail } from "./beginning";
 import { catchUpEmail } from "./copy";
 import { currentRitualNight, inSendWindow, isRitualNight } from "./scheduler";
 import {
@@ -38,6 +39,8 @@ export interface NightlyRunResult {
   alreadySent: number;
   skipped: number;
   failed: number;
+  /** Beginning emails sent by the safety-net clause, not the nightly path. */
+  beginningEmailSafetyNet: number;
   outcomes: SendOutcome[];
 }
 
@@ -83,6 +86,7 @@ export async function runNightlySends(
     alreadySent: 0,
     skipped: 0,
     failed: 0,
+    beginningEmailSafetyNet: 0,
     outcomes: [],
   };
 
@@ -94,6 +98,15 @@ export async function runNightlySends(
   const participants = await deps.store.listParticipants();
   for (const participant of participants) {
     result.considered += 1;
+    // The beginning email's safety net (spec OD-5): a seal-path send that
+    // failed or crashed self-heals within the hour. Sealed + marker
+    // absent + inside the ritual → send once and stamp; the marker is
+    // the lock, so the next hour's run skips. Outside the ritual the
+    // inline send was the only chance, and it already happened or didn't.
+    const night = currentRitualNight(now, participant.timezone);
+    if (isRitualNight(night) && (await runBeginningEmailSafetyNet(deps, participant, now))) {
+      result.beginningEmailSafetyNet += 1;
+    }
     const outcome = await sendToParticipant(deps, participant, now);
     result.outcomes.push({ participantId: participant.id, ...outcome });
     if (outcome.outcome === "sent") result.sent += 1;
@@ -102,6 +115,36 @@ export async function runNightlySends(
     else result.failed += 1;
   }
   return result;
+}
+
+/**
+ * One clause of the safety net: true when a beginning email actually
+ * went out. A burn that already took a wish's text leaves a shorter
+ * list — the net sends what remains and does not fail loudly when it
+ * does. A net failure never stops the nightly run for the others.
+ */
+async function runBeginningEmailSafetyNet(
+  deps: EngineDeps,
+  participant: ParticipantRecord,
+  now: Date,
+): Promise<boolean> {
+  try {
+    const result = await sendBeginningEmail({
+      store: deps.store,
+      participantId: participant.id,
+      baseUrl: deps.baseUrl,
+      transport: deps.transport,
+      now,
+    });
+    return result.sent;
+  } catch (error) {
+    console.error(
+      `[beginning-email:safety-net] participant=${participant.id} failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+    );
+    return false;
+  }
 }
 
 type ParticipantOutcome = Omit<SendOutcome, "participantId">;

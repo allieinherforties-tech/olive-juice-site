@@ -1,4 +1,5 @@
 import {
+  BEGINNING_EMAIL_COPY,
   EMAIL_BUTTONS,
   EMAIL_FOOTER,
   MAGIC_LINK_COPY,
@@ -11,9 +12,13 @@ import {
 
 /**
  * Rendered email templates (spec D6). Every template takes only copy,
- * a name, and links — never wish content. The no-wish-content guarantee
- * is enforced by construction here (the parameter types admit no wish
- * text) and asserted in tests.
+ * a name, and links — never wish content, with ONE sanctioned exception:
+ * renderBeginningEmail (deck surface 7a) takes the participant's own
+ * wishes, escaped per line, because the beginning email sends her words
+ * back to her. Nightly, reveal, and magic-link keep the no-wish-content
+ * guarantee by construction (the parameter types admit no wish text) and
+ * by the sweep test; the beginning email is covered by its own fidelity
+ * test instead.
  */
 
 export interface RenderedEmail {
@@ -35,6 +40,30 @@ function renderHtml(opts: {
   buttonUrl: string;
   unsubscribeUrl: string;
 }): string {
+  return renderLayout({
+    // Plain-text body → escape exactly once, then break the lines.
+    bodyHtml: escapeHtml(opts.body).replace(/\n/g, "<br />"),
+    button: { label: opts.buttonLabel, url: opts.buttonUrl },
+    unsubscribeUrl: opts.unsubscribeUrl,
+  });
+}
+
+/**
+ * The shared dark-table layout. `bodyHtml` arrives PRE-ESCAPED — the
+ * caller owns escaping, which is how the beginning email can escape its
+ * wish lines individually without this layer double-escaping them.
+ */
+function renderLayout(opts: {
+  bodyHtml: string;
+  button: { label: string; url: string } | null;
+  unsubscribeUrl: string;
+}): string {
+  const buttonRow = opts.button
+    ? `          <tr><td style="padding-top:24px;" align="center">
+            <a href="${opts.button.url}" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">${escapeHtml(opts.button.label)}</a>
+          </td></tr>
+`
+    : "";
   return `<!doctype html>
 <html lang="en">
   <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
@@ -42,12 +71,9 @@ function renderHtml(opts: {
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            ${escapeHtml(opts.body).replace(/\n/g, "<br />")}
+            ${opts.bodyHtml}
           </td></tr>
-          <tr><td style="padding-top:24px;" align="center">
-            <a href="${opts.buttonUrl}" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">${escapeHtml(opts.buttonLabel)}</a>
-          </td></tr>
-          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
+${buttonRow}          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
             <p style="margin:0 0 8px;">${escapeHtml(EMAIL_FOOTER.why)}</p>
             <p style="margin:0 0 8px;"><a href="${opts.unsubscribeUrl}" style="color:#8b93b8;">${escapeHtml(EMAIL_FOOTER.unsubscribe)}</a></p>
             <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
@@ -163,5 +189,52 @@ function renderWithButtons(opts: {
       unsubscribeUrl,
     }),
     text: `${body}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+  };
+}
+
+/**
+ * The beginning email (deck surface 7a) — the one template whose body
+ * carries participant content: her own wishes, sent back to her once, at
+ * the seal. Each wish line is routed through escapeHtml individually and
+ * joined one per line, in ordinal order (the order she wrote them —
+ * never the burn order); the copy blocks are constants and the greeting
+ * rides the deck's with-name variant. No button: Riley's draft makes the
+ * email a keepsake, not a call to action, so only the footer rides.
+ */
+export function renderBeginningEmail(opts: {
+  firstName: string | null;
+  /**
+   * Raw participant text, ordinal order — NEVER pre-escaped. This
+   * function is the single escape point for wish content.
+   */
+  wishes: readonly string[];
+  unsubscribeUrl: string;
+}): RenderedEmail {
+  const greeting = opts.firstName
+    ? BEGINNING_EMAIL_COPY.namedGreeting.replaceAll(
+        "{first name}",
+        opts.firstName,
+      )
+    : BEGINNING_EMAIL_COPY.greeting;
+  // Escape each wish line first, then join: the list is participant input.
+  const wishListHtml = opts.wishes.map((w) => escapeHtml(w)).join("<br />");
+  const bodyHtml = [
+    escapeHtml(greeting),
+    escapeHtml(BEGINNING_EMAIL_COPY.opening),
+    wishListHtml,
+    escapeHtml(BEGINNING_EMAIL_COPY.closing),
+    escapeHtml(BEGINNING_EMAIL_COPY.lastLine),
+  ].join("<br /><br />");
+  const text = [
+    greeting,
+    BEGINNING_EMAIL_COPY.opening,
+    opts.wishes.join("\n"),
+    BEGINNING_EMAIL_COPY.closing,
+    BEGINNING_EMAIL_COPY.lastLine,
+  ].join("\n\n");
+  return {
+    subject: BEGINNING_EMAIL_COPY.subject,
+    html: renderLayout({ bodyHtml, button: null, unsubscribeUrl: opts.unsubscribeUrl }),
+    text: `${text}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${opts.unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
   };
 }

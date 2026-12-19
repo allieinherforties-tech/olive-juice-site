@@ -5,7 +5,7 @@
     "copy": "A New Year's Gift",
     "withName": null,
     "notes": "Alt subject: 'Made you a little ritual'. Allie picks; her voice wins.",
-    "resolvedFrom": "Comment cm_xauoYY (Dec 18 18:58): subject revision, comment wins over cell"
+    "resolvedFrom": "cell aligned to Allie's Dec 18 comment revision (cm_xauoYY, comment wins over cell), matching the shipped copy-deck fixture."
   },
   {
     "surface": "1. Gift invite email",
@@ -17,18 +17,17 @@
   {
     "surface": "1. Gift invite email",
     "element": "Body / paragraph 1",
-    "copy": "I made you something! I love the fresh-notebook feeling of the New Year and have been experimenting with the Rauhnächte for the past few years.\n\nThe idea: Leading up to the solstice (Dec 21), you write thirteen wishes for your year ahead. If this were not an app, you'd fold them and place them in a bowl. Each night between the solstice and New Year's you burn one wish and watch it float into the ether without ever reading it again. Essentially, you're surrendering each of these intentions to the universe.\n\nYour thirteenth wish stays folded until January 1, when you open it and accept the invitation to actively focus on one of your wishes throughout the year. I like this approach to manifestation because it's about balancing when to share your hopes and when to lean all the way in.\n\nHere's to a year full of abundance, magic and you AND the universe doing your thing.\n\nLove, Allie",
+    "copy": "I made you something. Every year around the solstice I do a little ritual called the Rauhnächte. You write thirteen wishes for the year ahead, fold them into a bowl, and each night between the solstice and New Year's you burn one without ever reading it again. The thirteenth stays folded until January 1. That one is yours, and it's the wish you work toward all year.",
     "withName": "Same either way.",
     "notes": "Length is a real choice: this is the full explanation, or she can trim to two sentences and let the welcome page do the teaching.",
-    "resolvedFrom": "Comment cm_3hjzC0ha (Dec 18 19:08): full body rewrite, comment wins over cell"
+    "resolvedFrom": "reveal date is January 1, matching the keepsake and night-13 email."
   },
   {
     "surface": "1. Gift invite email",
     "element": "Body / paragraph 2",
     "copy": "This year I built you a private corner of the internet for it. Your bowl, your candle, your own patch of night sky. One small fire a night, no matches to lose.",
     "withName": "Same either way.",
-    "notes": null,
-    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): 'matches' -> 'candle' in the gift list (the app's verb is 'Light the candle'); decision scope only — the rest of Moreno's rewritten paragraph is not adopted."
+    "notes": "Resolved (Allie's approval of Moreno's flagged decisions (Dec 19)): 'matches' -> 'candle' in the gift list; decision scope only — the rest of Moreno's rewritten paragraph is not adopted."
   },
   {
     "surface": "1. Gift invite email",
@@ -40,34 +39,44 @@
   {
     "surface": "1. Gift invite email",
     "element": "Body / closing",
-    "copy": "Take your time. Your first fire lights on Monday.",
+    "copy": "Take your time with it. The first fire lights Sunday.",
     "withName": "Same either way.",
-    "notes": "If she sends on Dec 21 itself, change 'Sunday' to 'tonight'. Flag to Allie: the email may go out across three days, so the day reference needs her send schedule.",
-    "resolvedFrom": "Comments cm_Hz9TyQZo (19:13) and cm_YxyLZq_e (23:44): revised twice; latest wins"
+    "notes": "If she sends on Dec 21 itself, change 'Sunday' to 'tonight'. Flag to Allie: the email may go out across three days, so the day reference needs her send schedule."
   },
   {
     "surface": "2. Welcome page",
     "element": "Headline",
     "copy": "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
     "withName": "Same either way.",
-    "notes": "Alternatives: 'A solstice gift from Allie', 'Welcome to the thirteen nights'. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
-    "resolvedFrom": "Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes)."
+    "notes": "Alternatives: 'A solstice gift from Allie', 'Welcome to the thirteen nights'. Dec 19: Allie's welcome rewrite is authoritative for this row (verbatim from her message; see the app fixture's resolvedFrom). Bulk write could not update the Copy cell — a recorded cell edit from the round-1 integration replays over it — so the Copy cell still shows the pre-rewrite text and needs a manual cell edit."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "Door line",
+    "copy": "I made you a ritual for the turn of the year.",
+    "withName": "Same either way.",
+    "notes": "Moreno Option 1 (art_A2MSRlU5), approved by Allie. Becomes the landing's visible line; the long Headline row above this stays in the deck until Allie retires it."
+  },
+  {
+    "surface": "2. Welcome page",
+    "element": "Story link",
+    "copy": "the story behind this",
+    "withName": "Same either way.",
+    "notes": "Moreno Option 1 (art_A2MSRlU5), approved. Small link opening the letter overlay; Allie's to rewrite."
   },
   {
     "surface": "2. Welcome page",
     "element": "Ritual explanation",
     "copy": "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a bowl so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
     "withName": "Same either way.",
-    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
-    "resolvedFrom": "Allie's Google Doc welcome tab, Dec 19 (round 3): verbatim; doc typo 'one wish , unread' normalized to 'one wish, unread'."
+    "notes": "Allie's call: the 'woo woo shit' line is borrowed spirit from her own telling and sets the whole tone, but it's profanity in a gift. Clean title if she wants it: 'Of all the little rituals I keep, this is my favorite of the year.' Voice pass: split the last sentence so the turn to the reader lands on its own beat. Dec 19: Allie's welcome rewrite is authoritative for this row (verbatim from her message; see the app fixture's resolvedFrom). Dec 19, round 3: Copy set verbatim from Allie's Google Doc welcome tab (a stray space before 'unread' in the doc normalized)."
   },
   {
     "surface": "2. Welcome page",
     "element": "What happens next",
     "copy": "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
     "withName": "Same either way.",
-    "notes": "Voice pass: '8 your time' means 8pm local; if the builder renders a real clock time, swap to 'at 8pm your time' so it reads as spoken. Allie's Dec 19 message: verbatim welcome rewrite (owner edit; supersedes the cell, earlier comments, and earlier notes).",
-    "resolvedFrom": "Allie's Google Doc welcome tab, Dec 19 (round 3): verbatim."
+    "notes": "Voice pass: '8 your time' means 8pm local; if the builder renders a real clock time, swap to 'at 8pm your time' so it reads as spoken. Dec 19: Allie's welcome rewrite is authoritative for this row (verbatim from her message; see the app fixture's resolvedFrom). Dec 19, round 3: Copy set verbatim from Allie's Google Doc welcome tab (a stray space before 'unread' in the doc normalized)."
   },
   {
     "surface": "2. Welcome page",
@@ -81,30 +90,28 @@
     "element": "First name label",
     "copy": "First name (optional)",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "3. Signup",
     "element": "First name helper",
     "copy": "So the nightly email can greet you by name. (Worth it, I think.)",
     "withName": "Same either way.",
-    "notes": "Tone choice: playful nudge vs plain 'Optional, but the emails get nicer.' Voice pass: left as is; 'Worth it, I think.' is the gift talking, and the nudge does its job. Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
-    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
+    "notes": "Tone choice: playful nudge vs plain 'Optional, but the emails get nicer.' Voice pass: left as is; 'Worth it, I think.' is the gift talking, and the nudge does its job. Dec 19: Copy replaced with Allie's form-copy addition, verbatim from her message (owner edit; supersedes this row's earlier copy and notes)."
   },
   {
     "surface": "3. Signup",
     "element": "Email label",
     "copy": "Email",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "3. Signup",
     "element": "Email helper",
     "copy": "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
     "withName": "Same either way.",
-    "notes": "'Nothing else, ever' is a promise the app keeps; keep it only if Allie commits to zero non-nightly emails. Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
-    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
+    "notes": "'Nothing else, ever' is a promise the app keeps; keep it only if Allie commits to zero non-nightly emails. Dec 19: Copy replaced with Allie's form-copy addition, verbatim from her message (owner edit; supersedes this row's earlier copy and notes)."
   },
   {
     "surface": "3. Signup",
@@ -118,23 +125,28 @@
     "element": "Privacy line",
     "copy": "Your wishes stay encrypted, unread by anyone.",
     "withName": "Same either way.",
-    "notes": "One breath as briefed; three short sentences. If she wants it under 20 words: 'Encrypted, never read by us, never emailed, one tap from deletion.' Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution).",
-    "resolvedFrom": "Allie's Dec 19 form-copy addition: verbatim from her message (owner edit; supersedes the cell and any earlier resolution)."
+    "notes": "One breath as briefed; three short sentences. If she wants it under 20 words: 'Encrypted, never read by us, never emailed, one tap from deletion.' Dec 19: Copy replaced with Allie's form-copy addition, verbatim from her message (owner edit; supersedes this row's earlier copy and notes)."
   },
   {
     "surface": "4. Writing screen",
     "element": "Title",
     "copy": "Write your thirteen wishes.",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Desk whisper",
+    "copy": "I write mine at the kitchen table with the candle going. Yours can happen anywhere.",
+    "withName": "Same either way.",
+    "notes": "Moreno Option 1 (art_A2MSRlU5), approved. Shown once above the slips in the stepper."
   },
   {
     "surface": "4. Writing screen",
     "element": "Framing guidance",
     "copy": "A nudge for each one: write it like it's already true, make sure it's about you and not what you want others to do or change, and be specific enough that you'll know when it shows up.",
     "withName": "Same either way.",
-    "notes": "Shown once, small, not as a list of rules. Alternatives: a single example wish, or nothing at all.",
-    "resolvedFrom": "Allie's Google Doc welcome tab, Dec 19 (round 3): verbatim."
+    "notes": "Shown once, small, not as a list of rules. Alternatives: a single example wish, or nothing at all."
   },
   {
     "surface": "4. Writing screen",
@@ -148,15 +160,21 @@
     "element": "Save button",
     "copy": "Fold them into the bowl",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "4. Writing screen",
     "element": "Edit-until-sealed notice",
     "copy": "You can continue to edit the 13 wishes until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
     "withName": "Same either way.",
-    "notes": null,
-    "resolvedFrom": "Allie's Google Doc welcome tab, Dec 19 (round 3): verbatim."
+    "notes": ""
+  },
+  {
+    "surface": "4. Writing screen",
+    "element": "Sealing whisper",
+    "copy": "The bowl gathers them for the last week of December. That part matters.",
+    "withName": "Same either way.",
+    "notes": "Moreno Option 1 (art_A2MSRlU5), approved. Shown at the fold; Allie may drop it after seeing it live."
   },
   {
     "surface": "4. Writing screen",
@@ -191,16 +209,14 @@
     "element": "Remaining count",
     "copy": "11 wishes still folded. One of them is the one you keep.",
     "withName": "Same either way.",
-    "notes": "Template with the count filled per night. Count of one has its own line: see 'Remaining count, final night'.",
-    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): replaced '11 wishes remain in the bowl.' with Moreno's line."
+    "notes": "Template with the count filled per night. Count of one has its own line: see 'Remaining count, final night'."
   },
   {
     "surface": "5. Nightly burn page",
     "element": "Remaining count, final night",
     "copy": "One wish left in the bowl — the one you keep.",
     "withName": "Same either way.",
-    "notes": "The final night's count of one; the template fill would read wrong at one.",
-    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19): final-night variant as Moreno specified."
+    "notes": "The final night's count of one; the template fill would read wrong at one. Approved (Allie's approval of Moreno's flagged decisions (Dec 19)): final-night variant as Moreno specified."
   },
   {
     "surface": "6. Catch-up flow",
@@ -214,7 +230,7 @@
     "element": "One missed night, follow-up",
     "copy": "Last night's wish is still folded, still unread. Give it the flame first, and tonight's after it.",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "6. Catch-up flow",
@@ -228,7 +244,7 @@
     "element": "Catch-up button",
     "copy": "Burn the first waiting wish",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "7. Nightly email, night 1",
@@ -399,56 +415,96 @@
     "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.'"
   },
   {
+    "surface": "7a. Beginning email",
+    "element": "Subject",
+    "copy": "Your thirteen, to keep",
+    "withName": null,
+    "notes": "Send timing: within minutes of the fold, whenever the bowl seals — the seal lands when she finishes writing, not at 8pm, so the email is not tied to the first fire's hour. Allie picked this subject from two offered; her voice wins."
+  },
+  {
+    "surface": "7a. Beginning email",
+    "element": "Greeting",
+    "copy": "Hey,",
+    "withName": "{first name},",
+    "notes": "Same greeting pattern as the gift invite (surface 1) and the nightly rows."
+  },
+  {
+    "surface": "7a. Beginning email",
+    "element": "Body, opening",
+    "copy": "Your bowl is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
+    "withName": null,
+    "notes": "Riley's approved draft (second edition, Dec 19) with the flagged timing edit: the draft's 'Tonight the first fire lights' became 'Your bowl is sealed, and the first fire lights soon' — the code seals at the fold, which can be any hour of any day."
+  },
+  {
+    "surface": "7a. Beginning email",
+    "element": "Body, the wish list",
+    "copy": "[The thirteen wishes, listed as written — one per line, in the order she wrote them]",
+    "withName": null,
+    "notes": "THE EXCEPTION to the deck's no-wish-content rule: no wish content in nightly emails; one exception, the beginning email. The list is the participant's own words sent back to her once, at the seal — never logged, HTML-escaped at render, never in the burn order. This placeholder row names the seam; the template fills it."
+  },
+  {
+    "surface": "7a. Beginning email",
+    "element": "Body, after the list",
+    "copy": "The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.",
+    "withName": null,
+    "notes": "Riley's draft, verbatim."
+  },
+  {
+    "surface": "7a. Beginning email",
+    "element": "Body, closing line",
+    "copy": "Check the list before the first flame. After that, the fire does the editing.",
+    "withName": null,
+    "notes": "Riley's draft with the flagged timing edit: 'before tonight's flame' became 'before the first flame', same seal-time reason. Allie's call to keep or cut."
+  },
+  {
     "surface": "8. Night 13 email",
     "element": "Subject",
-    "copy": "One wish is left. This one is yours to nurture.",
-    "withName": "{first name}, one wish is left. This one is yours to nurture.",
-    "notes": "Seed line from the brief, kept as the subject. Flag: two sentences in a subject reads unusual in the best way.",
-    "resolvedFrom": "Comment cm_a1cxQf3O (Dec 18 23:54): subject revision; with-name variant updated to mirror it"
+    "copy": "One wish is left. This one's yours.",
+    "withName": "{first name}, one wish is left. This one's yours.",
+    "notes": "Seed line from the brief, kept as the subject. Flag: two sentences in a subject reads unusual in the best way."
   },
   {
     "surface": "8. Night 13 email",
     "element": "Body",
-    "copy": "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
-    "withName": "{first name}, twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
-    "notes": "Reveal-night email changes voice, per the blueprint. Send time: 8pm again, or later for a 'tonight' feel. Allie's call.",
-    "resolvedFrom": "Comment cm_IWZfNfYP (Dec 18 23:53): body rewrite; with-name variant updated to mirror it"
+    "copy": "Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+    "withName": "{first name}, twelve wishes went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+    "notes": "Reveal-night email changes voice, per the blueprint. Send time: 8pm again, or later for a 'tonight' feel. Allie's call."
   },
   {
     "surface": "8. Night 13 email",
     "element": "Button",
     "copy": "Open the last wish",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "9. Reveal screen",
     "element": "Headline",
     "copy": "This one's yours.",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "9. Reveal screen",
     "element": "Invitation for 2027",
     "copy": "This is the wish that you're responsible for this year. Keep it where you'll see it. Small steps towards a big wish accumulate with purpose.",
     "withName": "Same either way.",
-    "notes": "Second sentence carries the invitation without lecturing. Alternative if she wants it plainer: 'Work toward it all year.' Voice pass: 'making its case' is lawyerly; 'let it spend the year talking you into it' is warmer if she wants the person back in it.",
-    "resolvedFrom": "Comment cm_GBtjMvj8 (Dec 18 23:52): invitation rewrite, comment wins over cell"
+    "notes": "Second sentence carries the invitation without lecturing. Alternative if she wants it plainer: 'Work toward it all year.'",
+    "resolvedFrom": "cell aligned to Allie's approved comment (cm_GBtjMvj8, Dec 18 23:52) — invitation rewrite."
   },
   {
     "surface": "9. Reveal screen",
     "element": "Save-as-image button",
     "copy": "Save it as an image",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "9. Reveal screen",
     "element": "Email-me-a-copy button",
     "copy": "Email me a copy",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "9. Reveal screen",
@@ -469,7 +525,7 @@
     "element": "Date line",
     "copy": "Opened January 1, 2027",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "10. Keepsake image",
@@ -490,7 +546,7 @@
     "element": "Button",
     "copy": "Send my key",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "11. Magic-link fallback",
@@ -525,7 +581,7 @@
     "element": "Skyline picker title",
     "copy": "Pick the view from your window",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "13. Skyline control",
@@ -544,10 +600,9 @@
   {
     "surface": "14. Email footer",
     "element": "Why-you're-getting-this line",
-    "copy": "You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
+    "copy": "You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.",
     "withName": "Same either way.",
-    "notes": "'A person reads it' is a promise; confirm Allie will actually read replies.",
-    "resolvedFrom": "Comment cm_CxW_mEwn (Dec 18 23:48): footer why-line rewrite, comment wins over cell"
+    "notes": "'A person reads it' is a promise; confirm Allie will actually read replies."
   },
   {
     "surface": "14. Email footer",
@@ -561,7 +616,7 @@
     "element": "Credit",
     "copy": "Made by Olive Juice Digital",
     "withName": "Same either way.",
-    "notes": null
+    "notes": ""
   },
   {
     "surface": "15. Delete-everything flow",
@@ -575,8 +630,8 @@
     "element": "Confirmation line",
     "copy": "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, but nothing lingers here.",
     "withName": "Same either way.",
-    "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product. Confirm the theology with Allie: whether deletion truly retrieves what the stars caught, or the line is doing comfort work.",
-    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19) (decision 3): deck aligned to the shipped code's leaner line — 'but nothing lingers here' stands; the deck's 'and nothing comes back' is dropped."
+    "notes": "Voice pass: keep the line plain; it is the one surface where reassurance would sound like a product.",
+    "resolvedFrom": "the shipped code's leaner line stands — 'but nothing lingers here'."
   },
   {
     "surface": "15. Delete-everything flow",
@@ -591,6 +646,6 @@
     "copy": "Gone. Thank you for playing with fire.",
     "withName": "Same either way.",
     "notes": "Final screen. Warmth level is Allie's call; a colder cut: 'Everything is deleted.'",
-    "resolvedFrom": "Allie's approval of Moreno's flagged decisions (Dec 19) (decision 3): deck aligned to the shipped code's lean line; the deck's 'The bowl, the stars, the whole quiet sky.' insert is not adopted."
+    "resolvedFrom": "the shipped code's lean line stands, without the sky insert."
   }
 ]

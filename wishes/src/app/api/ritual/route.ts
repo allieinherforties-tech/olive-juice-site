@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import type { WishRecord, WishStore } from "@/lib/db/store";
 import { getSessionUser, newStore } from "@/lib/auth/service";
+import {
+  buildBeginningEmail,
+  sendBeginningEmailBestEffort,
+} from "@/lib/email/beginning";
 import type { RitualState } from "@/lib/ritual";
 import { editedWishesWhileSealed } from "@/lib/ritual";
 
@@ -137,6 +141,19 @@ export async function PUT(request: Request): Promise<NextResponse> {
         // ever burnable — caught by the integrated E2E, not by either
         // deliverable's own mocked-boundary tests.
         await store.sealWishes(participantId);
+        // The beginning email (spec OD-5): fired here because this is the
+        // only point where the list is final server-side and the only
+        // path that can observe the seal transition — immune to the burn
+        // race any deferred send would run. Best-effort: the seal is
+        // already durable, so an email failure logs loudly and the
+        // response stays normal; the marker (not this request) is the
+        // lock, so a retried PUT re-enters the sealed branch and never
+        // re-sends. The nightly safety net retries a lost send.
+        await sendBeginningEmailBestEffort({
+          store,
+          participantId,
+          baseUrl: baseUrl(request),
+        });
       }
     } else {
       // Sealed: only burns and the reveal can land, validated against the
@@ -171,10 +188,38 @@ export async function PUT(request: Request): Promise<NextResponse> {
     }
 
     const state = await reconstructState(store, participantId);
+    // Staging-only preview (spec OD-5, mirroring RITUAL_PREVIEW_LINKS):
+    // BEGINNING_EMAIL_PREVIEW=true returns the rendered email in the seal
+    // response so gate review can read it without Resend. Production
+    // responses never contain rendered wish content — the flag is set
+    // only on staging, never in production.
+    if (
+      process.env.BEGINNING_EMAIL_PREVIEW === "true" &&
+      nowSealed &&
+      !wasSealed
+    ) {
+      const preview = await buildBeginningEmail({
+        store,
+        participantId,
+        baseUrl: baseUrl(request),
+      });
+      if (preview) {
+        return NextResponse.json({ state, beginningEmailPreview: preview });
+      }
+    }
     return NextResponse.json({ state });
   } finally {
     await store.close();
   }
+}
+
+function baseUrl(request: Request): string {
+  return (
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : new URL(request.url).origin)
+  );
 }
 
 /** One-tap deletion (spec promise): every trace, one action. */
