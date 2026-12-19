@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { currentRitualNight, inSendWindow } from "@/lib/email/scheduler";
 import {
   FIRST_BURN_LOCAL_DATE,
-  currentRitualNight,
-  inSendWindow,
   localDate,
   localHour,
-} from "@/lib/email/scheduler";
+} from "@/lib/nights";
 
 /**
  * Timezone-scheduling unit tests (spec D6). Times are pinned as UTC
