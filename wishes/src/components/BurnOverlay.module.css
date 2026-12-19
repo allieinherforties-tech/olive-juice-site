@@ -1,20 +1,24 @@
 /* The overlay no longer covers the room — it lives IN it, anchored to the
-   bowl by .burnAnchor (positioned parent). Children position from the
-   anchor: the candle stands on the sill beside the bowl, tonight's slip
-   lifts out of the bowl to the flame, smoke climbs into the star field,
+   jar by .burnAnchor (positioned parent). Children position from the
+   anchor: the candle stands on the sill beside the jar, tonight's slip
+   lifts out of the jar to the flame, smoke climbs into the star field,
    and the new star joins the sky at its seeded spot. */
 
+/* The slip's warm glow is occluded behind the jar's glass edge — keep
+   the read soft. The overlay slip rides above the glass in z-order so
+   the burn is never hidden. */
 .overlay {
   position: absolute;
   inset: 0;
   pointer-events: none; /* the scene behind stays interactive; skip re-enables */
+  z-index: 6; /* above the jar's glass edge, so the burn is never occluded */
 }
 
-/* — The candle: the ritual's fire, on the sill beside the bowl — */
+/* — The candle: the ritual's fire, on the sill beside the jar — */
 
 .candle {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the bowl's half-width */
+  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the jar's half-width */
   top: -58px; /* base rests on the sill line */
   width: 14px;
   height: 52px;
@@ -43,12 +47,12 @@
   }
 }
 
-/* — Tonight's slip: starts IN the bowl, travels to the candle, incinerates — */
+/* — Tonight's slip: starts IN the jar, travels to the candle, incinerates — */
 
 .slip {
   position: absolute;
   left: 0;
-  top: 0; /* the anchor: the bowl's middle */
+  top: 0; /* the anchor: the jar's middle */
   width: 120px;
   height: 84px;
   margin-left: -60px;
@@ -58,7 +62,7 @@
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
-/* The folded slip during `folded` and `match` — in the bowl, waiting,
+/* The folded slip during `folded` and `match` — in the jar, waiting,
    rising slightly as the match approaches (the wish leaning toward its
    ignition). The `burning` arc takes over from here. */
 .waiting {
@@ -68,10 +72,10 @@
 @keyframes slip-await {
   0%,
   60% {
-    transform: translate(0, 0) scale(1);
+    transform: translate(0, 26px) scale(1);
   }
   100% {
-    transform: translate(6px, -14px) rotate(2deg) scale(1.02);
+    transform: translate(6px, -10px) rotate(2deg) scale(1.02);
   }
 }
 
@@ -198,7 +202,7 @@
 }
 
 .burning {
-  /* slip: rise out of the bowl, arc to the candle, catch at 66% (the
+  /* slip: rise out of the jar, arc to the candle, catch at 66% (the
      CATCH_AT beat in BurnOverlay swaps in the char edge), burn to ash —
      the rotation follows the arc so the paper carries a little weight
      in the turn */
@@ -208,11 +212,11 @@
 @keyframes slip-to-candle {
   0% {
     opacity: 0;
-    transform: translate(0, 6px) scale(0.35);
-  } /* in the bowl */
+    transform: translate(0, 30px) scale(0.35);
+  } /* inside the jar */
   10% {
     opacity: 1;
-    transform: translate(0, -40px) scale(1);
+    transform: translate(0, -60px) scale(1);
   } /* lifted out */
   25% {
     transform: translate(calc(var(--candle-x) / 2), -90px) scale(1) rotate(-3deg);
@@ -582,7 +586,7 @@
   }
 
   .burning {
-    animation-name: slip-fade; /* crossfade in bowl, no travel */
+    animation-name: slip-fade; /* crossfade in jar, no travel */
   }
 
   .ignited {
@@ -637,11 +641,11 @@
 @keyframes slip-fade {
   0% {
     opacity: 0;
-    transform: translate(0, 0) scale(0.35);
+    transform: translate(0, 26px) scale(0.35);
   }
   100% {
     opacity: 0;
-    transform: translate(0, 0) scale(0.35);
+    transform: translate(0, 26px) scale(0.35);
     filter: brightness(0.3) sepia(0.6);
   }
 }

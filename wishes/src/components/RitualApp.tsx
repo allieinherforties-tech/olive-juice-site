@@ -63,7 +63,7 @@ export default function RitualApp({
   const store = useMemo(() => new ApiRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
   const [burning, setBurning] = useState(false);
-  /** True between folding the bowl and the first completed burn. */
+  /** True between folding the jar and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
   /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
    *  participant taps onward — the ritual's beat of silence deserves

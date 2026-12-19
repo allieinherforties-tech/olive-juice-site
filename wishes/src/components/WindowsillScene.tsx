@@ -41,7 +41,7 @@ interface WindowsillSceneProps {
   skyline: Skyline;
   /** Presence of the handler renders the surface-13 correction control. */
   onCityPick?: (cityKey: string) => void;
-  /** Just sealed: the thirteen slips fold-and-settle into the bowl
+  /** Just sealed: the thirteen slips fold-and-settle into the jar
    *  (art_IDzTG1EM). Rendering-only — the save has already landed. */
   settling?: boolean;
   /** While a slip burns, the BurnOverlay's candle stands in and this
@@ -50,7 +50,7 @@ interface WindowsillSceneProps {
   candleDormant?: boolean;
   /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
    *  is the trigger. The queue-head slip glows and a labeled button (the
-   *  AT path — the bowl itself is aria-hidden) overlays the bowl with a
+   *  AT path — the jar itself is aria-hidden) overlays the jar with a
    *  full-size hit area. Tap = gesture: the fixed shuffled order decides
    *  which wish burns, never the slip chosen. */
   canTapWish?: boolean;
@@ -144,7 +144,7 @@ export default function WindowsillScene({
       <div className={styles.sill} />
       <div className={styles.bowlRow}>
         <div
-          className={`${styles.bowl} ${settling ? styles.bowlSettling : ""}`}
+          className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
           aria-hidden="true"
         >
           {Array.from({ length: foldedCount }, (_, i) => {
@@ -152,7 +152,7 @@ export default function WindowsillScene({
             // server and client must render the same slips): a tilt in
             // ±7°, a sink in ±3px, one of four warm paper tones. Review
             // finding 2: identical flat chips read as a keyboard, not a
-            // bowl of folded paper.
+            // jar of folded paper.
             const { tilt, sink, tone } = slipVariation(i);
             return (
               <span
@@ -173,7 +173,7 @@ export default function WindowsillScene({
           })}
         </div>
         {/* Tap-to-burn: the gesture affordance sits OUTSIDE the aria-hidden
-            bowl so assistive tech can reach it; the gold-lit head slip shows
+            jar so assistive tech can reach it; the gold-lit head slip shows
             pointer users which wish is next (the order is fixed — tap = go,
             never tap = choose). The ≥44px hit area clears WCAG 2.5.8 where
             the 26×16px slips cannot. */}
