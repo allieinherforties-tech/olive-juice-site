@@ -27,6 +27,16 @@ export interface RitualState {
 
 export const BURN_NIGHTS = NIGHT_COUNT - 1; // 12
 
+/**
+ * The fixed burn order: a hand-picked shuffle of ordinals 1–12, committed as
+ * a literal so every participant burns in the same sequence (wishes must not
+ * burn in written order). The 13th wish is the keeper and is deliberately
+ * absent — it never burns.
+ */
+export const BURN_ORDER: readonly number[] = [
+  7, 3, 11, 5, 1, 9, 4, 12, 6, 10, 2, 8,
+];
+
 export function emptyState(): RitualState {
   return {
     firstName: "",
@@ -41,7 +51,7 @@ export function emptyState(): RitualState {
 /** The one next action the screen shows — no navigation to learn. */
 export type NextAction =
   | "write" // bowl not sealed: finish the thirteen slips
-  | "catch-up" // sealed, behind the calendar: burn the oldest waiting wish
+  | "catch-up" // sealed, behind the calendar: burn the next waiting wish in burn order
   | "burn" // sealed, on pace: tonight's burn
   | "reveal" // twelve burns done, night 13 arrived
   | "wait"; // everything written and burned on schedule; reveal not yet open
@@ -61,17 +71,22 @@ export function nextAction(state: RitualState, night: number): NextAction {
   // sealed bowl waits out the pre-ritual days (night 0).
   if (night < 1) return "wait";
   // Behind the lighting: a missed night's wish burns inside the night
-  // that is now lit — oldest waiting wish first, one flame at a time.
+  // that is now lit — next in the fixed burn order, one flame at a time.
   return burned < night - 1 ? "catch-up" : "burn";
 }
 
-/** Wishes still folded and burnable, oldest first. The 13th wish is the kept
- *  one — it never burns, so it never waits in the rotation. */
+/** Wishes still folded and burnable, next in the fixed burn order first
+ *  (BURN_ORDER — not written order). The 13th wish is the kept one — it
+ *  never burns, so it never waits in the rotation. Catch-up burns the head
+ *  of this list too, so it inherits the same order. */
 export function waitingWishes(state: RitualState): Wish[] {
   const burned = new Set(state.burnedOrdinals);
-  return state.wishes
-    .filter((w) => w.status === "sealed" && !burned.has(w.ordinal) && w.ordinal < NIGHT_COUNT)
-    .sort((a, b) => a.ordinal - b.ordinal);
+  const waiting = state.wishes.filter(
+    (w) => w.status === "sealed" && !burned.has(w.ordinal) && w.ordinal < NIGHT_COUNT,
+  );
+  // Walk the fixed burn order; the head of the result is always the next
+  // burn, on pace or catching up alike.
+  return BURN_ORDER.flatMap((ordinal) => waiting.filter((w) => w.ordinal === ordinal));
 }
 
 /** Past-due burns: nights that closed without their fire. */

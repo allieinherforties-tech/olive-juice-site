@@ -3,6 +3,7 @@ import {
   applyBurn,
   applySeal,
   BURN_NIGHTS,
+  BURN_ORDER,
   catchUpCount,
   editedWishesWhileSealed,
   emptyState,
@@ -109,10 +110,37 @@ describe("applyBurn", () => {
   });
 });
 
+describe("burn order", () => {
+  it("is a fixed permutation of ordinals 1–12 without the keeper", () => {
+    expect([...BURN_ORDER].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: BURN_NIGHTS }, (_, i) => i + 1),
+    );
+    expect(BURN_ORDER).not.toContain(NIGHT_COUNT); // 13 never burns
+  });
+
+  it("burns one wish per night in BURN_ORDER, not written order", () => {
+    expect(BURN_ORDER).not.toEqual(BURN_ORDER.map((_, i) => i + 1)); // shuffled
+    let state = sealedState();
+    for (let i = 0; i < BURN_NIGHTS; i++) {
+      state = applyBurn(state, waitingWishes(state)[0].ordinal);
+      expect(state.burnedOrdinals).toEqual(BURN_ORDER.slice(0, i + 1));
+    }
+  });
+
+  it("keeps the double-burn guard: nothing burns twice", () => {
+    const state = burned(sealedState(), 1);
+    expect(() => applyBurn(state, BURN_ORDER[0])).toThrow(/twice/);
+  });
+});
+
 describe("catch-up", () => {
-  it("queues the oldest waiting wish first", () => {
+  it("queues the next waiting wish in the fixed burn order", () => {
     const behind = burned(sealedState(), 2);
-    expect(waitingWishes(behind)[0].ordinal).toBe(3);
+    expect(waitingWishes(behind)[0].ordinal).toBe(BURN_ORDER[2]);
+    // And the whole queue follows BURN_ORDER, not ascending ordinal.
+    expect(waitingWishes(behind).map((w) => w.ordinal)).toEqual(
+      BURN_ORDER.slice(2),
+    );
   });
 
   it("counts nights behind", () => {
