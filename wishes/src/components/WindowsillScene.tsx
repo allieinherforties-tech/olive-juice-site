@@ -1,23 +1,7 @@
 import type { Skyline } from "@/lib/skyline";
-import { starSeed } from "@/lib/skyline";
+import { starPositions, starSeed } from "@/lib/skyline";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
-
-/** Deterministic star positions for a burned count, spread across the sky.
- *  Seeded by the city key so each view has its own arrangement. */
-function starPositions(
-  count: number,
-  seed: number,
-): { left: string; top: string }[] {
-  // Lehmer LCG: same count + seed, same sky — no hydration surprises.
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: count }, () => ({
-    left: `${(8 + next() * 84).toFixed(2)}%`,
-    top: `${(10 + next() * 62).toFixed(2)}%`,
-  }));
-}
 
 interface WindowsillSceneProps {
   burnedCount: number;
@@ -27,6 +11,12 @@ interface WindowsillSceneProps {
   skyline: Skyline;
   /** Presence of the handler renders the surface-13 correction control. */
   onCityPick?: (cityKey: string) => void;
+  /** Just sealed: the thirteen slips fold-and-settle into the bowl
+   *  (art_IDzTG1EM). Rendering-only — the save has already landed. */
+  settling?: boolean;
+  /** When burning, RitualApp passes the BurnOverlay through; it is
+   *  anchored inside the bowl row so the burn happens in the room. */
+  burnSlot?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -40,6 +30,8 @@ export default function WindowsillScene({
   revealGlow = false,
   skyline,
   onCityPick,
+  settling = false,
+  burnSlot,
   children,
 }: WindowsillSceneProps) {
   return (
@@ -80,11 +72,15 @@ export default function WindowsillScene({
       ) : null}
       <div className={styles.sill} />
       <div className={styles.bowlRow}>
-        <div className={styles.bowl} aria-hidden="true">
+        <div
+          className={`${styles.bowl} ${settling ? styles.bowlSettling : ""}`}
+          aria-hidden="true"
+        >
           {Array.from({ length: foldedCount }, (_, i) => (
             <span
               key={i}
               className={`${styles.slip} ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
+              style={settling ? ({ "--i": i } as React.CSSProperties) : undefined}
             />
           ))}
         </div>
@@ -101,6 +97,7 @@ export default function WindowsillScene({
             />
           ))}
         </div>
+        {burnSlot ? <div className={styles.burnAnchor}>{burnSlot}</div> : null}
       </div>
     </div>
   );

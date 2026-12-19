@@ -89,6 +89,63 @@
   gap: 1.2rem;
   margin-top: 1.6rem;
   width: min(92vw, 560px);
+  /* The burn anchor's positioning context (the burn stage lives in the
+     room, anchored to the bowl — see .burnAnchor). */
+  position: relative;
+}
+
+/* Origin of the burn stage: the bowl's visual middle. Everything in
+   BurnOverlay positions from this point. `top` is the one tuning knob if
+   the slip's start or the candle base sit off-target. */
+.burnAnchor {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 5; /* paints over the window, sill and skyline */
+}
+
+/* Fold-and-settle: on the just-sealed view, the thirteen slips drop into
+   the bowl and settle (art_IDzTG1EM). Cosmetic only: it plays after the
+   save lands, and the end frame is the exact pre-animation static render. */
+.bowlSettling .slip {
+  animation: slip-fold-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1.1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes slip-fold-in {
+  0% {
+    opacity: 0;
+    /* Unfolded above the bowl, tilted — a slip in the hand. */
+    transform: translateY(-72px) rotateX(180deg) scale(1.4);
+  }
+  45% {
+    opacity: 1;
+    /* The fold: the slip creases flat in mid-air. */
+    transform: translateY(-14px) rotateX(90deg) scaleY(0.45);
+  }
+  100% {
+    opacity: 1;
+    /* Settled: today exact static geometry. */
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+/* The bowl gives one soft acknowledgment as the last slip lands. */
+.bowlSettling {
+  animation: bowl-receive 0.5s ease-out both;
+  animation-delay: calc(13 * 90ms + 0.55s);
+}
+
+@keyframes bowl-receive {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 
 .bowl {
@@ -169,5 +226,10 @@
 @media (prefers-reduced-motion: reduce) {
   .star {
     animation: none;
+  }
+
+  .bowlSettling,
+  .bowlSettling .slip {
+    animation: none; /* settled state renders immediately, as today */
   }
 }

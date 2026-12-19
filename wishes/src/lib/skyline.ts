@@ -138,3 +138,23 @@ export function starSeed(cityKey: string | null | undefined): number {
   }
   return hash;
 }
+
+/** Deterministic star positions for a burned count, spread across the sky.
+ *  Seeded by the city key so each view has its own arrangement. Shared by
+ *  the scene's rendered field and the burn overlay's landing spot: the LCG
+ *  generates sequentially, so the last position of a `count + 1` run is
+ *  exactly the star the scene renders after the next burn — the overlay's
+ *  star and the scene's star are the same point, no pop on hand-off. */
+export function starPositions(
+  count: number,
+  seed: number,
+): { left: string; top: string }[] {
+  // Lehmer LCG: same count + seed, same sky — no hydration surprises.
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: count }, () => ({
+    left: `${(8 + next() * 84).toFixed(2)}%`,
+    top: `${(10 + next() * 62).toFixed(2)}%`,
+  }));
+}
