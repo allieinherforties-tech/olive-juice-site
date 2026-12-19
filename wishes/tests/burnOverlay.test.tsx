@@ -2,6 +2,8 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import BurnOverlay from "@/components/BurnOverlay";
 
 // jsdom does not implement matchMedia; the overlay reads reduced-motion.
@@ -127,5 +129,62 @@ describe("BurnOverlay", () => {
     expect(phase()).toBe("strike");
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("mounts the fluid footage at each fire beat — flare, poof, plume", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { rerender } = render(
+      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+    );
+
+    // Before the strike: no footage at all — the match waits unlit.
+    expect(document.querySelector("video")).toBeNull();
+
+    // At the drag's end (STRIKE_AT), the spark flare mounts.
+    rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1400);
+    });
+    const flare = document.querySelector('video[src="/burn/flare.webm"]');
+    expect(flare).toBeTruthy();
+    // Muted and decorative: the fire never speaks. (React renders muted
+    // as a property, not an attribute.)
+    expect(flare!.getAttribute("aria-hidden")).toBe("true");
+    expect((flare as HTMLVideoElement).muted).toBe(true);
+
+    // The ignition poof mounts at the catch and PERSISTS into the smoke
+    // phase — the billow thins into the rising plume, one breath.
+    // Chunked advances: one giant step can skip the timeouts scheduled
+    // mid-advance by the phase-effect re-renders (the walkthrough tests
+    // document the same quirk).
+    for (let tick = 0; tick < 8; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_050); // ≈ 8400ms: catch has fired
+      });
+    }
+    expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
+    for (let tick = 0; tick < 2; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_050); // burning → smoke
+      });
+    }
+    expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
+    expect(document.querySelector('video[src="/burn/smoke.webm"]')).toBeTruthy();
+  });
+
+  it("reduced motion hides the footage in CSS — the crossfade carries the beat", async () => {
+    // The videos mount (they are decorative and muted); the reduced-motion
+    // media query hides every .footage element — the brief glow frame and
+    // the crossfade carry every beat, exactly as the particles did.
+    const css = readFileSync(
+      resolve(__dirname, "../src/components/BurnOverlay.module.css"),
+      "utf8",
+    );
+    const reduced = css.slice(
+      css.indexOf("(prefers-reduced-motion: reduce)"),
+      css.indexOf("@keyframes slip-fade"),
+    );
+    expect(reduced).toContain(".footage");
+    expect(reduced).toContain("display: none");
   });
 });

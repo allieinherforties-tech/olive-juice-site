@@ -31,14 +31,6 @@ interface BurnOverlayProps {
   onPicking: () => void;
 }
 
-const PUFFS = [
-  { delay: 0, drift: "18px" },
-  { delay: 400, drift: "-22px" },
-  { delay: 900, drift: "10px" },
-  { delay: 1500, drift: "-12px" },
-  { delay: 2100, drift: "24px" },
-];
-
 /** Embers lift from the slip's burning edge, starting at the catch
  *  (74% of the burn) and riding up into the smoke column. Deterministic —
  *  no Math.random, so server and client agree and replays match. */
@@ -50,37 +42,50 @@ const EMBERS = [
   { delay: 4400, x: "-2px", drift: "18px", rise: "-130px" },
 ];
 
-/** The strike's spark bloom: sixteen deterministic sparks radiating from
- *  the striker at the drag's end (the mood mock's gold-orange burst).
- *  Angles sweep a fan up and around the head; distances and delays come
- *  from index arithmetic — never Math.random — so server and client agree. */
-const SPARKS = Array.from({ length: 16 }, (_, i) => ({
-  angle: -175 + i * 11 + (i % 3) * 5, // a fan biased upward around the head
-  dist: 42 + ((i * 17) % 52),
-  delay: (i % 5) * 55,
-  size: 3 + ((i * 7) % 4),
-}));
-
-/** The ignition poof (Allie, rework round 7: "more poof when the wish
- *  ignites"): a billow of hot flare puffs bursting from the catch point
- *  the instant the slip touches the flame — bigger and slower than the
- *  embers, so the moment reads as a soft explosion before the waft.
- *  Deterministic, like every particle here. */
-const POOF = Array.from({ length: 10 }, (_, i) => ({
-  angle: -168 + i * 37 + (i % 3) * 11, // a full ring, biased upward
-  dist: 26 + ((i * 23) % 46),
-  delay: (i % 4) * 70,
-  size: 14 + ((i * 13) % 18),
-}));
-
 /** Where in the arc the slip touches the flame and catches. The CSS
  *  keyframes and this timeout must agree — it swaps in the char edge. */
 const CATCH_AT = 0.74;
 
 /** Where in the strike phase the head's drag across the striker ends and
  *  the phosphorus flares into the spark burst. Mirrored by the keyframes
- *  (the .matchStrike drag lands at 43%) and the .burst's delays. */
+ *  (the .matchStrike drag lands at 43%) and the flare footage's mount. */
 const STRIKE_AT = 0.43;
+
+/**
+ * The pre-rendered fire footage (Allie, round 3 of the ignition bar:
+ * "more photorealistic... a poof and some magic as the wish explodes
+ * into smoke"). Three VP9-with-alpha clips, rendered offline by a
+ * turbulence-advected fluid simulation and graded to the palette —
+ * real billow and curl, temporally motion-blurred, where hand-coded
+ * particles read stilted. Muted, decorative, not repeated; hidden
+ * under reduced motion (the crossfade grammar carries the beat).
+ */
+function Footage({
+  src,
+  className,
+}: {
+  src: "/burn/flare.webm" | "/burn/poof.webm" | "/burn/smoke.webm";
+  className: string;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    // Autoplay is the intent and muted playback is always allowed; a
+    // rejected play() just leaves the frame unstarted — nothing to
+    // surface, and no fallback exists for it either.
+    ref.current?.play?.()?.catch(() => {});
+  }, []);
+  return (
+    <video
+      ref={ref}
+      className={`${styles.footage} ${className}`}
+      src={src}
+      autoPlay
+      muted
+      playsInline
+      aria-hidden="true"
+    />
+  );
+}
 
 /**
  * The nightly burn, in Allie's corrected order (Dec 19, rework round):
@@ -168,21 +173,6 @@ export default function BurnOverlay({
     if (phase === "pick") onPicking();
   }, [phase, onPicking]);
 
-  const puffs = useMemo(
-    () =>
-      PUFFS.map((p, i) => (
-        <span
-          key={i}
-          className={styles.puff}
-          style={{
-            animationDelay: `${p.delay}ms`,
-            "--drift": p.drift,
-          } as React.CSSProperties}
-        />
-      )),
-    [],
-  );
-
   const embers = useMemo(
     () =>
       EMBERS.map((e, i) => (
@@ -195,44 +185,6 @@ export default function BurnOverlay({
             "--ember-drift": e.drift,
             "--ember-rise": e.rise,
           } as React.CSSProperties}
-        />
-      )),
-    [],
-  );
-
-  const sparks = useMemo(
-    () =>
-      SPARKS.map((s, i) => (
-        <span
-          key={i}
-          className={styles.spark}
-          style={
-            {
-              animationDelay: `${Math.round(PHASE_MS.strike * STRIKE_AT) + s.delay}ms`,
-              "--spark-angle": `${s.angle}deg`,
-              "--spark-dist": `${s.dist}px`,
-              "--spark-size": `${s.size}px`,
-            } as React.CSSProperties
-          }
-        />
-      )),
-    [],
-  );
-
-  const poof = useMemo(
-    () =>
-      POOF.map((p, i) => (
-        <span
-          key={i}
-          className={styles.poofPuff}
-          style={
-            {
-              animationDelay: `${p.delay}ms`,
-              "--poof-angle": `${p.angle}deg`,
-              "--poof-dist": `${p.dist}px`,
-              "--poof-size": `${p.size}px`,
-            } as React.CSSProperties
-          }
         />
       )),
     [],
@@ -283,7 +235,15 @@ export default function BurnOverlay({
           <span className={styles.handwriting} aria-hidden="true" />
         </div>
       ) : phase === "smoke" ? (
-        <div className={styles.smoke} aria-hidden="true">{puffs}</div>
+        <>
+          {/* The plume: pre-rendered fluid smoke — a real billow with
+              turbulence and curl, rising from the flame's mouth and
+              dissolving at the top, where the carrier takes over.
+              Reduced motion hides every .footage in CSS — the crossfade
+              grammar carries the beat, as always. */}
+          <Footage src="/burn/smoke.webm" className={styles.footageSmoke} />
+          <span className={styles.carrier} aria-hidden="true" />
+        </>
       ) : phase === "star" ? (
         <span
           className={styles.star}
@@ -322,20 +282,22 @@ export default function BurnOverlay({
           <div className={`${styles.matchbox} ${phase === "burning" ? styles.matchboxOut : ""}`} aria-hidden="true" />
         ) : null}
         {/* The spark burst: the hero. The bloom fires at the drag's end —
-            gold-orange sparks fanning off the head against the dark sky —
+            real fluid sparks fanning off the head against the dark sky —
             and the brief glow that remains when the sparks die is the
             flame settling on the head. */}
         {phase === "strike" ? (
           <div className={`${styles.burst} ${struck ? "" : styles.burstWait}`} aria-hidden="true">
             <span className={styles.burstGlow} />
-            {sparks}
+            {struck ? <Footage src="/burn/flare.webm" className={styles.footageFlare} /> : null}
           </div>
         ) : null}
       {/* The ignition poof: the billow of hot flare that bursts from the
-          catch point the instant the slip lights — the "more poof" beat,
-          a soft explosion before the embers ride the waft. */}
-      {phase === "burning" && caught ? (
-        <div className={styles.poof} aria-hidden="true">{poof}</div>
+          catch point the instant the slip lights — real volumetric smoke,
+          blooming big and soft, then thinning into the plume (it stays
+          mounted into the smoke phase, overlapping the rising column, so
+          catch → plume reads as one continuous breath). */}
+      {(phase === "burning" || phase === "smoke") && caught ? (
+        <Footage src="/burn/poof.webm" className={styles.footagePoof} />
       ) : null}
       {/* The carrier: the wish's last light, leaving the smoke column's
           top for the star's exact spot (the scene keeps it after
