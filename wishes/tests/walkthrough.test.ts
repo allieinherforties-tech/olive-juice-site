@@ -71,4 +71,11 @@ describe("WALKTHROUGH_STAGES", () => {
     expect(PREVIEW_PARTICIPANT.firstName).toBe("Preview");
     expect(PREVIEW_PARTICIPANT.email).toBe("preview@staging");
   });
+
+  it("lists the final-night post-burn stage as renderable", () => {
+    // OD-6: the walkthrough must reach the count-of-one post-burn state,
+    // where the remaining line reads Moreno's final-night sentence.
+    const finalNight = findWalkthroughStage("post-burn-final-night");
+    expect(finalNight?.available).toBe(true);
+  });
 });
