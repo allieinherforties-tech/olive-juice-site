@@ -1,0 +1,161 @@
+import { NIGHT_COUNT } from "./nights";
+
+/** A wish slip. Content lives only until burned — the server nulls it in the
+ *  burn transaction (D2); the client mirrors that by dropping it on burn. */
+export interface Wish {
+  ordinal: number; // 1–13
+  content: string;
+  status: "writing" | "sealed" | "burned" | "kept";
+}
+
+export interface RitualState {
+  firstName: string;
+  wishes: Wish[];
+  /** ISO instant the jar sealed (first burn night arrived). */
+  sealedAt: string | null;
+  /** Ordinals burned so far, in burn order. */
+  burnedOrdinals: number[];
+  /** Ordinal of the kept (13th) wish once revealed. */
+  revealedOrdinal: number | null;
+  /**
+   * Coarse city key for the skyline view (spec D5). Resolved once from
+   * IP-derived geo headers at signup, corrected via the one-tap picker.
+   * Null (pre-D5 stored states, resolution failure) means Big Sky.
+   */
+  cityKey: string | null;
+}
+
+export const BURN_NIGHTS = NIGHT_COUNT - 1; // 12
+
+/**
+ * The fixed burn order: a hand-picked shuffle of ordinals 1–12, committed as
+ * a literal so every participant burns in the same sequence (wishes must not
+ * burn in written order). The 13th wish is the keeper and is deliberately
+ * absent — it never burns.
+ */
+export const BURN_ORDER: readonly number[] = [
+  7, 3, 11, 5, 1, 9, 4, 12, 6, 10, 2, 8,
+];
+
+export function emptyState(): RitualState {
+  return {
+    firstName: "",
+    wishes: [],
+    sealedAt: null,
+    burnedOrdinals: [],
+    revealedOrdinal: null,
+    cityKey: null,
+  };
+}
+
+/** The one next action the screen shows — no navigation to learn. */
+export type NextAction =
+  | "write" // jar not sealed: finish the thirteen slips
+  | "catch-up" // sealed, behind the calendar: burn the next waiting wish in burn order
+  | "burn" // sealed, on pace: tonight's burn
+  | "reveal" // twelve burns done, night 13 arrived
+  | "wait"; // everything written and burned on schedule; reveal not yet open
+
+/**
+ * Which action is next, given the state and tonight's ritual night number
+ * (0 before the first burn, 13 on reveal night — see nights.ts).
+ */
+export function nextAction(state: RitualState, night: number): NextAction {
+  const allWritten = state.wishes.length === NIGHT_COUNT;
+  if (!allWritten) return "write";
+  const burned = state.burnedOrdinals.length;
+  if (burned >= BURN_NIGHTS) {
+    return night >= NIGHT_COUNT ? "reveal" : "wait";
+  }
+  // Hard gate (spec): nothing burns before the first fire lights — a
+  // sealed jar waits out the pre-ritual days (night 0).
+  if (night < 1) return "wait";
+  // Behind the lighting: a missed night's wish burns inside the night
+  // that is now lit — next in the fixed burn order, one flame at a time.
+  return burned < night - 1 ? "catch-up" : "burn";
+}
+
+/** Wishes still folded and burnable, next in the fixed burn order first
+ *  (BURN_ORDER — not written order). The 13th wish is the kept one — it
+ *  never burns, so it never waits in the rotation. Catch-up burns the head
+ *  of this list too, so it inherits the same order. */
+export function waitingWishes(state: RitualState): Wish[] {
+  const burned = new Set(state.burnedOrdinals);
+  const waiting = state.wishes.filter(
+    (w) => w.status === "sealed" && !burned.has(w.ordinal) && w.ordinal < NIGHT_COUNT,
+  );
+  // Walk the fixed burn order; the head of the result is always the next
+  // burn, on pace or catching up alike.
+  return BURN_ORDER.flatMap((ordinal) => waiting.filter((w) => w.ordinal === ordinal));
+}
+
+/** Past-due burns: nights that closed without their fire. */
+export function catchUpCount(state: RitualState, night: number): number {
+  return Math.max(0, night - 1 - state.burnedOrdinals.length);
+}
+
+/**
+ * Record a burn. The wish's content is dropped in the same step — the client
+ * never keeps text the server has already nulled. Pure: returns a new state.
+ */
+export function applyBurn(state: RitualState, ordinal: number): RitualState {
+  if (state.burnedOrdinals.includes(ordinal)) {
+    throw new Error(`Wish ${ordinal} was already burned — nothing burns twice`);
+  }
+  const wish = state.wishes.find((w) => w.ordinal === ordinal);
+  if (!wish || wish.status !== "sealed") {
+    throw new Error(`Wish ${ordinal} is not sealed and cannot burn`);
+  }
+  return {
+    ...state,
+    wishes: state.wishes.map((w) =>
+      w.ordinal === ordinal ? { ...w, content: "", status: "burned" } : w,
+    ),
+    burnedOrdinals: [...state.burnedOrdinals, ordinal],
+  };
+}
+
+/** The kept wish: the last one standing, readable only after the reveal gate. */
+export function keptWish(state: RitualState): Wish | undefined {
+  return state.wishes.find((w) => w.ordinal === NIGHT_COUNT);
+}
+
+/** Seal the jar: wishes lock, content stays editable never again. */
+export function applySeal(state: RitualState, at: string): RitualState {
+  if (state.sealedAt) return state;
+  return {
+    ...state,
+    sealedAt: at,
+    wishes: state.wishes.map((w) =>
+      w.status === "writing" ? { ...w, status: "sealed" } : w,
+    ),
+  };
+}
+
+/**
+ * Which wishes an incoming sealed-state PUT would edit — the server-side
+ * immutability check (spec invariant), as a pure function so the rule is
+ * testable apart from the route. A content difference is an edit UNLESS:
+ *   - the ordinal is in the same PUT's burnedOrdinals (the burn drops the
+ *     text by design — client and server both), or
+ *   - the server already burned it (content is null there; the client
+ *     mirrors it as the empty string).
+ * Anything else touching sealed content is rejected with a 409.
+ */
+export function editedWishesWhileSealed(
+  current: RitualState,
+  incoming: {
+    wishes: Array<{ ordinal: number; content: string }>;
+    burnedOrdinals: number[];
+  },
+): number[] {
+  const burning = new Set(incoming.burnedOrdinals);
+  const edited: number[] = [];
+  for (const wish of incoming.wishes) {
+    const before = current.wishes.find((c) => c.ordinal === wish.ordinal);
+    if (!before || before.content === wish.content) continue;
+    if (burning.has(wish.ordinal) || before.status === "burned") continue;
+    edited.push(wish.ordinal);
+  }
+  return edited;
+}

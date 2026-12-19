@@ -1,0 +1,197 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
+import WindowsillScene, { slipVariation } from "@/components/WindowsillScene";
+import FallbackScreen from "@/components/FallbackScreen";
+import { BIG_SKY, SKYLINES } from "@/lib/skyline";
+import { ERRORS, NIGHTLY } from "@/lib/copy";
+
+describe("RevealScreen keepsake", () => {
+  afterEach(cleanup);
+
+  it("renders the canvas at 2x for retina", () => {
+    render(
+      <RevealScreen wish="I am writing in a cabin by the water." burnedCount={12} onEmailCopy={() => {}} />,
+    );
+    const canvas = screen.getByLabelText(/Your wish typeset over the twelve-star sky/);
+    expect(canvas.getAttribute("width")).toBe("960"); // 480 × 2
+    expect(canvas.getAttribute("height")).toBe("1200"); // 600 × 2
+  });
+
+  it("drawKeepsake scales the context by exactly 2", () => {
+    const calls: Record<string, number> = {};
+    const ctx = {
+      save: () => {},
+      restore: () => {},
+      scale: (x: number) => {
+        calls.scale = x;
+      },
+      fillRect: () => {},
+      fillText: () => {},
+      measureText: () => ({ width: 100 }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      beginPath: () => {},
+      arc: () => {},
+      fill: () => {},
+    } as unknown as CanvasRenderingContext2D;
+    drawKeepsake(ctx, "A kept wish.", 12);
+    expect(calls.scale).toBe(2);
+  });
+
+  it("shows the kept wish and the deck buttons", () => {
+    render(
+      <RevealScreen wish="My wish appears." burnedCount={12} onEmailCopy={() => {}} />,
+    );
+    expect(screen.getByText("My wish appears.")).toBeTruthy();
+    expect(screen.getByText(REVEAL_HEADLINE)).toBeTruthy();
+  });
+});
+
+const REVEAL_HEADLINE = "This one's yours.";
+
+describe("WindowsillScene", () => {
+  afterEach(cleanup);
+
+  it("renders one star per burned wish and the folded slips", () => {
+    render(
+      <WindowsillScene burnedCount={3} foldedCount={10} skyline={BIG_SKY}>
+        <p>{NIGHTLY.preBurnInvitation}</p>
+      </WindowsillScene>,
+    );
+    expect(screen.getByRole("img", { name: /3 stars/ })).toBeTruthy();
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+  });
+
+  it("announces the Big Sky fallback view", () => {
+    render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(screen.getByRole("img", { name: /Big Sky, Montana/ })).toBeTruthy();
+  });
+
+  it("varies the folded slips — deterministic tilt, sink, tone (review finding 2)", () => {
+    // The keyboard-effect root cause: identical spans, transform none,
+    // pure --paper. Every slip now carries its own pose, and the pose
+    // matches the pure helper (hydration must not drift).
+    const { container } = render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const slips = [...container.querySelectorAll("span")].filter((el) =>
+      /slip/.test(el.className),
+    );
+    expect(slips).toHaveLength(13);
+
+    const tilts = slips.map((el) => el.style.getPropertyValue("--tilt"));
+    expect(new Set(tilts).size).toBeGreaterThan(6); // genuinely varied
+    slips.forEach((el, i) => {
+      const { tilt, sink, scale, tone } = slipVariation(i);
+      // Pinned to the rework's deltas (Allie round 3, the mock's tumbled
+      // pile): tilt ±24°, sink ±10px, scale 0.8–1.15×.
+      expect(tilt).toBeGreaterThanOrEqual(-24);
+      expect(tilt).toBeLessThanOrEqual(24);
+      expect(sink).toBeGreaterThanOrEqual(-10);
+      expect(sink).toBeLessThanOrEqual(10);
+      expect(scale).toBeGreaterThanOrEqual(0.8);
+      expect(scale).toBeLessThanOrEqual(1.15);
+      expect(el.style.getPropertyValue("--tilt")).toBe(`${tilt}deg`);
+      expect(el.style.getPropertyValue("--sink")).toBe(`${sink}px`);
+      expect(el.style.getPropertyValue("--slip-scale")).toBe(`${scale}`);
+      expect(el.style.getPropertyValue("--paper-tone")).toBe(tone);
+      // Warm paper, not pure white.
+      expect(tone.toLowerCase()).not.toBe("#ffffff");
+    });
+  });
+
+  it("renders the landmark SVG layer for a landmark city and bars for a bar city (OD-3)", () => {
+    const nyc = SKYLINES.find((s) => s.id === "us-new-york")!;
+    const { container: landmarkContainer } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={nyc}>
+        <></>
+      </WindowsillScene>,
+    );
+    // The SVG layer renders, filled with the skyline token; no bars.
+    const svg = landmarkContainer.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg!.getAttribute("viewBox")).toBe("0 0 560 100");
+    expect(svg!.querySelectorAll("path").length).toBeGreaterThan(3);
+    expect(landmarkContainer.querySelectorAll("[class*=building]").length).toBe(0);
+
+    const chicago = SKYLINES.find((s) => s.id === "us-chicago")!;
+    const { container: barContainer } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={chicago}>
+        <></>
+      </WindowsillScene>,
+    );
+    // Bars remain the fallback; no SVG layer.
+    expect(barContainer.querySelector("svg")).toBeNull();
+    expect(barContainer.querySelectorAll("[class*=building]").length).toBe(
+      chicago.silhouette.length,
+    );
+  });
+
+  it("stands the candle unlit while a burn is pending, lighting it after (the opener's fire)", () => {
+    // Allie, Dec 19: the lit candle read confusing — the spark is the
+    // point. Pre-burn the scene candle shows a charred wick and no flame;
+    // the fire is born at the strike, and the scene candle lights when
+    // the burn completes (the post-burn hold).
+    const { container, rerender } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={BIG_SKY} candleUnlit>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).toMatch(/candleUnlit/);
+    expect(container.querySelector("svg") ?? container.querySelector("span[class*=flame]")).toBeNull();
+    // After the burn: the class goes, the living flame returns.
+    rerender(
+      <WindowsillScene burnedCount={1} foldedCount={11} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).not.toMatch(/candleUnlit/);
+  });
+
+  it("dims the scene candle while a slip burns, restoring it after (review finding 1)", () => {
+    // Two flames at once contradicted the ritual's own logic: the candle
+    // is the only fire. While burning, the scene candle's living flame
+    // (the shared RitualFlame) goes dormant.
+    const { container, rerender } = render(
+      <WindowsillScene
+        burnedCount={0}
+        foldedCount={12}
+        skyline={BIG_SKY}
+        candleDormant
+      >
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).toMatch(/dormant/);
+    // The overlay leaves at star landing: the class goes with it.
+    rerender(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    expect(container.innerHTML).not.toMatch(/dormant/);
+  });
+});
+
+describe("FallbackScreen (magic link)", () => {
+  afterEach(cleanup);
+
+  it("lets the prompt lead and demotes the stale-key reason (review finding 8)", () => {
+    const { container } = render(<FallbackScreen staleKey />);
+    const heading = container.querySelector("h1");
+    const note = screen.getByText(ERRORS.expiredLink);
+    expect(heading).toBeTruthy();
+    // The reason follows the heading — not the other way around.
+    expect(
+      heading!.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(note.className).toMatch(/staleNote/);
+  });
+});

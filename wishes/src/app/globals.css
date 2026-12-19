@@ -1,0 +1,113 @@
+/* Design tokens from "13 Wishes — Visual Direction & Design Tokens"
+   (art_IQM2n3QO). Force-dark per the approved Welcome Revision Spec
+   (art_5JoHdjmD): the light fallback is retired. Lapis, violet, and ember
+   are surfaces/fills only — never small text. */
+
+:root {
+  --sky-base: #1a1a2e;
+  --sky-deep: #12121f;
+  --sky-lift: #23233d;
+  --lapis: #26619c;
+  --violet: #7b5aa6;
+  --paper: #f5f2ec;
+  --moon: #d8dce0;
+  --ink: #1a1a2e;
+  --gold: #d4af37;
+  --gold-deep: #c9a227;
+  --flame-tongue: #e6592c;
+  --flame-core: #f67907;
+  --flame-warm: #e8821e;
+  --ember: #b3122e;
+  /* Reveal accent: violet on night (large text only); deep gold on light,
+     where violet fails on paper. */
+  --reveal-accent: #7b5aa6;
+  --text: #f5f2ec;
+
+  color-scheme: dark;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--sky-base);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Primary action: gold fill with night ink (8.11:1 in both modes). */
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.6rem;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.btn-gold:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Focus ring inside the gold fill: gold-on-gold and gold-on-paper rings are
+   invisible (WCAG 2.4.7); night ink on gold clears 3:1 in both modes. */
+.btn-gold:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+
+.btn-quiet {
+  background: none;
+  color: var(--moon);
+  border: 1px solid var(--moon);
+  border-radius: 999px;
+  padding: 0.6rem 1.3rem;
+  font-size: 0.9rem;
+  min-height: 44px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* UA default placeholders sit near the AA floor on the lifted surfaces. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--moon);
+  opacity: 1;
+}
+
+/* Windowsill copy, used by the page orchestrator across screens. */
+.invitation {
+  font-style: italic;
+  color: var(--text);
+  margin: 0;
+}
+
+/* Staging only (BURN_PREVIEW=1): the fixed preview pill floats over the
+   bottom of the viewport — reserve its height so it never covers the
+   remaining-count line or the progress dots on phones (review finding 6:
+   the pill's real footprint is ~72px on a phone; 64px left the dots
+   half-covered at 375px). */
+.preview-pad {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.remaining {
+  color: var(--moon);
+  font-size: 0.9rem;
+  margin: 0;
+}

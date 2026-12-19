@@ -1,0 +1,451 @@
+.scene {
+  /* Lapis appears only as a gradient surface, never text (2.66:1 on night). */
+  --window-h: min(52vh, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+.window {
+  position: relative;
+  width: min(92vw, 560px);
+  height: var(--window-h);
+  border: 3px solid color-mix(in srgb, var(--moon) 60%, transparent);
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-base) 55%, var(--lapis) 130%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  color: var(--gold);
+  font-size: 1.05rem;
+  line-height: 1;
+  animation: star-in 1.2s ease-out both;
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Big Sky fallback: wide-open dark sky, no rooftops. A city key renders the
+   silhouette layer below. */
+
+.skyline {
+  position: absolute;
+  inset: auto 0 0 0;
+  /* Explicit height: the buildings are % children, and a % height on an
+     auto-height parent collapses to zero. */
+  height: 65%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+/* Decorative silhouette only: sky-deep fill on the night gradient, never
+   text, so it sits below the token artifact's text pairings. */
+.building {
+  flex: 1;
+  background: var(--sky-deep);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+/* OD-3: the landmark layer — same treatment as the bars (sky-deep fill
+   on the night gradient), pinned to the window's floor. */
+.landmarks {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 65%;
+  display: block;
+}
+
+.viewRow {
+  display: flex;
+  justify-content: flex-end;
+  width: min(92vw, 560px);
+  margin-top: 6px;
+  /* The picker owns the sky's top layer (Allie, rework round 4: the scene
+     must never block changing the view): above the tap-to-burn hit area
+     and the burn overlay, so the trigger and the open dialog stay fully
+     clickable with the burn scene mounted, at every viewport. */
+  position: relative;
+  z-index: 7;
+}
+
+.sill {
+  width: min(94vw, 600px);
+  height: 20px;
+  /* The wooden plank of the approved mock (art_3lO8fouR): warm walnut
+     with grain running the length, a lit top edge catching the candle. */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.16) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 34px,
+      rgba(0, 0, 0, 0.1) 34px 35px
+    ),
+    linear-gradient(180deg, #7a573a 0%, #5d4027 45%, #46301e 100%);
+  border-top: 1px solid rgba(255, 224, 168, 0.22);
+  border-radius: 3px;
+  margin-top: -3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.jarRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+  width: min(92vw, 560px);
+  /* The burn anchor's positioning context (the burn stage lives in the
+     room, anchored to the jar — see .burnAnchor). */
+  position: relative;
+}
+
+/* Tap-to-burn: an invisible overlay button exactly over the jar. It is
+   the gesture AND the assistive-tech path (the jar itself is aria-hidden);
+   the gold-lit head slip beneath shows sighted users which wish is next. */
+.tapBurn {
+  position: absolute;
+  top: -395px; /* include the lid in the hit area (the jar sits on the sill) */
+  left: 50%;
+  translate: -50% 0;
+  width: 196px;
+  height: 348px; /* lid + neck + the tall glass body */
+  min-height: 44px; /* WCAG 2.5.8 target size */
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 70px 70px 18px 18px; /* matches the jar's own radii */
+}
+
+.tapBurn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Origin of the burn stage: the slip pile in the jar's belly (the
+   approved jar is tall — art_3lO8fouR — and the folded wishes sit in its
+   bottom third, just above the sill line it stands on). Everything in
+   BurnOverlay positions from this point. `top` is the one tuning knob if
+   the slip's start or the candle base sit off-target. */
+.burnAnchor {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 5; /* paints over the window, sill and skyline */
+}
+
+/* Fold-and-settle: on the just-sealed view, the thirteen slips drop into
+   the jar and settle (art_IDzTG1EM). Cosmetic only: it plays after the
+   save lands, and the end frame is the exact pre-animation static render. */
+.jarSettling .slip {
+  animation: slip-fold-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1.1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes slip-fold-in {
+  0% {
+    opacity: 0;
+    /* Unfolded above the jar's mouth, tilted — a slip in the hand. */
+    transform: translateY(-72px) rotateX(180deg) scale(1.4);
+  }
+  45% {
+    opacity: 1;
+    /* The fold: the slip creases flat in mid-air. */
+    transform: translateY(-14px) rotateX(90deg) scaleY(0.45);
+  }
+  100% {
+    opacity: 1;
+    /* Settled: the varied rest pose — same tilt, sink and scale the
+       static render shows, so the end frame and the static scene agree. */
+    transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px))
+      scale(var(--slip-scale, 1));
+  }
+}
+
+/* — The ritual's candle: standing on the sill beside the jar for as long
+   as the jar holds slips (art_OAWQGxYU). Geometry mirrors the burn
+   overlay's candle exactly (same --candle-x formula, same base line), so
+   the two render as one candle when the overlay mounts. */
+
+.candle {
+  position: absolute;
+  left: calc(50% - min(38vw, 204px)); /* clear of the jar's half-width */
+  top: -92px; /* base rests on the sill, level with the jar's base */
+  translate: -50% 0;
+  width: 14px;
+  height: 52px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 85%, var(--ember)) 0%,
+    var(--paper) 100%
+  );
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* The unlit candle (Allie, Dec 19: the already-burning look read
+   confusing): a charred wick, no flame, no spill — the fire is born at
+   the strike and never before. */
+.candleUnlit::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 2px;
+  height: 7px;
+  background: #241a14;
+  border-radius: 1px;
+}
+
+.wick {
+  position: absolute;
+  inset: 0;
+}
+
+/* The living flame itself (layers, flicker, spill, flare, dormancy) is
+   the shared RitualFlame component — the same fire the burn overlay's
+   candle renders, so every flame in the app burns identically. */
+
+/* The jar gives one soft acknowledgment as the last slip lands. */
+.jarSettling {
+  animation: jar-receive 0.5s ease-out both;
+  animation-delay: calc(13 * 90ms + 0.55s);
+}
+
+@keyframes jar-receive {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.jar {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  align-items: flex-end;
+  gap: 4px;
+  position: relative;
+  /* The approved jar (art_3lO8fouR), lightened per Allie (rework round 1:
+     "too pronounced but much better"): the same tall Ball-style mason
+     jar — shoulders into a short neck, knurled screw lid, real glasswork
+     — with quieter glass: softer rim lights, a fainter sheen, a thinner
+     border, so the vessel recedes behind its wishes. Pulled up out of
+     the flow to sit ON the sill, body against the sky, like the mock;
+     the content below holds its ground with a matching margin. Out of
+     the pointer tree entirely — it is decorative glass, never a click
+     blocker (the picker and the tap target are the controls). */
+  width: 184px;
+  height: 300px;
+  margin-top: -347px;
+  pointer-events: none;
+  padding: 0 18px 16px;
+  box-sizing: border-box;
+  background:
+    /* the rim lights: thinner, quieter edges than round one */
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.1) 2.5%,
+      rgba(255, 255, 255, 0.18) 6%,
+      rgba(255, 255, 255, 0.03) 14%,
+      rgba(255, 255, 255, 0.01) 45%,
+      rgba(255, 255, 255, 0.05) 70%,
+      rgba(255, 255, 255, 0.14) 90%,
+      rgba(255, 255, 255, 0.38) 98%,
+      rgba(255, 255, 255, 0.11) 100%
+    ),
+    /* the glass itself: the night through it, barely brighter than the
+       sky behind — present, not pronounced */
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--moon) 20%, transparent) 0%,
+      color-mix(in srgb, var(--moon) 10%, transparent) 40%,
+      color-mix(in srgb, var(--moon) 12%, transparent) 70%,
+      color-mix(in srgb, var(--moon) 17%, transparent) 100%
+    );
+  border: 1.5px solid rgba(216, 220, 224, 0.38);
+  border-radius: 76px 76px 18px 18px / 58px 58px 18px 18px;
+  box-shadow:
+    inset 0 0 26px rgba(216, 220, 224, 0.06),
+    inset -10px 0 18px -12px rgba(255, 255, 255, 0.2),
+    inset 10px 0 18px -12px rgba(255, 255, 255, 0.15),
+    0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+/* The neck: the shoulder narrows into a short straight neck under the
+   screw band. */
+.jar::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  translate: -50% 0;
+  width: 100px;
+  height: 24px;
+  background: inherit;
+  border: 2px solid rgba(216, 220, 224, 0.42);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+
+/* The knurled screw lid: a wide metal band, vertical knurl ticks, a lit
+   top edge and a shadowed underside, like the mock. */
+.jar::after {
+  content: "";
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  translate: -50% 0;
+  width: 124px;
+  height: 28px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.3) 0 2px,
+      rgba(255, 255, 255, 0.05) 2px 4px,
+      transparent 4px 8px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 55%,
+      rgba(0, 0, 0, 0.22) 100%
+    );
+  border: 2px solid rgba(216, 220, 224, 0.48);
+  border-radius: 9px 9px 7px 7px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
+}
+
+.slip {
+  width: 34px;
+  height: 24px;
+  /* Warm, varied paper (review finding 2): pure --paper was the highest-
+     contrast, hardest-edged thing in the scene. The tone rides in per
+     slip; --paper stays the fallback for any span without one. A faint
+     diagonal crease reads each one as folded paper, not a chip. */
+  background-color: var(--paper-tone, var(--paper));
+  background-image: linear-gradient(
+    118deg,
+    transparent 0 44%,
+    color-mix(in srgb, var(--ink) 14%, transparent) 44% 52%,
+    transparent 52% 100%
+  );
+  color: var(--ink);
+  /* Slip paper vanishes on the light-mode jar; the ink edge keeps the
+     slips visible there (dark mode carries it via the paper fill). */
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  /* Asymmetric radii read as folded paper, not UI chips (finding 2). */
+  border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+  box-shadow:
+    inset 0 -3px 4px rgba(0, 0, 0, 0.07),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+  /* The tumbled pile of the mock (Allie, rework round 3: "mixed up and
+     naturally in there"): each slip tilts wide (±24°), sinks (±10px),
+     and scales (0.8–1.15×) on its own — and a negative vertical margin
+     tucks them into each other, a pile not a grid. */
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px))
+    scale(var(--slip-scale, 1));
+  margin: -3px 0;
+  font-size: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: italic;
+}
+
+@media (prefers-color-scheme: light) {
+  .slip {
+    border-color: color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+}
+
+.slipGlow {
+  background: linear-gradient(135deg, var(--paper), #f7e9b8);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.8);
+  border: 1px solid var(--gold);
+}
+
+.content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  /* The jar above is pulled up onto the sill (-347px); hold the text
+     where the room's rhythm expects it. */
+  margin-top: 347px;
+}
+
+.progress {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--moon);
+}
+
+.dotFilled {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.7);
+}
+
+/* Filled gold dots drop to 1.88:1 on the light page; deep gold holds them. */
+@media (prefers-color-scheme: light) {
+  .dotFilled {
+    background: var(--gold-deep);
+    border-color: var(--gold-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+  }
+
+  /* The living flame (RitualFlame) holds still under its own reduced-
+     motion block; nothing candle-specific remains here. */
+
+  .jarSettling,
+  .jarSettling .slip {
+    animation: none; /* settled state renders immediately, as today */
+  }
+}

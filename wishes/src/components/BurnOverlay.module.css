@@ -1,0 +1,1045 @@
+/* The overlay no longer covers the room — it lives IN it, anchored to the
+   jar by .burnAnchor (positioned parent). Children position from the
+   anchor: the candle stands on the sill beside the jar, tonight's slip
+   lifts out of the jar to the flame, smoke climbs into the star field,
+   and the new star joins the sky at its seeded spot. */
+
+/* The slip's warm glow is occluded behind the jar's glass edge — keep
+   the read soft. The overlay slip rides above the glass in z-order so
+   the burn is never hidden. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* the scene behind stays interactive; skip re-enables */
+  z-index: 6; /* above the jar's glass edge, so the burn is never occluded */
+}
+
+/* — The candle: the ritual's fire, on the sill beside the jar — */
+
+.candle {
+  position: absolute;
+  left: var(--candle-x, calc(-1 * min(38vw, 204px))); /* clear of the jar's half-width */
+  top: 21px; /* base rests on the sill, level with the jar's base */
+  width: 14px;
+  height: 52px;
+  translate: -50% 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 85%, var(--ember)) 0%,
+    var(--paper) 100%
+  );
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* The unlit candle (Allie, Dec 19: the already-burning look read
+   confusing): a charred wick, no flame — the fire is born at the strike
+   and lights the slip later. */
+.candleUnlit::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 2px;
+  height: 7px;
+  background: #241a14;
+  border-radius: 1px;
+}
+
+.wick {
+  position: absolute;
+  inset: 0;
+}
+
+/* The living flame itself is the sourced wick-flame footage (see
+   .footageWick) with the blue combustion dome at its base — rendered
+   only from the catch onward. */
+
+/* The candle gutters out once its work is done (smoke/star phases). */
+.candleOut {
+  animation: candle-out 1s ease-out forwards;
+}
+
+@keyframes candle-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* — Tonight's slip: starts IN the jar, travels to the flame, incinerates — */
+
+.slip {
+  position: absolute;
+  left: 0;
+  top: 0; /* the anchor: the slip pile in the jar's belly */
+  width: 120px;
+  height: 84px;
+  margin-left: -60px;
+  margin-top: -42px;
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* The folded slip during `pick` and `folded` — in the jar, waiting,
+   rising slightly as the lit match sweeps over (the wish leaning toward
+   its ignition). The `burning` arc takes over from here. */
+.waiting {
+  animation: slip-await 1.5s ease-in-out forwards;
+}
+
+@keyframes slip-await {
+  0%,
+  60% {
+    transform: translate(0, 26px) scale(1);
+  }
+  100% {
+    transform: translate(6px, -10px) rotate(2deg) scale(1.02);
+  }
+}
+
+/* — The wick flame (the catch onward): the real sourced flame, seated on
+   the candle's wick. The clip is 200x222 (the flame column, keyed and
+   graded); the blue combustion dome — a physically steady zone of the
+   fire, supplied live — glows at its base. — */
+
+.footageWick {
+  position: absolute;
+  left: 50%;
+  /* Seated at the wick tip: the candle stands 52px tall, the wick rides
+     its top ~8px, so the flame's base sits just above the candle's top
+     edge. The box is ~3x the candle's width — a candle flame reads about
+     that — NOT scene-scale (a 140px flame on a 14px candle read as a
+     bonfire at the screen's edge). */
+  bottom: calc(100% - 10px);
+  width: 48px;
+  height: 53px;
+  /* +5px: the source flame sits just left of its frame's center — this
+     re-seats the tongue on the wick's axis. */
+  translate: calc(-50% + 5px) 0;
+  pointer-events: none;
+}
+
+/* Once lit, the whole candle assembly paints in front of the burning
+   slip: the slip parks on the candle (its arc lands at the wick) and —
+   opaque, painted after the candle in DOM order — it covered the flame
+   body for the whole lit window. The flame must burn in front of the
+   paper it is burning. */
+.candleLit {
+  z-index: 3;
+}
+
+.footageWickClip {
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The blue base: combustion's cool zone, right at the wick. It pulses
+   gently (2.8s — out of phase with every other period in the burn), a
+   dome of moonlit blue under the gold body. */
+.flameBase {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 26px;
+  height: 13px;
+  translate: -50% 0;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(
+    ellipse at 50% 75%,
+    rgba(150, 190, 255, 0.95) 0%,
+    rgba(84, 128, 220, 0.75) 55%,
+    rgba(40, 70, 160, 0.35) 100%
+  );
+  filter: blur(1px);
+  box-shadow: 0 0 14px rgba(110, 150, 235, 0.5);
+  animation: base-pulse 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes base-pulse {
+  0% {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1.08);
+  }
+}
+
+/* — The matchbox: the striker the match drags across, on the sill
+   between the candle and the jar. Modeled on Allie's real brass box
+   (her photos, Dec 19): a small slim rectangle of MATTE, hand-worked
+   brass — brushed, gently irregular, never mirror-polished — with the
+   red-brown striker inset into the TOP face like a little window, and
+   the cobalt drawer slid open a breath below it. — */
+
+.matchbox {
+  position: absolute;
+  left: calc(var(--candle-x, -204px) + 30px);
+  top: 50px; /* base on the sill line, beside the candle */
+  width: 58px;
+  height: 30px;
+  border-radius: 2px; /* the real box: crisp, nearly square corners */
+  background:
+    /* the brushed grain: fine, slightly uneven horizontal strokes */
+    repeating-linear-gradient(
+      93deg,
+      rgba(255, 244, 214, 0.09) 0 1px,
+      rgba(84, 60, 20, 0.05) 1px 2px,
+      transparent 2px 3px
+    ),
+    /* the tonal patches of hand-worked metal (irregular sheen, not a
+       machine-even gradient) */
+    radial-gradient(ellipse 60% 80% at 30% 30%, rgba(255, 240, 200, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 70% at 75% 65%, rgba(90, 62, 22, 0.18), transparent 70%),
+    /* the matte brass itself: warm gold, soft range — no mirror deeps */
+    linear-gradient(180deg, #cfa64d 0%, #b08636 45%, #8a6528 100%);
+  border: 1px solid rgba(214, 186, 120, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.4),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.28),
+    0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* The striker: INSET into the top face (the photo's little window) —
+   framed by brass on all four sides, red-brown and gritty. */
+.matchbox::before {
+  content: "";
+  position: absolute;
+  inset: 3px 5px auto 5px;
+  height: 8px;
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(
+      54deg,
+      rgba(255, 255, 255, 0.07) 0 1px,
+      transparent 1px 3px
+    ),
+    /* the red-brown rubber of the real striker */
+    linear-gradient(180deg, #6d3a2c 0%, #5a2e22 60%, #4a241b 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.55), /* the inset's shadow */
+    0 0 0 1.5px rgba(207, 166, 77, 0.85); /* the brass window-frame */
+}
+
+/* The drawer: slid open a breath, showing the SATURATED COBALT face —
+   hand-painted gloss, brighter and bluer than the old moonlit gradient.
+   On the real box the drawer fills the frame inside the brass border. */
+.matchbox::after {
+  content: "";
+  position: absolute;
+  inset: 13px 3px 2px 3px; /* below the striker window, to the brass edge */
+  border-radius: 1px;
+  background:
+    /* the hand-painted gloss: a wet highlight swept across */
+    linear-gradient(
+      100deg,
+      rgba(224, 238, 255, 0.45) 10%,
+      rgba(224, 238, 255, 0.1) 30%,
+      rgba(30, 60, 190, 0.25) 58%,
+      rgba(224, 238, 255, 0.3) 84%
+    ),
+    /* the cobalt itself: deep, saturated, royal */
+    linear-gradient(180deg, #2f56d4 0%, #1f3fb0 55%, #162f8c 100%);
+  box-shadow:
+    0 0 12px rgba(64, 104, 226, 0.55),
+    inset 0 0 6px rgba(140, 176, 255, 0.4),
+    inset 0 -2px 4px rgba(8, 16, 60, 0.55);
+}
+
+.matchboxOut {
+  animation: candle-out 1s ease-out forwards;
+}
+
+/* The drawer's open mouth (photo 3): the teal-blue inner faces with the
+   subtle white zigzag, visible where the drawer has slid out. */
+.matchboxInner {
+  position: absolute;
+  inset: 15px 3px 2px 3px;
+  border-radius: 1px;
+  /* the teal inner wall, peeking at the drawer's left edge */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.35) 0 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(90deg, #3f9dc4 0%, #2a6ea6 12%, transparent 26%);
+  opacity: 0.9;
+}
+
+/* Two cream matches with sage tips, resting in the open drawer — lifted
+   above the drawer's ::after cobalt face (pseudo-elements paint last
+   among siblings, so the matches need an explicit stacking context). */
+.drawerMatch {
+  position: absolute;
+  z-index: 2;
+  bottom: 6px;
+  left: 8px;
+  width: 34px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #f0e8d4 0%, #e6dcc2 80%, #d9cdae 100%);
+  transform: rotate(-2deg);
+}
+
+.drawerMatch2 {
+  bottom: 12px;
+  left: 10px;
+  transform: rotate(1.5deg);
+  opacity: 0.92;
+}
+
+/* The sage tips: at the matches' right ends, pointing out of the drawer. */
+.drawerMatch::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -0.5px;
+  width: 5.5px;
+  height: 4.5px;
+  border-radius: 50% 60% 60% 50%;
+  background: radial-gradient(circle at 35% 35%, #8fae8b, #6a8f66 70%, #577a54 100%);
+}
+
+/* — The match: one match for the whole gesture (Allie's photos: cream
+   stick, sage tip). Base geometry is the seated-at-the-wick pose (head
+   touching the candle's wick); every phase animates from there. — */
+
+.match {
+  position: absolute;
+  left: calc(var(--candle-x, -204px) - 31px);
+  top: 21px; /* the wick, where the flame meets it */
+  width: 64px;
+  height: 7px;
+  border-radius: 4px;
+  /* the cream-painted stick of the real matches */
+  background: linear-gradient(90deg, #efe7d2 0%, #e4dabf 70%, #d8cdb0 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+
+/* The strike (Allie, round 5 + the ignition bar, round 3: "more fluid —
+   one continuous gesture"): every segment eases INTO the next with its
+   own curve (no global bezier snapping between sparse poses), and the
+   beats OVERLAP — the press continues under the flare, the lift begins
+   before the press has settled — so nothing reads as a discrete hop. */
+.matchStrike {
+  animation: match-strike 3.2s linear 0.1s forwards;
+}
+
+@keyframes match-strike {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1); /* the drift eases out */
+    transform: translate(260px, 110px) rotate(60deg);
+  }
+  20% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.4); /* turning in, gathering */
+    transform: translate(170px, 70px) rotate(110deg);
+  }
+  34% {
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.36); /* the head settles, the drag quickens */
+    transform: translate(103px, 39px) rotate(178deg);
+  }
+  43% {
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); /* the drag lands — sparks (STRIKE_AT) */
+    transform: translate(57px, 35px) rotate(200deg);
+  }
+  58% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); /* the press continues UNDER the flare */
+    transform: translate(49px, 28px) rotate(192deg);
+  }
+  82% {
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.35, 1); /* lifting off the box, easing to the seat */
+    transform: translate(6px, -14px) rotate(176deg);
+  }
+  93% {
+    transform: translate(-2px, 1px) rotate(-2deg); /* the seat's gentle overshoot */
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, lit */
+  }
+}
+
+/* The pick: the match waits UNLIT beside the matchbox — the strike has
+   not happened yet (Allie's corrected order: pick first, then strike).
+   The machine holds here until the participant taps a wish. */
+.matchWaiting {
+  opacity: 1;
+  animation: match-wait 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes match-wait {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, unlit */
+  }
+  50% {
+    transform: translate(-2px, -3px) rotate(-1.5deg); /* a quiet breath */
+  }
+}
+
+/* The pick lands: the match — lit by the strike that just played for
+   this wish — sweeps from the box to the candle as the slip rises to
+   meet it. One continuous gesture. */
+.matchToWick {
+  animation: match-to-wick 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes match-to-wick {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick */
+  }
+  40% {
+    transform: translate(24px, -26px) rotate(38deg); /* the lift, easing in */
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated on the wick */
+  }
+}
+
+/* The ride out: the spent match drifts up and out with the first smoke,
+   dimming. */
+.matchRide {
+  opacity: 1;
+  animation: match-hold 4.5s ease-in forwards;
+}
+
+@keyframes match-hold {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate(10px, -60px) rotate(5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -150px) rotate(9deg);
+  }
+}
+
+.matchHead {
+  position: absolute;
+  right: -7px;
+  top: -3.5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  /* the sage-green tip of the real matches (radial, softly mottled) */
+  background: radial-gradient(circle at 40% 40%, #96b28e, #6f936a 65%, #5b7d57 100%);
+  transition: opacity 0.5s ease;
+}
+
+.matchStruck .matchHead {
+  /* the flare: the struck head ignites — bright core, hot halo — the
+     spark that lights the whole gesture */
+  background: radial-gradient(
+    circle at 45% 45%,
+    #fff3c4 0%,
+    var(--flame-core) 45%,
+    var(--flame-tongue) 80%
+  );
+  box-shadow:
+    0 0 14px rgba(246, 121, 7, 0.95),
+    0 0 34px rgba(246, 121, 7, 0.55);
+  filter: none;
+  animation: match-flare 0.7s ease-out 1;
+}
+
+@keyframes match-flare {
+  0% {
+    transform: scale(0.7);
+  }
+  40% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+/* — The spark burst: the hero of the strike. The fluid spark footage
+   (see .footageFlare) fans off the striker where the drag ends,
+   gold-orange against the dark sky; the glow that remains after the
+   sparks die is the flame settling. — */
+
+.burst {
+  position: absolute;
+  left: calc(var(--candle-x, -204px) + 29px);
+  top: 56px; /* the striker, where the head drags */
+  width: 0;
+  height: 0;
+}
+
+.burstWait {
+  opacity: 0; /* the bloom holds until the drag lands */
+}
+
+.burstGlow {
+  position: absolute;
+  left: -45px;
+  top: -45px;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 170, 0.95) 0%,
+    rgba(246, 121, 7, 0.5) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  animation: glow-bloom 1.8s ease-out both;
+  animation-delay: calc(3.2s * 0.43);
+}
+
+@keyframes glow-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.4; /* the flame's settled glow, held on the head */
+    transform: scale(1.1);
+  }
+}
+
+/* Decorative quill-lines: the slip reads as "your words" without holding
+   any. Texture, never text — the ritual burns wishes unread, so no wish
+   content (not even a glyph of it) is ever rendered here. */
+.handwriting {
+  position: absolute;
+  inset: 12px 14px;
+  opacity: 0.55;
+  /* Three layered stroke fields at different pitches and angles — blurred
+     just enough that no line could be read as a letter. */
+  background:
+    repeating-linear-gradient(
+      100deg,
+      transparent 0 7px,
+      color-mix(in srgb, var(--ink) 55%, transparent) 7px 8px,
+      transparent 8px 15px
+    ),
+    repeating-linear-gradient(
+      94deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--ink) 40%, transparent) 5px 6px,
+      transparent 6px 13px
+    ),
+    repeating-linear-gradient(
+      87deg,
+      transparent 0 11px,
+      color-mix(in srgb, var(--ink) 30%, transparent) 11px 12px,
+      transparent 12px 22px
+    );
+  border-radius: 3px;
+  filter: blur(0.7px);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+}
+
+.burning {
+  /* slip: rise out of the jar, arc to the flame, catch at 74% (the
+     CATCH_AT beat in BurnOverlay swaps in the char edge), burn to ash —
+     the rotation follows the arc so the paper carries a little weight
+     in the turn */
+  animation: slip-to-candle 4.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+@keyframes slip-to-candle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 30px) scale(0.35);
+  } /* inside the jar, in the pile */
+  10% {
+    opacity: 1;
+    transform: translate(0, -80px) scale(1);
+  } /* lifted out of the pile */
+  25% {
+    transform: translate(calc(var(--candle-x) / 2), 10px) scale(1) rotate(-3deg);
+  } /* arcing across */
+  38% {
+    transform: translate(var(--candle-x), -4px) scale(1) rotate(2deg);
+  } /* arriving at the flame */
+  66% {
+    transform: translate(var(--candle-x), -2px) scale(1) rotate(-1deg);
+  } /* touching the flame — the catch */
+  84% {
+    transform: translate(var(--candle-x), 2px) scale(0.94) rotate(1deg);
+  } /* burning on the wick */
+  100% {
+    opacity: 0;
+    transform: translate(var(--candle-x), 15px) scale(0.2) rotate(3deg);
+    filter: brightness(0.25) sepia(0.7);
+  } /* gone into the flame */
+}
+
+/* — The magical incineration — */
+
+.ignited {
+  /* the glow advances across the paper from the corner that touched
+     the flame; one-shot, synced to the catch beat (the class swaps in
+     mid-animation, so the transition runs from here, not the arc's start).
+     filter is owned by the arc animation — only the glow transitions. */
+  transition: box-shadow 1.6s ease-in;
+  box-shadow:
+    inset 18px -12px 14px -6px var(--flame-core),
+    inset -8px 10px 16px -10px var(--flame-tongue),
+    0 0 26px rgba(246, 121, 7, 0.5),
+    0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.ignited::before {
+  /* the ignition flash: one bright pulse where the slip touches the fire */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: radial-gradient(
+    ellipse at 82% 78%,
+    rgba(255, 236, 170, 0.95),
+    rgba(246, 121, 7, 0.55) 45%,
+    transparent 75%
+  );
+  animation: ignition-flash 0.6s ease-out forwards;
+}
+
+@keyframes ignition-flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ignited::after {
+  /* the glare of the flame climbing the slip (was .burning::after), now
+     carrying the glowing char edge: a burning rim that propagates across
+     the paper, eating inward */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(0deg, var(--ember), var(--flame-tongue) 45%, var(--flame-core));
+  mix-blend-mode: screen;
+  clip-path: inset(0 100% 0 0);
+  animation: char-edge 1.8s ease-in forwards, flame-lick 4.5s ease-in forwards;
+}
+
+@keyframes flame-lick {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.2);
+    transform-origin: bottom;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.95;
+    transform: scaleY(1.05);
+  }
+}
+
+@keyframes char-edge {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  55% {
+    clip-path: inset(0 22% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* — The sourced fire footage (the Dec 19 rebuild): four VP9-with-alpha
+   clips — flare (the strike's licking flame burst), wick (the seated
+   flame), poof (the ignition billow), plume (the rising smoke column) —
+   cut from license-clean footage (Pexels License, see
+   public/burn/CREDITS.md), keyed and graded offline to the palette.
+   Screen-blended over the night sky: black adds nothing, the fire
+   blooms. Decorative; never repeated; hidden under reduced motion. */
+
+.footage {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.footageFlare {
+  /* the strike's licking flame burst (clip 320x128, a wide sweep),
+     centered on the striker, where the head drags */
+  left: calc(var(--candle-x, -204px) + 29px - 90px);
+  top: calc(56px - 64px);
+  width: 180px;
+  height: 72px;
+}
+
+.footagePoof {
+  /* the ignition billow (clip 320x320), centered on the catch point,
+     where the slip touches the flame */
+  left: calc(var(--candle-x, calc(-1 * min(38vw, 204px))) - 115px);
+  top: calc(-6px - 115px);
+  width: 230px;
+  height: 230px;
+}
+
+.footageSmoke {
+  /* the rising plume (clip 260x460), anchored at the flame's mouth;
+     the column climbs and thins from there */
+  left: calc(var(--candle-x, calc(-1 * min(38vw, 204px))) - 65px);
+  top: -170px;
+  width: 130px;
+  height: 230px;
+}
+
+@media (max-width: 420px) {
+  .footageFlare {
+    left: calc(var(--candle-x, -204px) + 29px - 66px);
+    top: calc(56px - 47px);
+    width: 132px;
+    height: 53px;
+  }
+
+  .footagePoof {
+    left: calc(var(--candle-x, calc(-1 * min(38vw, 204px))) - 85px);
+    top: calc(-6px - 85px);
+    width: 170px;
+    height: 170px;
+  }
+
+  .footageSmoke {
+    left: calc(var(--candle-x, calc(-1 * min(38vw, 204px))) - 55px);
+    top: -135px;
+    width: 110px;
+    height: 195px;
+  }
+}
+
+/* — Embers: sparks lift from the burning edge and drift up to feed the
+   smoke column — then on through the star field. Deterministic offsets
+   (no Math.random): server and client render the same sparks. — */
+
+.embers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.ember {
+  position: absolute;
+  left: var(--ember-x, 0);
+  top: -10px; /* the slip's burning edge, riding its hover point */
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, var(--flame-core) 55%, var(--flame-tongue) 100%);
+  box-shadow: 0 0 8px rgba(246, 121, 7, 0.9);
+  opacity: 0;
+  animation: ember-lift 2.4s ease-out forwards;
+}
+
+@keyframes ember-lift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ember-drift, 10px), var(--ember-rise, -110px)) scale(0.4);
+  }
+}
+
+/* — Smoke: up from the flame, past the sill, through the frame, into
+   the sky — then ON to the star: the column's last, brightest wisp is
+   the carrier, and it lands at the exact seeded spot the new star
+   occupies. The column itself is the pre-rendered plume footage (see
+   .footageSmoke); the carrier carries the light the rest of the way.
+   One continuous plume: flame → column → carrier → star. — */
+
+.carrier {
+  position: absolute;
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
+  top: -270px; /* the column's top, where its last wisp fades */
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe9a8 0%, var(--flame-core) 55%, transparent 100%);
+  box-shadow: 0 0 12px rgba(246, 121, 7, 0.85), 0 0 26px rgba(212, 175, 55, 0.4);
+  opacity: 0;
+  --plume-x: calc(
+    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(38vw, 204px)
+  );
+  --plume-y: calc(
+    26px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 270px
+  );
+  animation: carry 2.4s cubic-bezier(0.45, 0.1, 0.5, 1) 0.9s forwards;
+}
+
+@keyframes carry {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  70% {
+    /* the bow: a sideways lean mid-flight, the waft in the plume */
+    opacity: 0.95;
+    transform: translate(calc(var(--plume-x) * 0.7 + 34px), calc(var(--plume-y) * 0.7)) scale(1);
+  }
+  100% {
+    /* the light lands — the star's own bloom takes it over */
+    opacity: 0.95;
+    transform: translate(var(--plume-x), var(--plume-y)) scale(1.25);
+  }
+}
+
+@keyframes rise {
+  /* −260px carries puffs from the flame, past the sill, across the frame,
+     into the star field, where the carrier takes the light onward */
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--drift, 14px))) translateY(-260px) scale(1.9);
+  }
+}
+
+/* — The star joins the sky, at the exact seeded spot the scene will keep.
+   --star-x / --star-y ride on the overlay root: the carrier lands by the
+   same values, so plume and star meet. — */
+
+.star {
+  position: absolute;
+  color: var(--gold);
+  font-size: 2.2rem;
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.9);
+  animation: settle 2s ease-out both;
+  /* nextStar is a % of the window box; the window is centered on the
+     anchor's vertical axis, so map its % onto the window width via the
+     same formula. The overlay root holds the same values as --star-x/
+     --star-y, so the carrier can land here. */
+  left: calc((var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100);
+  top: calc(26px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100));
+  translate: -50% -50%;
+}
+
+.star::before {
+  /* the birth: the arriving sparks' light blooms here first, then settles
+     into the star it becomes — the wish arriving, not a swap */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 170, 0.9) 0%,
+    rgba(212, 175, 55, 0.45) 35%,
+    transparent 70%
+  );
+  animation: star-birth 1.6s ease-out forwards;
+}
+
+@keyframes star-birth {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* The skip button floats over the room; give it its own night pill so it
+   reads on any page mode (replaces the old sheet-provided contrast). */
+.skip {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  color: var(--paper);
+  border-color: var(--paper);
+  background: rgba(18, 18, 31, 0.85);
+  border-radius: 999px;
+  padding: 8px 18px;
+}
+
+/* Screen-reader text carrying the phase (the visual is decorative). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion: a gentle crossfade carries the same beat — no travel,
+   no flame licks, no embers, no sparks, no bloom; static smoke, static
+   flame, a static match seated at the wick (no strike motion), and the
+   carrier already at the star's spot, crossfading as the bloom fires.
+   The spark burst reduces to a brief glow frame at the striker. */
+@media (prefers-reduced-motion: reduce) {
+  .candle::before,
+  .footageWick,
+  .flameBase {
+    animation: none; /* static flame, static blue base */
+  }
+
+  .flameOuter,
+  .flameOuter::after,
+  .flameGlow,
+  .flameCore,
+  .spill {
+    animation: none; /* the living flame holds still (RitualFlame) */
+  }
+
+  .slip,
+  .burning,
+  .ignited::before,
+  .ignited::after,
+  .burning::after {
+    animation-duration: 0.8s;
+  }
+
+  .burning {
+    animation-name: slip-fade; /* crossfade in jar, no travel */
+  }
+
+  .ignited {
+    transition: none;
+    animation-duration: 0.8s;
+    animation-name: slip-fade;
+  }
+
+  .waiting {
+    animation-duration: 0.8s; /* the wish leans in, gently */
+  }
+
+  /* The strike: no drift, no drag, no burst — the match stands lit at
+     the wick, and the spark burst is a brief glow frame at the striker. */
+  .matchStrike,
+  .matchWaiting,
+  .matchToWick {
+    animation: none;
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, still */
+  }
+
+  .matchRide {
+    animation: match-hold 0.8s ease-in forwards; /* a quiet exit */
+    opacity: 1;
+  }
+
+  .matchStruck .matchHead {
+    animation: none; /* the lit head, still */
+  }
+
+  /* The footage (flare, wick flame, poof, plume): hidden entirely — the
+     brief glow frame and the crossfade carry every beat, as always. */
+  .footage,
+  .footageWick {
+    display: none;
+  }
+
+  .flameBase {
+    animation: none; /* the blue base, still */
+  }
+
+  .burstGlow {
+    animation: glow-bloom 0.8s ease-out both; /* the brief glow frame */
+    animation-delay: 0s;
+  }
+
+  .ember {
+    display: none; /* no ember ride */
+  }
+
+  .carrier {
+    animation: none;
+    /* already at the star: no travel, a quiet light at the spot */
+    opacity: 0.9;
+    transform: translate(var(--plume-x), var(--plume-y));
+  }
+
+  .star {
+    animation-duration: 0.8s; /* crossfade at its sky spot */
+  }
+
+  .star::before {
+    animation-duration: 0.8s;
+  }
+}
+
+@keyframes slip-fade {
+  0% {
+    opacity: 0;
+    transform: translate(0, 26px) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 26px) scale(0.35);
+    filter: brightness(0.3) sepia(0.6);
+  }
+}

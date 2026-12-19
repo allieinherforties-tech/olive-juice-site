@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useReducer, useRef, useState } from "react";
+import { SIGNUP, WELCOME } from "@/lib/copy";
+import {
+  doorReducer,
+  DOOR_FADE_MS,
+  type DoorView,
+} from "@/lib/door";
+import StoryOverlay from "./StoryOverlay";
+import styles from "./WelcomeScreen.module.css";
+
+interface WelcomeScreenProps {
+  lateJoiner: boolean;
+  /** Signup failure, announced inline (SC 3.3.1) instead of an alert dialog. */
+  error?: string | null;
+  onSubmit: (firstName: string, email: string) => void;
+  /**
+   * Walkthrough-only pin: hold a specific Door view so a stage can review
+   * the pre-fade sky or the open letter on purpose. Production renders
+   * without it — the timer runs and the sky stands alone first. The seam
+   * RitualApp uses (lateJoiner/error/onSubmit) is unchanged.
+   */
+  initialDoorView?: DoorView;
+}
+
+/**
+ * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
+ * for a beat, then the invitation fades in — the door line, the
+ * first-fire line, Begin, and the story link. Begin reveals the signup
+ * form in place; "the story behind this" opens the letter overlay.
+ *
+ * The pre-fade beat must never read as loading (the audit's flagged
+ * risk): the timer is short, the first tap/scroll/key skips it, reduced
+ * motion skips it entirely, and the walkthrough pins the pre-fade sky
+ * as a reviewable stage.
+ */
+export default function WelcomeScreen({
+  lateJoiner,
+  error,
+  onSubmit,
+  initialDoorView: pinned,
+}: WelcomeScreenProps) {
+  const [view, dispatch] = useReducer(
+    doorReducer,
+    pinned ?? { kind: "first-impression" as const },
+  );
+  const [formRevealed, setFormRevealed] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [email, setEmail] = useState("");
+  const storyLinkRef = useRef<HTMLButtonElement>(null);
+
+  // The beat: after DOOR_FADE_MS the invitation fades in. Reduced motion
+  // (matchMedia, the BurnOverlay pattern) reveals instantly.
+  useEffect(() => {
+    if (pinned || view.kind !== "first-impression") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dispatch({ type: "reveal" });
+      return;
+    }
+    const t = setTimeout(() => dispatch({ type: "reveal" }), DOOR_FADE_MS);
+    return () => clearTimeout(t);
+  }, [pinned, view.kind]);
+
+  // First interaction skips the beat — a scroll or tap means "get on
+  // with it". Listeners live only while the sky is wordless.
+  useEffect(() => {
+    if (pinned || view.kind !== "first-impression") return;
+    const skip = () => dispatch({ type: "reveal" });
+    const events: [EventTarget, string, AddEventListenerOptions?][] = [
+      [window, "pointerdown"],
+      [window, "wheel", { passive: true }],
+      [window, "touchmove", { passive: true }],
+      [window, "keydown"],
+    ];
+    for (const [target, type, options] of events) {
+      target.addEventListener(type, skip, options);
+    }
+    return () => {
+      for (const [target, type, options] of events) {
+        target.removeEventListener(type, skip, options);
+      }
+    };
+  }, [pinned, view.kind]);
+
+  if (view.kind === "first-impression") {
+    return <main className={styles.welcome} />;
+  }
+
+  const overlayOpen = view.kind === "story-overlay";
+
+  return (
+    <main className={styles.welcome}>
+      <div className={styles.invitation}>
+        <h1 className={styles.headline}>{WELCOME.doorLine}</h1>
+        <p className={styles.firstFire}>
+          {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
+        </p>
+        {error ? (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        ) : null}
+        {formRevealed ? (
+          <form
+            className={styles.form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit(firstName.trim(), email.trim());
+            }}
+          >
+            <label className={styles.label}>
+              {SIGNUP.firstNameLabel}
+              <input
+                className={styles.input}
+                type="text"
+                name="firstName"
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+              <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
+            </label>
+            <label className={styles.label}>
+              {SIGNUP.emailLabel}
+              <input
+                className={styles.input}
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <span className={styles.helper}>{SIGNUP.emailHelper}</span>
+            </label>
+            <button type="submit" className="btn-gold">
+              {SIGNUP.submit}
+            </button>
+            <p className={styles.privacy}>{SIGNUP.privacyLine}</p>
+          </form>
+        ) : (
+          <button
+            type="button"
+            className="btn-gold"
+            onClick={() => setFormRevealed(true)}
+          >
+            {WELCOME.beginButton}
+          </button>
+        )}
+        <button
+          ref={storyLinkRef}
+          type="button"
+          className={styles.storyLink}
+          aria-expanded={overlayOpen}
+          aria-haspopup="dialog"
+          onClick={() =>
+            dispatch({ type: overlayOpen ? "closeStory" : "openStory" })
+          }
+        >
+          {WELCOME.storyLink}
+        </button>
+      </div>
+      {overlayOpen ? (
+        <StoryOverlay
+          onClose={() => dispatch({ type: "closeStory" })}
+          returnFocusRef={storyLinkRef}
+        />
+      ) : null}
+    </main>
+  );
+}

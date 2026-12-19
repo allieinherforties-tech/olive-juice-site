@@ -1,0 +1,251 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
+import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
+import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, WRITING } from "@/lib/copy";
+import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
+import { MAGIC_SENT_GO_BACK, MAGIC_SENT_REASSURANCE } from "@/components/RitualApp";
+
+// jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
+beforeAll(() => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
+
+const nightlyBurn = findWalkthroughStage("nightly-burn");
+const postBurnFinalNight = findWalkthroughStage("post-burn-final-night");
+const magicSent = findWalkthroughStage("magic-link-sent");
+const welcomeFirstImpression = findWalkthroughStage("welcome-first-impression");
+const welcome = findWalkthroughStage("welcome");
+const storyOverlay = findWalkthroughStage("story-overlay");
+
+function requireStage(stage: ReturnType<typeof findWalkthroughStage>) {
+  if (!stage || !stage.available) throw new Error("stage missing");
+  return stage;
+}
+
+describe("walkthrough Door stages (OD-4, PR A)", () => {
+  afterEach(cleanup);
+
+  it("first impression holds the pre-fade sky: no words, no controls", () => {
+    render(<WalkthroughScreen stage={requireStage(welcomeFirstImpression)} />);
+    // The pinned empty sky is reviewable on purpose — the fade must never
+    // read as loading, so the walkthrough shows the before state too.
+    expect(screen.queryByText(WELCOME.doorLine)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("the invitation shows the Door copy, and Begin reveals the signup form", async () => {
+    const user = userEvent.setup();
+    render(<WalkthroughScreen stage={requireStage(welcome)} />);
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+    expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
+    expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    // The invitation copy stays; only the CTA swaps for the form.
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+  });
+
+  it("the story overlay opens the letter verbatim and closes back to the invitation", async () => {
+    const user = userEvent.setup();
+    render(<WalkthroughScreen stage={requireStage(storyOverlay)} />);
+    const dialog = screen.getByRole("dialog", { name: WELCOME.storyLink });
+    expect(dialog).toBeTruthy();
+    // Allie's narrative, whole — the overlay retypes nothing. Compared
+    // raw: the explanation carries real paragraph breaks, which RTL's
+    // string matcher does not normalize across in this setup.
+    const narrative = dialog.querySelector("p");
+    expect(narrative?.textContent).toBe(WELCOME.explanation);
+
+    await user.click(screen.getByRole("button", { name: "Close the story" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
+  });
+});
+
+describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
+  afterEach(cleanup);
+
+  it("writing-empty holds the stepper's first blank slip", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-empty"))} />,
+    );
+    // One slip on screen, the visible counter matching its label, the
+    // desk whisper above, and the fold still locked.
+    expect(screen.getByText(WRITING.deskWhisper)).toBeTruthy();
+    expect(screen.getByText("Wish 1 of 13")).toBeTruthy();
+    expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
+    const fold = screen.getByRole("button", { name: WRITING.save });
+    expect((fold as HTMLButtonElement).disabled).toBe(true);
+    // The Back control is dead on the first slip.
+    expect(
+      (screen.getByRole("button", { name: "Back" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("writing-prefilled shows the first slip written with the fold armed", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-prefilled"))} />,
+    );
+    expect(
+      (screen.getByLabelText("Wish 1 of 13") as HTMLTextAreaElement).value,
+    ).toBe(SAMPLE_WISHES[0]);
+    const fold = screen.getByRole("button", { name: WRITING.save });
+    expect((fold as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("writing-mid-stepper pins slip 7 and Next advances one slip", async () => {
+    const user = userEvent.setup();
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-mid-stepper"))} />,
+    );
+    expect(screen.getByText("Wish 7 of 13")).toBeTruthy();
+    // Slips 1-6 are written; slip 7 is the one on screen, still blank.
+    expect(
+      (screen.getByLabelText("Wish 7 of 13") as HTMLTextAreaElement).value,
+    ).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Wish 8 of 13")).toBeTruthy();
+    expect(screen.getByLabelText("Wish 8 of 13")).toBeTruthy();
+  });
+
+  it("writing-list shows all thirteen labelled slips with the framing guidance", () => {
+    render(
+      <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-list"))} />,
+    );
+    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
+    for (let i = 1; i <= 13; i += 1) {
+      expect(screen.getByLabelText(`Wish ${i} of 13`)).toBeTruthy();
+    }
+    // A way back to one slip at a time.
+    expect(screen.getByRole("button", { name: "One at a time" })).toBeTruthy();
+  });
+});
+
+describe("walkthrough burn stage (review finding 4)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it("arms the pick on arrival, strikes after the pick, then burns to the held star", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={nightlyBurn} />);
+
+    // Allie's corrected order: the jar is armed from arrival — the pick
+    // is the first act, before any fire.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+
+    // The pick lands: the strike plays for the chosen wish (3.2s), then
+    // folded (1.5s) + burning (4.5s) + smoke (3.5s) land the star.
+    // Advance in chunks: one giant step can skip the timeouts scheduled
+    // mid-advance by the phase-effect re-renders.
+    fireEvent.click(pick);
+    for (let tick = 0; tick < 9; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+    }
+
+    // The hold: the post-burn line and a Continue control — not a snap
+    // back to the pre-burn invitation.
+    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
+    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+
+    // Continue ends the hold; the stage is replayable again (a fresh
+    // overlay mounts, armed, waiting for the pick).
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+    expect(screen.getByRole("button", { name: TAP_BURN_LABEL })).toBeTruthy();
+  });
+
+  it("keeps the skyline picker usable over the mounted burn scene (rework round 4)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={nightlyBurn} />);
+
+    // The bug Allie hit at 375px: with the burn scene mounted, the
+    // "Not my view" trigger was unreachable behind the tap-to-burn hit
+    // area and the overlay sheet. The trigger must be clickable with the
+    // scene mounted, and the open dialog must reach its options.
+    fireEvent.click(screen.getByRole("button", { name: "Not my view" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeTruthy();
+
+    // Choosing a view applies it: the window's aria-label carries the
+    // skyline label, and the picker closes.
+    fireEvent.click(screen.getByRole("button", { name: /Chicago/ }));
+    await screen.findByRole("img", { name: /view of Chicago/ });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("the strike-opener stage auto-picks and pins the strike", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const opener = findWalkthroughStage("strike-opener");
+    if (!opener || !opener.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={opener} />);
+
+    // The stage auto-picks on mount: the strike plays on arrival and
+    // flows into the burn — the pinned frame is the gesture itself.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
+    // The strike is mid-flight (the machine left `pick` without a tap).
+    // The burn completes to the held star, as nightly-burn does.
+    for (let tick = 0; tick < 9; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+    }
+    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
+  });
+});
+
+describe("walkthrough post-burn final-night stage (OD-6)", () => {
+  afterEach(cleanup);
+
+  it("shows the keeper alone and the count-of-one remaining line", () => {
+    if (!postBurnFinalNight || !postBurnFinalNight.available)
+      throw new Error("stage missing");
+    render(<WalkthroughScreen stage={postBurnFinalNight} />);
+
+    // The final night's post-burn state: twelve fires lit, the keeper
+    // alone folded in the jar, so the remaining line reads Moreno's
+    // final-night sentence — the copy the regular post-burn stage
+    // (one fire, eleven folded) can never show.
+    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
+    expect(screen.getByText(NIGHTLY.remainingFinalNight)).toBeTruthy();
+    expect(screen.queryByText(NIGHTLY.remainingTemplate)).toBeNull();
+    // All twelve fires lit: the progress dots read the full count.
+    expect(screen.getByRole("img", { name: "12 of 12 fires lit" })).toBeTruthy();
+  });
+});
+
+describe("walkthrough magic-link sent screen (review finding 7)", () => {
+  afterEach(cleanup);
+
+  it("has the reassurance line and a way back, not a bare heading", () => {
+    if (!magicSent || !magicSent.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={magicSent} />);
+    expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+    expect(screen.getByText(MAGIC_SENT_REASSURANCE)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_SENT_GO_BACK })).toBeTruthy();
+  });
+});

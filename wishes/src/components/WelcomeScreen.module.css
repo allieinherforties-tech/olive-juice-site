@@ -1,0 +1,220 @@
+/* Sky treatment, per the Visual Direction's demo sky (art_IQM2n3QO): the
+   welcome surface paints the whole viewport, not just its own column. The
+   fixed full-viewport backdrop lives on pseudo-elements so the flex column
+   above it is untouched. */
+
+.welcome::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* Moon position is a variable so the ≤420px pass can move it clear of
+     the headline (review finding 9: at phone widths the disc sat behind
+     "for the new year"). */
+  --moon-x: 78%;
+  --moon-y: 18%;
+  /* Night tone into lapis at the horizon — the same ramp the windowsill
+     window uses — plus the static half of the star scatter. */
+  background:
+    /* Moon glow, painted first so it sits on top of the sky. Decorative
+     only — no text pairing rides on it (spec art_5JoHdjmD, change 7). */
+    radial-gradient(42px 42px at var(--moon-x) var(--moon-y), var(--moon) 0%, color-mix(in srgb, var(--moon) 40%, transparent) 55%, transparent 72%),
+    radial-gradient(1.2px 1.2px at 8% 14%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 22% 34%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 31% 9%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 44% 22%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 57% 6%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 68% 28%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 82% 15%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 91% 38%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 15% 52%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 76% 48%, var(--gold) 70%, transparent 100%),
+    linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-base) 55%, var(--lapis) 105%);
+}
+
+/* The twinkling half of the scatter: a separate sparse layer whose whole
+   field breathes once, slowly. Reduced-motion users get the static sky
+   from ::before and this layer at full opacity, motionless. */
+.welcome::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 40% 40%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 64% 55%, var(--gold) 70%, transparent 100%),
+    radial-gradient(2px 2px at 86% 24%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 50% 12%, var(--gold) 70%, transparent 100%),
+    radial-gradient(1px 1px at 93% 60%, var(--gold) 70%, transparent 100%);
+  animation: welcome-star-twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes welcome-star-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* The welcome CTA carries the candle glow: soft gold light around the
+   fill, scoped to this form so the windowsill burn button stays as-is.
+   Static by design — the flame motion belongs to the burn, not the signup. */
+.form :global(.btn-gold) {
+  box-shadow:
+    0 0 20px rgba(212, 175, 55, 0.4),
+    0 0 44px rgba(212, 175, 55, 0.18);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(92vw, 26rem);
+  text-align: left;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+  /* --text, not --paper: paper is a surface token and vanishes on the
+     light-mode page (1:1). Identical to paper in dark mode. */
+  color: var(--text);
+}
+
+.helper {
+  font-size: 0.8rem;
+  color: var(--moon);
+}
+
+.input {
+  background: var(--sky-lift);
+  border: 1px solid var(--moon);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+}
+
+.error {
+  /* Inline error text stays --text for AA in both modes; the flame edge
+     carries the alarm without failing contrast. (SC 3.3.1) */
+  color: var(--text);
+  border-left: 3px solid var(--flame-tongue);
+  padding-left: 0.7rem;
+  margin: 0;
+}
+
+.privacy {
+  font-size: 0.78rem;
+  color: var(--moon);
+  margin: 0;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Center the 34rem column in the viewport (spec art_5JoHdjmD, change 5):
+     margin-inline centers it horizontally, min-height + justify-content
+     vertically. 100svh keeps the form above mobile browser chrome. */
+  margin-inline: auto;
+  min-height: 100svh;
+  justify-content: center;
+  gap: 1.2rem;
+  text-align: center;
+  max-width: 34rem;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+/* Review finding 9: at phone widths the moon's disc washed out the
+   headline's first line — the moon never sits under type. Park it high
+   and 12% past the right edge, off the text column entirely. */
+@media (max-width: 420px) {
+  .welcome::before {
+    --moon-x: 112%;
+    --moon-y: 6%;
+  }
+}
+
+/* The Door (OD-4, PR A): the invitation fades in over the existing sky
+   after the first-impression beat. The animation runs only when the
+   block mounts (leaving the pre-fade sky); later reveals of the form
+   re-render inside it and never re-trigger the fade. */
+.invitation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: center;
+  animation: invitation-fade 1.2s ease-out both;
+}
+
+@keyframes invitation-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: the invitation appears instantly, no fade — the JS
+   timer skips the beat too; this is the CSS layer of the same promise. */
+@media (prefers-reduced-motion: reduce) {
+  .invitation {
+    animation: none;
+  }
+}
+
+/* "the story behind this": a quiet link under the CTA, sized like the
+   SkylinePicker trigger (44px target, underlined, moon text). */
+.storyLink {
+  background: none;
+  border: none;
+  color: var(--moon);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--moon) 50%, transparent);
+}
+
+.storyLink:hover {
+  color: var(--paper);
+}
+
+.headline {
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  font-weight: 400;
+  margin: 0;
+}
+
+/* The sent screen's body line (RitualApp + walkthrough MagicLinkSent)
+   still typesets through this module. */
+.whatNext {
+  color: var(--text);
+  margin: 0;
+}
+
+.firstFire {
+  font-style: italic;
+  /* Deep gold, not CTA gold: gold fill fails as text on light paper. */
+  color: var(--gold-deep);
+  margin: 0;
+}
