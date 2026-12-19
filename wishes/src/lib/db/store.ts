@@ -85,7 +85,7 @@ export interface WishStore {
   burnWish(participantId: string, ordinal: number): Promise<WishRecord>;
 
   /**
-   * Seal the bowl (spec D4's seal transition): every writing wish flips to
+   * Seal the jar (spec D4's seal transition): every writing wish flips to
    * sealed in one transaction. After this, saveWish rejects edits and the
    * immutability trigger (migration 0004) guards each row server-side.
    */
@@ -113,7 +113,7 @@ export interface WishStore {
   deleteParticipant(id: string): Promise<boolean>;
 
   /**
-   * Ritual meta beyond the wishes themselves: when the bowl sealed, which
+   * Ritual meta beyond the wishes themselves: when the jar sealed, which
    * wish the reveal kept, and whether the one-time beginning email went
    * out (spec OD-5's idempotency marker — never a send_log row, so
    * decideCatchUp cannot see it). Nulls when nothing is recorded yet.

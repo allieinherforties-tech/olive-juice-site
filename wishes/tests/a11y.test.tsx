@@ -123,7 +123,7 @@ describe("WCAG AA structure (axe-core)", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("windowsill scene — sky, skyline, bowl, progress", async () => {
+  it("windowsill scene — sky, skyline, jar, progress", async () => {
     const { container } = render(
       <WindowsillScene burnedCount={3} foldedCount={10} skyline={BIG_SKY}>
         <p>invitation</p>

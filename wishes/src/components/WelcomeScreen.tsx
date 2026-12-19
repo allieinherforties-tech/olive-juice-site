@@ -25,7 +25,7 @@ interface WelcomeScreenProps {
 }
 
 /**
- * The Door (OD-4, PR A): the sky, stars, bowl, and candle render alone
+ * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
  * for a beat, then the invitation fades in — the door line, the
  * first-fire line, Begin, and the story link. Begin reveals the signup
  * form in place; "the story behind this" opens the letter overlay.

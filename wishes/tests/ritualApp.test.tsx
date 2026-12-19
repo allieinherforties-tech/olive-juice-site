@@ -33,7 +33,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-/** A sealed bowl: thirteen wishes folded, none burned yet. */
+/** A sealed jar: thirteen wishes folded, none burned yet. */
 function sealedState(burnedOrdinals: number[] = []): RitualState {
   return {
     firstName: "Allie",
@@ -117,7 +117,7 @@ describe("RitualApp burn preview gate", () => {
     window.history.replaceState(null, "", "/?night=13");
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
-    // Real clock is pinned before the first fire (night 0): a sealed bowl
+    // Real clock is pinned before the first fire (night 0): a sealed jar
     // holds — no burn button, no invitation — and never night 13's
     // catch-up state, and never the preview bar.
     await waitFor(() =>

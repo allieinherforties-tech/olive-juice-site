@@ -13,7 +13,7 @@ import { editedWishesWhileSealed } from "@/lib/ritual";
  *
  * GET    — reconstruct the participant's RitualState from the store.
  * PUT    — apply a client transition, with server-side guards: edits are
- *          rejected once the bowl has sealed (the spec's immutability),
+ *          rejected once the jar has sealed (the spec's immutability),
  *          burns are idempotent per ordinal, the reveal is recorded once.
  * DELETE — the one-tap deletion: every trace, one transaction.
  *
@@ -109,7 +109,7 @@ export async function PUT(request: Request): Promise<NextResponse> {
       });
       if (edited.length > 0) {
         return NextResponse.json(
-          { error: "the bowl is sealed; wishes can no longer be edited" },
+          { error: "the jar is sealed; wishes can no longer be edited" },
           { status: 409 },
         );
       }
@@ -137,7 +137,7 @@ export async function PUT(request: Request): Promise<NextResponse> {
         });
         // The seal persists server-side: wishes flip writing → sealed, so
         // saveWish rejects edits and burnWish accepts burns from here on.
-        // Without this the bowl seals in ritual_state only and no wish is
+        // Without this the jar seals in ritual_state only and no wish is
         // ever burnable — caught by the integrated E2E, not by either
         // deliverable's own mocked-boundary tests.
         await store.sealWishes(participantId);

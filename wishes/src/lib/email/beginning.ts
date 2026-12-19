@@ -89,7 +89,7 @@ export async function sendBeginningEmail(deps: {
   if (participant.unsubscribedAt) {
     return { sent: false, reason: "unsubscribed" };
   }
-  // The list is final only once the bowl has sealed — before that the
+  // The list is final only once the jar has sealed — before that the
   // email would send words she can still change.
   if (meta.sealedAt === null) {
     return { sent: false, reason: "not-sealed" };
@@ -125,7 +125,7 @@ export async function sendBeginningEmail(deps: {
 
 /**
  * The seal-path hook (spec OD-5): best-effort with respect to the seal.
- * The bowl is already durable when this runs, so an email failure logs
+ * The jar is already durable when this runs, so an email failure logs
  * loudly and resolves normally — the seal response never carries the
  * failure, and the nightly safety net retries it within the hour.
  */

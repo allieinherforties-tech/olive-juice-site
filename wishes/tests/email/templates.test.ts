@@ -35,7 +35,7 @@ describe("nightly email rendering", () => {
     });
     expect(email.subject).toBe("Night 1 of 12: the first fire");
     expect(email.text).toContain(
-      "The bowl is sealed, and in it waits a wish folded by your own hand.",
+      "The jar is sealed, and in it waits a wish folded by your own hand.",
     );
   });
 
@@ -46,7 +46,7 @@ describe("nightly email rendering", () => {
       links: LINKS,
     });
     expect(email.text).toContain(
-      "Sam, the bowl is sealed, and in it waits a wish folded by your own hand.",
+      "Sam, the jar is sealed, and in it waits a wish folded by your own hand.",
     );
   });
 

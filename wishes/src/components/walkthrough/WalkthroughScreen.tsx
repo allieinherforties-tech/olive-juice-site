@@ -33,7 +33,7 @@ interface BurnStageProps {
 }
 
 /**
- * The windowsill with its tap-to-burn bowl, wired exactly like RitualApp:
+ * The windowsill with its tap-to-burn jar, wired exactly like RitualApp:
  * the folded wish is the trigger (the same TAP_BURN_LABEL control, the
  * same hit area), and the BurnOverlay mounts in the scene's burnSlot with
  * the scene's own next-star position. The pre-burn → match → burn →
@@ -219,8 +219,8 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
 }
 
 /**
- * The just-sealed bowl (PR #48's fold-and-settle moment): thirteen slips
- * settling in the bowl under the sealed confirmation, view picker on.
+ * The just-sealed jar (PR #48's fold-and-settle moment): thirteen slips
+ * settling in the jar under the sealed confirmation, view picker on.
  */
 function SealedStage() {
   const [cityKey, setCityKey] = useState<string | null>(null);
@@ -239,7 +239,7 @@ function SealedStage() {
 
 /** One star up, the post-burn moment held on screen, the remaining count
  *  ticked down — mirrors RitualApp's post-burn hold. The final-night
- *  variant shows the last burn done: the keeper alone in the bowl, so the
+ *  variant shows the last burn done: the keeper alone in the jar, so the
  *  remaining line reads Moreno's count-of-one sentence. */
 function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
   const [cityKey, setCityKey] = useState<string | null>(null);
