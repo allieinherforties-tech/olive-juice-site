@@ -154,41 +154,9 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-.candle::before {
-  /* the flame — the ritual's fire */
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -30px;
-  width: 22px;
-  height: 34px;
-  translate: -50% 0;
-  background: linear-gradient(0deg, var(--ember), var(--flame-tongue) 55%, var(--flame-core));
-  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-  transform-origin: bottom;
-  animation: flame-burn 0.9s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.55));
-}
-
-@keyframes flame-burn {
-  from {
-    transform: scaleY(0.92) scaleX(1);
-  }
-  to {
-    transform: scaleY(1.08) scaleX(0.94);
-  }
-}
-
-/* One fire at a time (review finding 1): while the slip burns, the
-   overlay's candle is the only flame — this scene candle dims to a low
-   ember, then re-kindles (600ms) when the overlay leaves at star landing. */
-.candleDormant::before {
-  opacity: 0.35;
-  filter: saturate(0.6);
-  transform: scale(0.82);
-  animation: none; /* the flicker would fight the dim */
-  transition: opacity 600ms ease, transform 600ms ease;
-}
+/* The living flame itself (layers, flicker, spill, flare, dormancy) is
+   the shared RitualFlame component — the same fire the burn overlay's
+   candle renders, so every flame in the app burns identically. */
 
 /* The bowl gives one soft acknowledgment as the last slip lands. */
 .bowlSettling {
@@ -295,9 +263,8 @@
     animation: none;
   }
 
-  .candle::before {
-    animation: none; /* static flame */
-  }
+  /* The living flame (RitualFlame) holds still under its own reduced-
+     motion block; nothing candle-specific remains here. */
 
   .bowlSettling,
   .bowlSettling .slip {
