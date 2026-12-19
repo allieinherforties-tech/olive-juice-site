@@ -131,7 +131,7 @@ describe("BurnOverlay", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("mounts the fluid footage at each fire beat — flare, poof, plume", async () => {
+  it("mounts the real-footage bodies at each fire beat — flare, wick flame, poof, plume", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { rerender } = render(
       <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
@@ -140,7 +140,7 @@ describe("BurnOverlay", () => {
     // Before the strike: no footage at all — the match waits unlit.
     expect(document.querySelector("video")).toBeNull();
 
-    // At the drag's end (STRIKE_AT), the spark flare mounts.
+    // At the drag's end (STRIKE_AT), the flame burst mounts.
     rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1400);
@@ -163,19 +163,50 @@ describe("BurnOverlay", () => {
       });
     }
     expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
+    // The wick flame: the real seated flame rides the candle from the
+    // catch onward.
+    expect(document.querySelector('video[src="/burn/wick.webm"]')).toBeTruthy();
+    // Two dozen embers — the reel's crowd of point sources — are mounted
+    // as spans in the ember field.
+    const emberCount = document.querySelectorAll(`span[class*="ember"]`).length;
+    expect(emberCount).toBeGreaterThanOrEqual(24);
     for (let tick = 0; tick < 2; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1_050); // burning → smoke
       });
     }
     expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
-    expect(document.querySelector('video[src="/burn/smoke.webm"]')).toBeTruthy();
+    expect(document.querySelector('video[src="/burn/plume.webm"]')).toBeTruthy();
+  });
+
+  it("rides the same wick-flame footage on the candle from the catch onward", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { rerender } = render(
+      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+    );
+    rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1400);
+    });
+    for (let tick = 0; tick < 8; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_050);
+      });
+    }
+    // The candle's unlit wick has been replaced by the seated flame: the
+    // wick-flame footage lives inside the candle block.
+    const candleFlame = document.querySelector(
+      'span[class*="footageWick"] video[src="/burn/wick.webm"]',
+    );
+    expect(candleFlame).toBeTruthy();
+    // And the blue combustion dome sits at its base.
+    expect(document.querySelector(`span[class*="flameBase"]`)).toBeTruthy();
   });
 
   it("reduced motion hides the footage in CSS — the crossfade carries the beat", async () => {
     // The videos mount (they are decorative and muted); the reduced-motion
-    // media query hides every .footage element — the brief glow frame and
-    // the crossfade carry every beat, exactly as the particles did.
+    // media query hides every .footage element (and the wick flame's
+    // wrapper) — the brief glow frame and the crossfade carry every beat.
     const css = readFileSync(
       resolve(__dirname, "../src/components/BurnOverlay.module.css"),
       "utf8",
@@ -185,6 +216,7 @@ describe("BurnOverlay", () => {
       css.indexOf("@keyframes slip-fade"),
     );
     expect(reduced).toContain(".footage");
+    expect(reduced).toContain(".footageWick");
     expect(reduced).toContain("display: none");
   });
 });

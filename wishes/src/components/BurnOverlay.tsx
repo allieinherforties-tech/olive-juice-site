@@ -9,7 +9,6 @@ import {
   PHASE_MS,
   type BurnPhase,
 } from "@/lib/burnMachine";
-import RitualFlame from "./RitualFlame";
 import styles from "./BurnOverlay.module.css";
 
 interface BurnOverlayProps {
@@ -33,13 +32,34 @@ interface BurnOverlayProps {
 
 /** Embers lift from the slip's burning edge, starting at the catch
  *  (74% of the burn) and riding up into the smoke column. Deterministic —
- *  no Math.random, so server and client agree and replays match. */
+ *  no Math.random, so server and client agree and replays match.
+ *  Two dozen: the reel's embers are a crowd of point sources, not a
+ *  handful — each its own size, delay, drift and burn-out height. */
 const EMBERS = [
-  { delay: 3400, x: "-34px", drift: "-8px", rise: "-96px" },
-  { delay: 3600, x: "10px", drift: "12px", rise: "-120px" },
-  { delay: 3900, x: "-12px", drift: "-16px", rise: "-88px" },
-  { delay: 4100, x: "26px", drift: "9px", rise: "-104px" },
-  { delay: 4400, x: "-2px", drift: "18px", rise: "-130px" },
+  { delay: 3300, x: "-30px", drift: "-10px", rise: "-120px", size: 5, dur: 2600 },
+  { delay: 3380, x: "14px", drift: "18px", rise: "-150px", size: 4, dur: 2900 },
+  { delay: 3480, x: "-8px", drift: "-20px", rise: "-96px", size: 6, dur: 2400 },
+  { delay: 3560, x: "30px", drift: "12px", rise: "-132px", size: 3, dur: 3000 },
+  { delay: 3650, x: "2px", drift: "24px", rise: "-170px", size: 5, dur: 2700 },
+  { delay: 3740, x: "-22px", drift: "-14px", rise: "-108px", size: 4, dur: 3100 },
+  { delay: 3830, x: "20px", drift: "-26px", rise: "-140px", size: 3, dur: 2600 },
+  { delay: 3930, x: "-38px", drift: "-6px", rise: "-115px", size: 5, dur: 2900 },
+  { delay: 4020, x: "44px", drift: "20px", rise: "-160px", size: 3, dur: 2800 },
+  { delay: 4110, x: "-14px", drift: "30px", rise: "-180px", size: 4, dur: 3000 },
+  { delay: 4200, x: "8px", drift: "-34px", rise: "-128px", size: 6, dur: 2500 },
+  { delay: 4290, x: "-26px", drift: "8px", rise: "-145px", size: 3, dur: 3200 },
+  { delay: 4380, x: "36px", drift: "-16px", rise: "-101px", size: 5, dur: 2700 },
+  { delay: 4470, x: "-4px", drift: "-28px", rise: "-165px", size: 4, dur: 3000 },
+  { delay: 4560, x: "24px", drift: "34px", rise: "-138px", size: 3, dur: 2800 },
+  { delay: 4650, x: "-42px", drift: "-18px", rise: "-122px", size: 5, dur: 3100 },
+  { delay: 4740, x: "12px", drift: "6px", rise: "-190px", size: 3, dur: 2900 },
+  { delay: 4830, x: "-18px", drift: "22px", rise: "-112px", size: 6, dur: 2600 },
+  { delay: 4920, x: "40px", drift: "-30px", rise: "-155px", size: 4, dur: 3000 },
+  { delay: 5010, x: "-34px", drift: "14px", rise: "-176px", size: 3, dur: 2800 },
+  { delay: 5100, x: "18px", drift: "-40px", rise: "-134px", size: 5, dur: 2700 },
+  { delay: 5190, x: "0px", drift: "26px", rise: "-148px", size: 4, dur: 3200 },
+  { delay: 5280, x: "-10px", drift: "-36px", rise: "-106px", size: 5, dur: 2900 },
+  { delay: 5370, x: "28px", drift: "16px", rise: "-158px", size: 3, dur: 3000 },
 ];
 
 /** Where in the arc the slip touches the flame and catches. The CSS
@@ -51,20 +71,18 @@ const CATCH_AT = 0.74;
  *  (the .matchStrike drag lands at 43%) and the flare footage's mount. */
 const STRIKE_AT = 0.43;
 
-/**
- * The pre-rendered fire footage (Allie, round 3 of the ignition bar:
- * "more photorealistic... a poof and some magic as the wish explodes
- * into smoke"). Three VP9-with-alpha clips, rendered offline by a
- * turbulence-advected fluid simulation and graded to the palette —
- * real billow and curl, temporally motion-blurred, where hand-coded
- * particles read stilted. Muted, decorative, not repeated; hidden
- * under reduced motion (the crossfade grammar carries the beat).
- */
+/** The sourced, palette-graded fire footage (the Dec 19 rebuild): real
+ *  flame and smoke, cut from license-clean footage (Pexels License — see
+ *  public/burn/CREDITS.md), keyed and graded offline to the night palette.
+ *  Real tongues, real billow, real turbulence — the fBm renders read fake;
+ *  this is what the reel's fire actually is. Muted, decorative, not
+ *  repeated; hidden under reduced motion (the crossfade grammar carries
+ *  the beat). */
 function Footage({
   src,
   className,
 }: {
-  src: "/burn/flare.webm" | "/burn/poof.webm" | "/burn/smoke.webm";
+  src: "/burn/flare.webm" | "/burn/wick.webm" | "/burn/poof.webm" | "/burn/plume.webm";
   className: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -181,6 +199,9 @@ export default function BurnOverlay({
           className={styles.ember}
           style={{
             animationDelay: `${e.delay}ms`,
+            animationDuration: `${e.dur}ms`,
+            width: e.size,
+            height: e.size,
             "--ember-x": e.x,
             "--ember-drift": e.drift,
             "--ember-rise": e.rise,
@@ -221,10 +242,17 @@ export default function BurnOverlay({
       <div
         className={`${styles.candle} ${
           phase === "smoke" || phase === "star" ? styles.candleOut : ""
-        } ${burningLit ? "" : styles.candleUnlit}`}
+        } ${burningLit ? styles.candleLit : styles.candleUnlit}`}
         aria-hidden="true"
       >
-        {burningLit ? <RitualFlame flare /> : <span className={styles.wick} />}
+        {burningLit ? (
+          <span className={styles.footageWick}>
+            <Footage src="/burn/wick.webm" className={styles.footageWickClip} />
+            <span className={styles.flameBase} />
+          </span>
+        ) : (
+          <span className={styles.wick} />
+        )}
       </div>
       {phase === "folded" ? (
         <div className={`${styles.slip} ${styles.waiting}`}>
@@ -236,12 +264,11 @@ export default function BurnOverlay({
         </div>
       ) : phase === "smoke" ? (
         <>
-          {/* The plume: pre-rendered fluid smoke — a real billow with
-              turbulence and curl, rising from the flame's mouth and
-              dissolving at the top, where the carrier takes over.
-              Reduced motion hides every .footage in CSS — the crossfade
-              grammar carries the beat, as always. */}
-          <Footage src="/burn/smoke.webm" className={styles.footageSmoke} />
+          {/* The plume: real turbulent smoke — a column that rises, curls,
+              and thins to nothing, drafted by its own heat (the reel's
+              smoke has volume and direction). Reduced motion hides every
+              .footage in CSS — the crossfade grammar carries the beat. */}
+          <Footage src="/burn/plume.webm" className={styles.footageSmoke} />
           <span className={styles.carrier} aria-hidden="true" />
         </>
       ) : phase === "star" ? (
@@ -275,11 +302,20 @@ export default function BurnOverlay({
             <span className={styles.matchHead} />
           </div>
         ) : null}
-        {/* The matchbox on the sill: the striker the opener drags across.
-            Staging like the candle — present through the strike, pick and
-            rise, gone with the flame's work done. */}
+        {/* The matchbox on the sill: the striker the opener drags across,
+            modeled on Allie's real brass box (her photos, Dec 19): matte
+            brushed-brass casing, red-brown striker inset into the top
+            face behind a brass window-frame, and the cobalt drawer open
+            a breath — teal zigzag inner face, cream matches with sage
+            tips resting in the opening. Staging like the candle —
+            present through the pick, strike and rise, gone with the
+            flame's work done. */}
         {phase !== "smoke" && phase !== "star" ? (
-          <div className={`${styles.matchbox} ${phase === "burning" ? styles.matchboxOut : ""}`} aria-hidden="true" />
+          <div className={`${styles.matchbox} ${phase === "burning" ? styles.matchboxOut : ""}`} aria-hidden="true">
+            <span className={styles.matchboxInner} />
+            <span className={styles.drawerMatch} />
+            <span className={`${styles.drawerMatch} ${styles.drawerMatch2}`} />
+          </div>
         ) : null}
         {/* The spark burst: the hero. The bloom fires at the drag's end —
             real fluid sparks fanning off the head against the dark sky —
@@ -291,7 +327,7 @@ export default function BurnOverlay({
             {struck ? <Footage src="/burn/flare.webm" className={styles.footageFlare} /> : null}
           </div>
         ) : null}
-      {/* The ignition poof: the billow of hot flare that bursts from the
+      {/* The ignition poof: the billow of hot smoke that bursts from the
           catch point the instant the slip lights — real volumetric smoke,
           blooming big and soft, then thinning into the plume (it stays
           mounted into the smoke phase, overlapping the rising column, so
