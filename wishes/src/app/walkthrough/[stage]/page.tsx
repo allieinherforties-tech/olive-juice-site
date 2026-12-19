@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import WalkthroughChrome from "@/components/walkthrough/WalkthroughChrome";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
+import chromeStyles from "@/components/walkthrough/WalkthroughChrome.module.css";
 import {
   findWalkthroughStage,
   walkthroughEnabled,
@@ -28,9 +29,9 @@ export default async function WalkthroughStagePage({
   if (!stage || !stage.available) notFound();
 
   return (
-    <>
+    <div className={chromeStyles.page}>
       <WalkthroughScreen stage={stage} />
       <WalkthroughChrome stageTitle={stage.title} />
-    </>
+    </div>
   );
 }

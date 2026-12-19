@@ -14,7 +14,7 @@
 
 .candle {
   position: absolute;
-  left: var(--candle-x, calc(-1 * (min(23vw, 160px) + 44px))); /* clear of the bowl's half-width */
+  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the bowl's half-width */
   top: -58px; /* base rests on the sill line */
   width: 14px;
   height: 52px;
@@ -175,7 +175,7 @@
 
 .smoke {
   position: absolute;
-  left: var(--candle-x, calc(-1 * (min(23vw, 160px) + 44px)));
+  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
   top: -120px; /* the flame's mouth */
   width: 120px;
   height: 0;

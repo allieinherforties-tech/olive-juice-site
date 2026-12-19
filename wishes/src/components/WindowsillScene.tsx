@@ -98,6 +98,11 @@ export default function WindowsillScene({
           ))}
         </div>
         {burnSlot ? <div className={styles.burnAnchor}>{burnSlot}</div> : null}
+        {/* The ritual's fire: the candle stands on the sill beside the bowl
+            for as long as the bowl holds slips (art_OAWQGxYU). The burn
+            overlay's candle occupies the exact same spot — during a burn the
+            two overlap; when the overlay's gutters out, this one remains. */}
+        {foldedCount > 0 ? <div className={styles.candle} aria-hidden="true" /> : null}
       </div>
     </div>
   );

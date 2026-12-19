@@ -8,6 +8,7 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, MAGIC_LINK, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
+import { POST_BURN_CONTINUE } from "@/components/RitualApp";
 import { BURN_NIGHTS } from "@/lib/ritual";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { SAMPLE_WISHES, type RenderableStage } from "@/lib/walkthrough";
@@ -171,7 +172,8 @@ function SealedStage() {
   );
 }
 
-/** One star up, the remaining count ticked down — the wait state. */
+/** One star up, the post-burn moment held on screen, the remaining count
+ *  ticked down — mirrors RitualApp's post-burn hold. */
 function PostBurnStage() {
   const [cityKey, setCityKey] = useState<string | null>(null);
   return (
@@ -181,6 +183,10 @@ function PostBurnStage() {
       skyline={resolveSkyline(cityKey)}
       onCityPick={setCityKey}
     >
+      <p className="invitation">{NIGHTLY.postBurnLine}</p>
+      <button type="button" className="btn-quiet">
+        {POST_BURN_CONTINUE}
+      </button>
       <p className="remaining">{remainingLine(BURN_NIGHTS - 1)}</p>
     </WindowsillScene>
   );
