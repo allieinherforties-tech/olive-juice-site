@@ -89,14 +89,18 @@ describe("WindowsillScene", () => {
     const tilts = slips.map((el) => el.style.getPropertyValue("--tilt"));
     expect(new Set(tilts).size).toBeGreaterThan(6); // genuinely varied
     slips.forEach((el, i) => {
-      const { tilt, sink, tone } = slipVariation(i);
-      // Pinned to the review's deltas: tilt ±7°, sink ±3px.
-      expect(tilt).toBeGreaterThanOrEqual(-7);
-      expect(tilt).toBeLessThanOrEqual(7);
-      expect(sink).toBeGreaterThanOrEqual(-3);
-      expect(sink).toBeLessThanOrEqual(3);
+      const { tilt, sink, scale, tone } = slipVariation(i);
+      // Pinned to the rework's deltas (Allie round 3, the mock's tumbled
+      // pile): tilt ±24°, sink ±10px, scale 0.8–1.15×.
+      expect(tilt).toBeGreaterThanOrEqual(-24);
+      expect(tilt).toBeLessThanOrEqual(24);
+      expect(sink).toBeGreaterThanOrEqual(-10);
+      expect(sink).toBeLessThanOrEqual(10);
+      expect(scale).toBeGreaterThanOrEqual(0.8);
+      expect(scale).toBeLessThanOrEqual(1.15);
       expect(el.style.getPropertyValue("--tilt")).toBe(`${tilt}deg`);
       expect(el.style.getPropertyValue("--sink")).toBe(`${sink}px`);
+      expect(el.style.getPropertyValue("--slip-scale")).toBe(`${scale}`);
       expect(el.style.getPropertyValue("--paper-tone")).toBe(tone);
       // Warm paper, not pure white.
       expect(tone.toLowerCase()).not.toBe("#ffffff");

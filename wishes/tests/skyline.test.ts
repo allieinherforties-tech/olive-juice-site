@@ -32,6 +32,52 @@ describe("resolveSkyline", () => {
     }
   });
 
+  it("resolves the Catskills region's villages to the one mountain view (Allie, Dec 19)", () => {
+    // The canonical key and every listed locale ride the same row.
+    for (const key of [
+      "us-catskills",
+      "us-woodstock",
+      "us-phoenicia",
+      "us-margaretville",
+      "us-hunter",
+      "us-windham",
+      "us-kingston",
+      "us-new-paltz",
+      "us-delhi",
+      "us-cooperstown",
+      "us-lake-placid",
+    ]) {
+      const view = resolveSkyline(key);
+      expect(view.id).toBe("us-catskills");
+      expect(view.label).toBe("The Catskills, New York");
+      expect(view.landmarks).toBeDefined();
+    }
+  });
+
+  it("resolves the San Francisco Bay Area's locales to the city view (Allie, Dec 19)", () => {
+    for (const key of [
+      "us-san-francisco",
+      "us-oakland",
+      "us-berkeley",
+      "us-sausalito",
+      "us-san-jose",
+      "us-palo-alto",
+    ]) {
+      const view = resolveSkyline(key);
+      expect(view.id).toBe("us-san-francisco");
+      expect(view.landmarks).toBeDefined();
+      // The city's key upgraded from the plain bars to the landmark view.
+      expect(view.silhouette).toEqual([]);
+    }
+  });
+
+  it("keeps unlisted cities on their own rows — region lists do not swallow them", () => {
+    // A Bay Area-adjacent key that is NOT in the region list keeps the
+    // fallback; the region match is an explicit list, not a prefix.
+    expect(resolveSkyline("us-sacramento").id).toBe("us-sacramento");
+    expect(resolveSkyline("us-santa-cruz")).toBe(BIG_SKY);
+  });
+
   it("keeps Big Sky wide open — no silhouette", () => {
     expect(BIG_SKY.silhouette).toEqual([]);
   });

@@ -14,6 +14,9 @@ export interface LandmarkPath {
   d: string;
   /** Render as a stroked line instead of a filled shape (cables). */
   stroke?: boolean;
+  /** Fill token override for filled paths — defaults to --sky-deep.
+   *  The Catskills' village lights use --gold, the stars' own token. */
+  fill?: string;
 }
 
 export interface Landmarks {
