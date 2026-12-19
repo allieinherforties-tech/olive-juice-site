@@ -36,11 +36,11 @@ export const SIGNUP = {
 export const WRITING = {
   title: "Write your thirteen wishes.",
   guidance:
-    "A nudge for each one: write it like it's already true, make it about you, and keep it concrete enough that you'd know it when it showed up.",
+    "A nudge for each one: write it like it's already true, make sure it's about you and not what you want others to do or change, and be specific enough that you'll know when it shows up.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the bowl",
   editNotice:
-    "Keep editing until the first fire on December 21. After that the bowl seals, and the wishing is done.",
+    "You can continue to edit the 13 wishes until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
   sealedConfirmation:
     "The bowl is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
   sealedConfirmationLateJoiner:
