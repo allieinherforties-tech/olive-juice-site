@@ -11,6 +11,8 @@
  */
 
 import { LANDMARKS, type Landmarks } from "./skylines";
+import { CATSKILLS } from "./skylines/catskills";
+import { SAN_FRANCISCO } from "./skylines/san-francisco";
 
 export interface Skyline {
   id: string;
@@ -114,16 +116,30 @@ export const SKYLINES: readonly Skyline[] = [
     silhouette: [],
     landmarks: LANDMARKS["us-wayland"],
   },
+  // The Catskills (Allie, Dec 19): the rustic mountain view — layered
+  // ridges, scattered pines, a hint of village lights. The canonical row;
+  // the region's villages key to it through REGION_VIEWS below.
+  {
+    id: "us-catskills",
+    label: "The Catskills, New York",
+    silhouette: [],
+    landmarks: CATSKILLS,
+  },
+  // San Francisco (Allie, Dec 19): the hills and their towers — Sutro
+  // Tower, the Transamerica pyramid, Coit Tower, the Bay Bridge. The
+  // city's own key upgrades from the plain bars to the landmark view;
+  // Bay Area locales key to it through REGION_VIEWS below.
+  {
+    id: "us-san-francisco",
+    label: "San Francisco",
+    silhouette: [],
+    landmarks: SAN_FRANCISCO,
+  },
   // The bar cities: unchanged catalog rows, plain-bar treatment.
   {
     id: "us-chicago",
     label: "Chicago",
     silhouette: [0.3, 0.42, 0.36, 0.55, 0.9, 0.78, 0.62, 0.44, 0.5, 0.26],
-  },
-  {
-    id: "us-san-francisco",
-    label: "San Francisco",
-    silhouette: [0.24, 0.36, 0.32, 0.28, 0.46, 0.4, 0.34, 0.3, 0.44, 0.22],
   },
   {
     id: "us-boston",
@@ -147,10 +163,91 @@ export const SKYLINES: readonly Skyline[] = [
   },
 ];
 
-/** Catalog lookup; anything unknown — including no key at all — gets Big Sky. */
+/** A region view: one skyline shared by many city keys. The geo resolver
+ *  emits one key per city ("us-woodstock"), never a region — so locales
+ *  that share a view are listed here explicitly, in the `country-city`
+ *  slug shape the resolver produces. */
+interface RegionView {
+  /** The canonical catalog row the locales resolve to. */
+  viewId: string;
+  /** The city keys that ride this view, canonical row included. */
+  locales: readonly string[];
+}
+
+/** The Catskills region (Allie, Dec 19): the villages of the western
+ *  Catskills and the Hudson Valley rim — the NY 124xx–128xx zip band —
+ *  plus the region's own canonical key. */
+const CATSKILLS_REGION: RegionView = {
+  viewId: "us-catskills",
+  locales: [
+    "us-catskills",
+    "us-woodstock",
+    "us-bearsville",
+    "us-phoenicia",
+    "us-shandaken",
+    "us-big-indian",
+    "us-pine-hill",
+    "us-fleischmanns",
+    "us-margaretville",
+    "us-andes",
+    "us-roxbury",
+    "us-hobart",
+    "us-stamford",
+    "us-prattsville",
+    "us-grand-gorge",
+    "us-tannersville",
+    "us-hunter",
+    "us-windham",
+    "us-catskill-village",
+    "us-saugerties",
+    "us-kingston",
+    "us-hurley",
+    "us-stone-ridge",
+    "us-new-paltz",
+    "us-rhinebeck",
+    "us-delhi",
+    "us-oneonta",
+    "us-cooperstown",
+    "us-lake-placid",
+    "us-saranac-lake",
+  ],
+};
+
+/** The San Francisco Bay Area (Allie, Dec 19): the city itself plus the
+ *  bay-shore and peninsula locales that share its view. */
+const SAN_FRANCISCO_REGION: RegionView = {
+  viewId: "us-san-francisco",
+  locales: [
+    "us-san-francisco",
+    "us-daly-city",
+    "us-oakland",
+    "us-berkeley",
+    "us-alameda",
+    "us-richmond",
+    "us-sausalito",
+    "us-mill-valley",
+    "us-san-rafael",
+    "us-san-mateo",
+    "us-palo-alto",
+    "us-mountain-view",
+    "us-sunnyvale",
+    "us-san-jose",
+    "us-santa-clara",
+  ],
+};
+
+const REGION_VIEWS: readonly RegionView[] = [CATSKILLS_REGION, SAN_FRANCISCO_REGION];
+
+/** Catalog lookup. Exact catalog ids match first; then a region view's
+ *  locales (many villages, one mountain view); anything else — including
+ *  no key at all — gets Big Sky. */
 export function resolveSkyline(cityKey: string | null | undefined): Skyline {
   if (!cityKey) return BIG_SKY;
-  return SKYLINES.find((s) => s.id === cityKey) ?? BIG_SKY;
+  const exact = SKYLINES.find((s) => s.id === cityKey);
+  if (exact) return exact;
+  const region = REGION_VIEWS.find((r) => r.locales.includes(cityKey));
+  if (region) return SKYLINES.find((s) => s.id === region.viewId) ?? BIG_SKY;
+  return BIG_SKY;
 }
 
 /** IP-derived geo headers as Vercel sets them (edge-resolved from the IP). */

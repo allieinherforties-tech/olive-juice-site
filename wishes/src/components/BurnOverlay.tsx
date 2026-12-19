@@ -21,13 +21,13 @@ interface BurnOverlayProps {
   /** Skip control per the blueprint ("friends who want to skip tap once");
    *  not a Copy Deck row — flagged in the PR. */
   skipLabel?: string | null;
-  /** The participant's pick, lifted from the scene: when true during the
-   *  `pick` phase, the chosen slip rises to the lit match and the burn
-   *  begins. One continuous gesture — the match struck in the opener is
-   *  the match that lights the slip. */
+  /** The participant's pick, lifted from the scene: the tap starts the
+   *  whole gesture — the match strikes for the wish they chose, then the
+   *  slip rises to it and the burn begins. One continuous gesture. */
   picked: boolean;
-  /** Called when the machine reaches `pick`: the opener is done, the jar
-   *  arms (the scene's labeled tap targets go live). */
+  /** Called when the machine reaches `pick`: the jar arms (the scene's
+   *  labeled tap targets go live). The machine OPENS in `pick` — the jar
+   *  is armed from arrival — so this fires on mount. */
   onPicking: () => void;
 }
 
@@ -61,22 +61,34 @@ const SPARKS = Array.from({ length: 16 }, (_, i) => ({
   size: 3 + ((i * 7) % 4),
 }));
 
+/** The ignition poof (Allie, rework round 7: "more poof when the wish
+ *  ignites"): a billow of hot flare puffs bursting from the catch point
+ *  the instant the slip touches the flame — bigger and slower than the
+ *  embers, so the moment reads as a soft explosion before the waft.
+ *  Deterministic, like every particle here. */
+const POOF = Array.from({ length: 10 }, (_, i) => ({
+  angle: -168 + i * 37 + (i % 3) * 11, // a full ring, biased upward
+  dist: 26 + ((i * 23) % 46),
+  delay: (i % 4) * 70,
+  size: 14 + ((i * 13) % 18),
+}));
+
 /** Where in the arc the slip touches the flame and catches. The CSS
  *  keyframes and this timeout must agree — it swaps in the char edge. */
 const CATCH_AT = 0.74;
 
 /** Where in the strike phase the head's drag across the striker ends and
  *  the phosphorus flares into the spark burst. Mirrored by the keyframes
- *  (the .matchOpener drag lands at 43%) and the .burst's delays. */
+ *  (the .matchStrike drag lands at 43%) and the .burst's delays. */
 const STRIKE_AT = 0.43;
 
 /**
- * The nightly burn, in Allie's order (Dec 19): strike → pick → folded →
- * burning → smoke → star. The strike is the opening act — the match bursts
- * into sparks on its own, no hands — then the pick waits for the
- * participant, then the lit match carries to the slip and it burns. The
- * star is terminal — the overlay unmounts after onComplete and there is no
- * replay path.
+ * The nightly burn, in Allie's corrected order (Dec 19, rework round):
+ * pick → strike → folded → burning → smoke → star. The participant picks
+ * a wish first — the match waits unlit beside the matchbox — then the
+ * strike plays for that wish, fluid and elegant, and the lit match
+ * carries into the burn. The star is terminal — the overlay unmounts
+ * after onComplete and there is no replay path.
  */
 export default function BurnOverlay({
   onComplete,
@@ -87,8 +99,7 @@ export default function BurnOverlay({
 }: BurnOverlayProps) {
   const [phase, setPhase] = useState<BurnPhase>(initialBurnPhase);
   /** The head has dragged across the striker: the phosphorus flares into
-   *  the spark burst, then the flame settles on the head — the one-flame
-   *  rule's ignition moment, moved to the opener. */
+   *  the spark burst, then the flame settles on the head. */
   const [struck, setStruck] = useState(false);
   /** The slip has touched the flame: char edge, ignition flash, flare,
    *  embers — the magical incineration begins here. */
@@ -98,9 +109,10 @@ export default function BurnOverlay({
 
   // The pick event, resolved in render (the lint-clean shape of an effect
   // here): the participant has tapped a wish during the waiting phase —
-  // the slip rises to the lit match. Converges: `folded` leaves this branch.
+  // the strike plays for the wish they chose. Converges: `strike` leaves
+  // this branch.
   if (phase === "pick" && picked) {
-    setPhase("folded");
+    setPhase("strike");
   }
 
   useEffect(() => {
@@ -138,7 +150,6 @@ export default function BurnOverlay({
     const t = setTimeout(() => setStruck(true), Math.round(duration * STRIKE_AT));
     return () => clearTimeout(t);
   }, [phase]);
-
   // The catch beat inside the burning phase: when the slip's arc reaches
   // the flame (CATCH_AT, mirrored by the keyframes), the incineration
   // starts — ignition flash, char edge, flare, embers. Only ever set true:
@@ -151,7 +162,8 @@ export default function BurnOverlay({
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Reaching `pick` arms the scene: the jar's tap targets go live.
+  // Reaching `pick` arms the scene: the jar's tap targets go live. The
+  // machine OPENS in `pick` — the jar is armed from arrival.
   useEffect(() => {
     if (phase === "pick") onPicking();
   }, [phase, onPicking]);
@@ -207,12 +219,31 @@ export default function BurnOverlay({
     [],
   );
 
+  const poof = useMemo(
+    () =>
+      POOF.map((p, i) => (
+        <span
+          key={i}
+          className={styles.poofPuff}
+          style={
+            {
+              animationDelay: `${p.delay}ms`,
+              "--poof-angle": `${p.angle}deg`,
+              "--poof-dist": `${p.dist}px`,
+              "--poof-size": `${p.size}px`,
+            } as React.CSSProperties
+          }
+        />
+      )),
+    [],
+  );
+
   /** Announced text per phase — the animation itself is decorative. The
    *  strike keeps the match line, the pick keeps the folded line: no new
    *  announcements beyond the flow this reorder replaces. */
   const phaseText = {
-    strike: "A match strikes.",
     pick: "The wish is folded in the flame’s path.",
+    strike: "A match strikes.",
     folded: "The wish is folded in the flame’s path.",
     burning: "The wish is burning.",
     smoke: "The wish has burned; the smoke is rising.",
@@ -262,18 +293,19 @@ export default function BurnOverlay({
           ✦
         </span>
       ) : null}
-        {/* The match: one match for the whole gesture. It drifts in and
-            strikes itself across the box's striker (strike), hovers lit
-            over the jar while the participant picks (pick), sweeps to the
-            candle as the slip rises (folded), then rides out with the
-            smoke (burning) — the hand that lit the fire, seen leaving. */}
+        {/* The match: one match for the whole gesture. It waits unlit
+            beside the box while the participant picks (pick), then — for
+            the wish they chose — drifts in, strikes itself across the
+            box's striker, and lifts lit (strike), sweeps to the candle as
+            the slip rises (folded), then rides out with the smoke
+            (burning) — the hand that lit the fire, seen leaving. */}
         {phase !== "smoke" && phase !== "star" ? (
           <div
             className={`${styles.match} ${struck ? styles.matchStruck : ""} ${
-              phase === "strike"
-                ? styles.matchOpener
-                : phase === "pick"
-                  ? styles.matchWaiting
+              phase === "pick"
+                ? styles.matchWaiting
+                : phase === "strike"
+                  ? styles.matchStrike
                   : phase === "folded"
                     ? styles.matchToWick
                     : styles.matchRide
@@ -299,6 +331,12 @@ export default function BurnOverlay({
             {sparks}
           </div>
         ) : null}
+      {/* The ignition poof: the billow of hot flare that bursts from the
+          catch point the instant the slip lights — the "more poof" beat,
+          a soft explosion before the embers ride the waft. */}
+      {phase === "burning" && caught ? (
+        <div className={styles.poof} aria-hidden="true">{poof}</div>
+      ) : null}
       {/* The carrier: the wish's last light, leaving the smoke column's
           top for the star's exact spot (the scene keeps it after
           onComplete). It launches as the column climbs and lands just

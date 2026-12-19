@@ -62,8 +62,10 @@ export default function RitualApp({
   // WishStore; a 401 load lands on the welcome/fallback flow.
   const store = useMemo(() => new ApiRitualStore(), []);
   const { state, ready, update } = useRitualStore(store);
-  /** The opener has played: the machine is in `pick`, the jar is armed. */
-  const [pickReady, setPickReady] = useState(false);
+  /** The jar is armed from arrival: the machine OPENS in `pick` (Allie's
+   *  corrected order — the participant picks first, then the strike
+   *  plays for the wish they chose). */
+  const [pickReady, setPickReady] = useState(true);
   /** The participant picked a wish — the burn gesture begins. */
   const [picked, setPicked] = useState(false);
   /** True between folding the jar and the first completed burn. */

@@ -1,17 +1,17 @@
 /**
- * The burn state machine: strike → pick → folded → burning → smoke → star.
+ * The burn state machine: pick → strike → folded → burning → smoke → star.
  *
- * The strike is the opening act, standalone (Allie, Dec 19: "The point is
- * the spark. Show the spark. Then have the user pick a wish. Then show that
- * wish burn."): the match drifts to the box on the sill and bursts into
- * sparks on its own — no hands — and only then does the pick arm. `pick`
- * waits for the participant (no timer); every other phase advances on the
- * clock. `star` is terminal — there is no replay path, by product rule: a
- * burned wish is never shown again, so the animation can never run backward
- * or repeat.
+ * Allie's corrected order (Dec 19, rework round: "I was wrong about the
+ * order. Pick a wish. Strike sequence."): the participant chooses a wish
+ * first — the match waits, unlit, beside the matchbox — and the strike
+ * plays for the wish they chose, flowing into the burn as one gesture.
+ * `pick` waits for the participant (no timer); every other phase advances
+ * on the clock. `star` is terminal — there is no replay path, by product
+ * rule: a burned wish is never shown again, so the animation can never
+ * run backward or repeat.
  */
 
-export type BurnPhase = "strike" | "pick" | "folded" | "burning" | "smoke" | "star";
+export type BurnPhase = "pick" | "strike" | "folded" | "burning" | "smoke" | "star";
 
 /** Phase durations in ms. `pick` has none: it ends when the participant
  *  taps a wish, never on the clock. The whole arc lands under a minute. */
@@ -24,7 +24,7 @@ export const PHASE_MS: Record<Exclude<BurnPhase, "pick">, number> = {
 };
 
 export function initialBurnPhase(): BurnPhase {
-  return "strike";
+  return "pick";
 }
 
 /** Advance one phase. `star` is terminal: advancing past it returns `star`.
@@ -32,9 +32,9 @@ export function initialBurnPhase(): BurnPhase {
  *  the participant's tap, not a timer. */
 export function advanceBurnPhase(phase: BurnPhase): BurnPhase {
   switch (phase) {
-    case "strike":
-      return "pick";
     case "pick":
+      return "strike";
+    case "strike":
       return "folded";
     case "folded":
       return "burning";
@@ -47,8 +47,8 @@ export function advanceBurnPhase(phase: BurnPhase): BurnPhase {
   }
 }
 
-/** The machine's one waiting phase: the opener has played, the jar is
- *  armed, and the clock holds until the participant picks. */
+/** The machine's one waiting phase: the jar is armed from arrival and the
+ *  clock holds until the participant picks. */
 export function isPickPhase(phase: BurnPhase): boolean {
   return phase === "pick";
 }

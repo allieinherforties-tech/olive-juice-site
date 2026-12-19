@@ -16,19 +16,26 @@ export const TAP_BURN_LABEL = "Burn tonight's wish";
 const SLIP_TONES = ["#f5f2ec", "#efe9dd", "#e9e1d3", "#f2ede4"] as const;
 
 /**
- * Deterministic per-slip variation (review finding 2): a tilt in ±7°,
- * a sink in ±3px, and one of four warm paper tones. Index-derived —
- * never Math.random — so server and client render the same slips and
- * hydration never drifts.
+ * Deterministic per-slip variation — the tumbled look of the approved
+ * mock (art_3lO8fouR, Allie rework round 3: "the wishes are mixed up and
+ * naturally in there"): a wide tilt in ±24°, a sink in ±10px, a size in
+ * 0.8–1.15×, and one of four warm paper tones. Index-derived — never
+ * Math.random — so server and client render the same slips and hydration
+ * never drifts.
  */
 export function slipVariation(i: number): {
   tilt: number;
   sink: number;
+  scale: number;
   tone: string;
 } {
   return {
-    tilt: ((i * 47) % 15) - 7, // coprime with 15: cycles −7..+7
-    sink: ((i * 31) % 7) - 3, // coprime with 7: cycles −3..+3
+    tilt: ((i * 47) % 49) - 24, // coprime with 49: cycles −24..+24
+    sink: ((i * 31) % 21) - 10, // coprime with 21: cycles −10..+10
+    // Two-decimal rounding keeps the scale honest (0.8 + 7*0.05 is
+    // 1.1500000000000001 in IEEE floats — the style attribute must not
+    // carry that tail).
+    scale: Math.round((0.8 + ((i * 17) % 8) * 0.05) * 100) / 100, // 0.8×..1.15×
     tone: SLIP_TONES[i % SLIP_TONES.length],
   };
 }
@@ -126,7 +133,7 @@ export default function WindowsillScene({
                   strokeWidth="1.5"
                 />
               ) : (
-                <path key={i} d={path.d} fill="var(--sky-deep)" />
+                <path key={i} d={path.d} fill={path.fill ?? "var(--sky-deep)"} />
               ),
             )}
           </svg>
@@ -153,16 +160,12 @@ export default function WindowsillScene({
           className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
           aria-hidden="true"
         >
-          {/* The embossed glass script of the approved mock (art_3lO8fouR):
-              decorative letterforms in the glass, part of the jar. */}
-          <span className={styles.jarMark} />
           {Array.from({ length: foldedCount }, (_, i) => {
             // Hand-varied, deterministic per slip (no Math.random — the
-            // server and client must render the same slips): a tilt in
-            // ±7°, a sink in ±3px, one of four warm paper tones. Review
-            // finding 2: identical flat chips read as a keyboard, not a
-            // jar of folded paper.
-            const { tilt, sink, tone } = slipVariation(i);
+            // server and client must render the same slips): the tumbled
+            // pile of the approved mock — a wide tilt, a sink, a size,
+            // one of four warm paper tones. Allie rework round 3.
+            const { tilt, sink, scale, tone } = slipVariation(i);
             return (
               <span
                 key={i}
@@ -174,6 +177,7 @@ export default function WindowsillScene({
                     ...(settling ? { "--i": i } : null),
                     "--tilt": `${tilt}deg`,
                     "--sink": `${sink}px`,
+                    "--slip-scale": scale,
                     "--paper-tone": tone,
                   } as React.CSSProperties
                 }

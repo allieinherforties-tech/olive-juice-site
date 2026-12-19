@@ -137,30 +137,24 @@ describe("walkthrough burn stage (review finding 4)", () => {
     vi.useRealTimers();
   });
 
-  it("plays the strike first, arms the pick, then burns to the held star", async () => {
+  it("arms the pick on arrival, strikes after the pick, then burns to the held star", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={nightlyBurn} />);
 
-    // Allie's order: the strike is the opening act — the jar is NOT armed
-    // while it plays. The pick must not exist before the spark has.
+    // Allie's corrected order: the jar is armed from arrival — the pick
+    // is the first act, before any fire.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
 
-    // The strike ends (3.2s); the machine reaches the pick and arms the jar.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(2600);
-    });
-    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
+    // The pick lands: the strike plays for the chosen wish (3.2s), then
+    // folded (1.5s) + burning (4.5s) + smoke (3.5s) land the star.
+    // Advance in chunks: one giant step can skip the timeouts scheduled
+    // mid-advance by the phase-effect re-renders.
     fireEvent.click(pick);
-
-    // Pick → folded (1.5s) + burning (4.5s) + smoke (3.5s) land the star.
-    // onComplete fires at star entry — the live hold's beat. Advance in
-    // chunks: one giant step can skip the timeouts scheduled mid-advance
-    // by the phase-effect re-renders.
     for (let tick = 0; tick < 9; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_000);
@@ -175,29 +169,52 @@ describe("walkthrough burn stage (review finding 4)", () => {
     expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
 
     // Continue ends the hold; the stage is replayable again (a fresh
-    // opener mounts and the strike plays again).
+    // overlay mounts, armed, waiting for the pick).
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(3400);
-    });
     expect(screen.getByRole("button", { name: TAP_BURN_LABEL })).toBeTruthy();
   });
 
-  it("the strike-opener stage pins the opening act — the pick never arms", async () => {
+  it("keeps the skyline picker usable over the mounted burn scene (rework round 4)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    if (!nightlyBurn || !nightlyBurn.available) throw new Error("stage missing");
+    render(<WalkthroughScreen stage={nightlyBurn} />);
+
+    // The bug Allie hit at 375px: with the burn scene mounted, the
+    // "Not my view" trigger was unreachable behind the tap-to-burn hit
+    // area and the overlay sheet. The trigger must be clickable with the
+    // scene mounted, and the open dialog must reach its options.
+    fireEvent.click(screen.getByRole("button", { name: "Not my view" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeTruthy();
+
+    // Choosing a view applies it: the window's aria-label carries the
+    // skyline label, and the picker closes.
+    fireEvent.click(screen.getByRole("button", { name: /Chicago/ }));
+    await screen.findByRole("img", { name: /view of Chicago/ });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("the strike-opener stage auto-picks and pins the strike", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const opener = findWalkthroughStage("strike-opener");
     if (!opener || !opener.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={opener} />);
 
-    // Long past the strike's clock: the opener has played and the frame
-    // holds — no pick, no burn, no skip into the flow.
+    // The stage auto-picks on mount: the strike plays on arrival and
+    // flows into the burn — the pinned frame is the gesture itself.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(10_000);
+      await vi.advanceTimersByTimeAsync(1000);
     });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
-    expect(screen.queryByText(NIGHTLY.postBurnLine)).toBeNull();
+    // The strike is mid-flight (the machine left `pick` without a tap).
+    // The burn completes to the held star, as nightly-burn does.
+    for (let tick = 0; tick < 9; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+    }
+    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
   });
 });
 

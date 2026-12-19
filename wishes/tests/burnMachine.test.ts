@@ -9,13 +9,13 @@ import {
 } from "@/lib/burnMachine";
 
 describe("burn state machine", () => {
-  it("starts with the strike — the opener is the opening act", () => {
-    expect(initialBurnPhase()).toBe("strike");
+  it("starts with the pick — the participant chooses before any fire", () => {
+    expect(initialBurnPhase()).toBe("pick");
   });
 
-  it("walks strike → pick → folded → burning → smoke → star", () => {
-    expect(advanceBurnPhase("strike")).toBe("pick");
-    expect(advanceBurnPhase("pick")).toBe("folded");
+  it("walks pick → strike → folded → burning → smoke → star", () => {
+    expect(advanceBurnPhase("pick")).toBe("strike");
+    expect(advanceBurnPhase("strike")).toBe("folded");
     expect(advanceBurnPhase("folded")).toBe("burning");
     expect(advanceBurnPhase("burning")).toBe("smoke");
     expect(advanceBurnPhase("smoke")).toBe("star");
@@ -41,7 +41,7 @@ describe("burn state machine", () => {
   });
 
   it("no earlier phase is terminal", () => {
-    for (const phase of ["strike", "pick", "folded", "burning", "smoke"] as const) {
+    for (const phase of ["pick", "strike", "folded", "burning", "smoke"] as const) {
       expect(isBurnTerminal(phase)).toBe(false);
     }
   });

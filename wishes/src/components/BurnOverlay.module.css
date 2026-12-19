@@ -12,14 +12,6 @@
   inset: 0;
   pointer-events: none; /* the scene behind stays interactive; skip re-enables */
   z-index: 6; /* above the jar's glass edge, so the burn is never occluded */
-  /* The pick pose — where the lit match hovers while the participant
-     chooses a wish: above the slip pile, just left of center, independent
-     of where the candle sits (the candle-x var shifts with the viewport). */
-  --pick-pose: translate(
-      calc(-1 * var(--candle-x, -204px) + 1px),
-      -90px
-    )
-    rotate(16deg);
 }
 
 /* — The candle: the ritual's fire, on the sill beside the jar — */
@@ -106,9 +98,10 @@
   }
 }
 
-/* — The matchbox: the striker the opener drags across, on the sill
-   between the candle and the jar. Staging like the candle — it mounts
-   with the overlay and fades once the flame's work is done. — */
+/* — The matchbox: the striker the match drags across, on the sill
+   between the candle and the jar. Warm brass (Allie, rework round 8):
+   a metallic gold casing that sits in the scene's candlelight palette —
+   a lit top bevel, a soft vertical sheen, a shadowed underside. — */
 
 .matchbox {
   position: absolute;
@@ -116,10 +109,23 @@
   top: 50px; /* base on the sill line, beside the candle */
   width: 58px;
   height: 30px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #4a3626 0%, #38281a 60%, #241a10 100%);
-  border: 1px solid rgba(216, 220, 224, 0.28);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  background:
+    /* the sheen: a soft vertical highlight, like polished metal */
+    linear-gradient(
+      100deg,
+      rgba(255, 244, 214, 0.34) 8%,
+      rgba(255, 244, 214, 0.08) 26%,
+      rgba(120, 84, 30, 0.12) 55%,
+      rgba(255, 236, 170, 0.22) 82%
+    ),
+    /* the brass itself: warm gold, darkening to the base */
+    linear-gradient(180deg, #d9a94e 0%, #b4832f 45%, #7c5a1e 100%);
+  border: 1px solid rgba(255, 236, 170, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.55),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+    0 3px 10px rgba(0, 0, 0, 0.5);
 }
 
 /* The striker: the dark, gritty side the head scrapes. */
@@ -158,13 +164,15 @@
   opacity: 0;
 }
 
-/* The opener: the match drifts in on its own (no hands), plants its head
-   at the striker's edge, drags across in one quick scrape — the spark
-   burst fires at 43% (STRIKE_AT, mirrored by the JS beat) — the flame
-   catches and settles, and the match lifts to hover over the jar, where
-   the pick waits. */
-.matchOpener {
-  animation: match-strike 3.2s cubic-bezier(0.3, 0, 0.4, 1) 0.1s forwards;
+/* The strike (Allie, rework round 5: "too choppy — everything needs to
+   be more fluid"): one continuous gesture on a single eased curve — the
+   match drifts in from off-screen, settles its head at the striker's
+   edge, drags across in a quickening scrape, presses as the phosphorus
+   flares (STRIKE_AT, mirrored by the JS beat), and lifts lit to the
+   candle. No holds, no hops: every keyframe eases into the next, and
+   the whole arc rides one long cubic-bezier so nothing snaps. */
+.matchStrike {
+  animation: match-strike 3.2s cubic-bezier(0.37, 0.01, 0.28, 1) 0.1s forwards;
 }
 
 @keyframes match-strike {
@@ -172,30 +180,31 @@
     opacity: 0;
     transform: translate(260px, 110px) rotate(60deg);
   }
-  18% {
+  22% {
     opacity: 1;
-    transform: translate(190px, 70px) rotate(130deg); /* the drift in */
+    transform: translate(150px, 62px) rotate(128deg); /* the drift eases in */
   }
-  34% {
-    transform: translate(102px, 35px) rotate(200deg); /* head plants at the strip's end */
+  38% {
+    transform: translate(96px, 36px) rotate(186deg); /* the head settles onto the strip */
   }
   43% {
-    transform: translate(57px, 35px) rotate(200deg); /* the quick drag — sparks */
+    transform: translate(57px, 35px) rotate(200deg); /* the quickening drag — sparks */
   }
-  60% {
-    transform: translate(55px, 34px) rotate(202deg); /* the press; flame settles */
+  58% {
+    transform: translate(54px, 33px) rotate(203deg); /* the press, easing out */
   }
-  82% {
-    transform: translate(10px, -15px) rotate(180deg); /* lifting off the box */
+  80% {
+    transform: translate(8px, -16px) rotate(178deg); /* lifting off the box */
   }
   100% {
     opacity: 1;
-    transform: var(--pick-pose); /* hanging over the jar — the pick */
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, lit */
   }
 }
 
-/* The pick: the lit match hangs over the jar, breathing — the machine
-   holds here until the participant taps a wish. */
+/* The pick: the match waits UNLIT beside the matchbox — the strike has
+   not happened yet (Allie's corrected order: pick first, then strike).
+   The machine holds here until the participant taps a wish. */
 .matchWaiting {
   opacity: 1;
   animation: match-wait 2.6s ease-in-out infinite alternate;
@@ -205,19 +214,16 @@
   0%,
   100% {
     opacity: 1;
-    transform: var(--pick-pose);
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick, unlit */
   }
   50% {
-    transform: translate(
-        calc(-1 * var(--candle-x, -204px) + 1px),
-        -98px
-      )
-      rotate(13deg);
+    transform: translate(-2px, -3px) rotate(-1.5deg); /* a quiet breath */
   }
 }
 
-/* The pick lands: the match sweeps back to the candle as the slip rises
-   to meet it — one continuous gesture, already lit. */
+/* The pick lands: the match — lit by the strike that just played for
+   this wish — sweeps from the box to the candle as the slip rises to
+   meet it. One continuous gesture. */
 .matchToWick {
   animation: match-to-wick 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
 }
@@ -225,7 +231,10 @@
 @keyframes match-to-wick {
   0% {
     opacity: 1;
-    transform: var(--pick-pose);
+    transform: translate(0, 0) rotate(0deg); /* seated at the wick */
+  }
+  40% {
+    transform: translate(24px, -26px) rotate(38deg); /* the lift, easing in */
   }
   100% {
     opacity: 1;
@@ -294,9 +303,10 @@
   }
 }
 
-/* — The spark burst: the hero of the opener. Twelve deterministic sparks
-   fan off the striker where the drag ends, gold-orange against the dark
-   sky; the glow that remains after they die is the flame settling. — */
+/* — The spark burst: the hero of the strike. Sixteen deterministic
+   sparks fan off the striker where the drag ends, gold-orange against
+   the dark sky; the glow that remains after they die is the flame
+   settling. — */
 
 .burst {
   position: absolute;
@@ -527,6 +537,53 @@
   }
   100% {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+/* — The ignition poof (Allie, rework round 7: "more poof when the wish
+   ignites"): a billow of hot flare puffs bursting from the catch point
+   the instant the slip lights — a soft explosion, bigger and slower
+   than the embers, that swells and fades before the waft settles. — */
+
+.poof {
+  position: absolute;
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
+  top: -6px; /* the catch point, where the slip touches the flame */
+  width: 0;
+  height: 0;
+}
+
+.poofPuff {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--poof-size, 20px);
+  height: var(--poof-size, 20px);
+  margin: calc(var(--poof-size, 20px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 243, 196, 0.95) 0%,
+    rgba(246, 121, 7, 0.6) 45%,
+    transparent 72%
+  );
+  box-shadow: 0 0 18px rgba(246, 121, 7, 0.7);
+  opacity: 0;
+  animation: poof-billow 1.3s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+
+@keyframes poof-billow {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--poof-angle, 0deg)) translate(4px, 0) scale(0.3);
+  }
+  22% {
+    opacity: 0.95; /* the burst: the flare swells fast */
+    transform: rotate(var(--poof-angle, 0deg)) translate(calc(var(--poof-dist, 30px) * 0.55), 0) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--poof-angle, 0deg)) translate(var(--poof-dist, 30px), 0) scale(0.5);
   }
 }
 
@@ -810,9 +867,9 @@
     animation-duration: 0.8s; /* the wish leans in, gently */
   }
 
-  /* The opener: no drift, no drag, no burst — the match stands lit at
+  /* The strike: no drift, no drag, no burst — the match stands lit at
      the wick, and the spark burst is a brief glow frame at the striker. */
-  .matchOpener,
+  .matchStrike,
   .matchWaiting,
   .matchToWick {
     animation: none;
@@ -840,6 +897,10 @@
 
   .ember {
     display: none; /* no ember ride */
+  }
+
+  .poofPuff {
+    display: none; /* no poof billow — the crossfade carries the beat */
   }
 
   .puff {

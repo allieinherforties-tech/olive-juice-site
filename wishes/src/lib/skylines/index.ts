@@ -10,6 +10,8 @@ import { SACRAMENTO } from "./sacramento";
 import { ADELAIDE } from "./adelaide";
 import { SARASOTA } from "./sarasota";
 import { WAYLAND } from "./wayland";
+import { CATSKILLS } from "./catskills";
+import { SAN_FRANCISCO } from "./san-francisco";
 
 export type { Landmarks, LandmarkPath } from "./types";
 export { LANDMARK_VIEWBOX } from "./types";
@@ -31,6 +33,8 @@ export const LANDMARKS: Record<string, Landmarks> = {
   "au-adelaide": ADELAIDE,
   "us-sarasota": SARASOTA,
   "us-wayland": WAYLAND,
+  "us-catskills": CATSKILLS,
+  "us-san-francisco": SAN_FRANCISCO,
 };
 
 export function landmarksFor(cityKey: string): Landmarks | undefined {

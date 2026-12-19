@@ -11,7 +11,8 @@ import { SKYLINES } from "@/lib/skyline";
  * registered by catalog id and rendered as an SVG layer by the scene.
  */
 
-/** Every catalog id that must carry a landmark view (the eleven OD-3 rows). */
+/** Every catalog id that must carry a landmark view (the eleven OD-3 rows
+ *  plus the Catskills and San Francisco views Allie added Dec 19). */
 const LANDMARK_CATALOG_IDS = [
   "us-new-york",
   "us-new-york-brooklyn",
@@ -24,12 +25,13 @@ const LANDMARK_CATALOG_IDS = [
   "au-adelaide",
   "us-sarasota",
   "us-wayland",
+  "us-catskills",
+  "us-san-francisco",
 ] as const;
 
 /** The bar cities: real resolved keys that keep the plain-bar treatment. */
 const BAR_CATALOG_IDS = [
   "us-chicago",
-  "us-san-francisco",
   "us-boston",
   "us-seattle",
   "us-denver",
@@ -37,7 +39,7 @@ const BAR_CATALOG_IDS = [
 ] as const;
 
 describe("landmark registry", () => {
-  it("registers all eleven OD-3 views", () => {
+  it("registers all thirteen landmark views", () => {
     for (const id of LANDMARK_CATALOG_IDS) {
       const landmarks = landmarksFor(id);
       expect(landmarks, `missing landmark file for ${id}`).toBeDefined();
@@ -71,22 +73,35 @@ describe("landmark registry", () => {
     }
   });
 
-  it("marks stroke paths only for cables and hangers", () => {
+  it("marks stroke paths only for cables, hangers, and bridges", () => {
     // Filled paths are the mass; stroke paths are lines. Both kinds must
     // exist in the bridge views, and only there.
-    for (const id of ["us-new-york-brooklyn", "us-sacramento"]) {
+    for (const id of ["us-new-york-brooklyn", "us-sacramento", "us-san-francisco"]) {
       const landmarks = landmarksFor(id)!;
       expect(landmarks.paths.some((p) => p.stroke)).toBe(true);
       expect(landmarks.paths.some((p) => !p.stroke)).toBe(true);
     }
-    for (const id of ["us-new-york", "us-madison", "us-wayland"]) {
+    for (const id of ["us-new-york", "us-madison", "us-wayland", "us-catskills"]) {
       expect(landmarksFor(id)!.paths.some((p) => p.stroke)).toBe(false);
+    }
+  });
+
+  it("keeps the Catskills' village lights on the gold token, the mass on sky-deep", () => {
+    // Allie's rustic view: the only fill override in the catalog — the
+    // hint of village lights shares the stars' own token.
+    const catskills = landmarksFor("us-catskills")!;
+    const fills = catskills.paths.map((p) => p.fill ?? "var(--sky-deep)");
+    expect(fills.some((f) => f === "var(--gold)")).toBe(true);
+    expect(fills.every((f) => f === "var(--gold)")).toBe(false);
+    // Every other landmark view rides the default fill only.
+    for (const id of ["us-new-york", "us-wayland", "us-san-francisco"]) {
+      expect(landmarksFor(id)!.paths.every((p) => p.fill === undefined)).toBe(true);
     }
   });
 });
 
 describe("skyline catalog integration", () => {
-  it("wires the eleven landmark views into catalog rows", () => {
+  it("wires the thirteen landmark views into catalog rows", () => {
     for (const id of LANDMARK_CATALOG_IDS) {
       const row = SKYLINES.find((s) => s.id === id);
       expect(row, `catalog row missing for ${id}`).toBeDefined();
@@ -96,7 +111,7 @@ describe("skyline catalog integration", () => {
     }
   });
 
-  it("leaves the six bar cities as plain-bar rows", () => {
+  it("leaves the five remaining bar cities as plain-bar rows", () => {
     for (const id of BAR_CATALOG_IDS) {
       const row = SKYLINES.find((s) => s.id === id);
       expect(row).toBeDefined();

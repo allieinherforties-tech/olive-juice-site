@@ -137,14 +137,14 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   },
   {
     id: "nightly-burn",
-    title: "Nightly burn — strike → pick → star",
-    note: "Allie's order, whole: the match strikes itself alight on the box (the spark is the hero), the jar arms for the pick, then the chosen slip burns to its star. Open and watch — the strike plays alone, then the pick waits for you.",
+    title: "Nightly burn — pick → strike → star",
+    note: "Allie's corrected order, whole: the jar arms on arrival and waits for the pick, the match then strikes itself alight on the brass box (fluid, one gesture — the spark is the hero), and the chosen slip burns to its star. Open and pick — the strike plays for the wish you chose.",
     available: true,
   },
   {
     id: "strike-opener",
-    title: "Nightly burn — the strike opener",
-    note: "The opening act pinned: the match drifts to the box on the sill, drags across the striker, and bursts into gold sparks — then hangs lit over the jar. The pick never arms here; nightly-burn continues into it.",
+    title: "Nightly burn — the strike, pinned",
+    note: "The strike alone for review: the stage auto-picks on mount, so the fluid gesture plays on arrival — the drift in, the quickening scrape across the brass striker, the gold spark burst, the settle — then flows into the burn.",
     available: true,
   },
   {
