@@ -107,7 +107,7 @@ export default function WindowsillScene({
           <svg
             className={styles.landmarks}
             viewBox={`0 0 ${LANDMARK_VIEWBOX.width} ${LANDMARK_VIEWBOX.height}`}
-            preserveAspectRatio="xMidYMax slice"
+            preserveAspectRatio="none"
             aria-hidden="true"
           >
             {skyline.landmarks.paths.map((path, i) =>
