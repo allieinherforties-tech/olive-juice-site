@@ -103,8 +103,12 @@ export class PostgresWishStore implements WishStore {
       [email],
     );
     if (existing.rows[0]) return existing.rows[0].id;
+    // Explicit id: Supabase's real auth.users has no default on it (GoTrue
+    // mints the uuid), so an insert without one fails there with 23502 —
+    // the local shim's gen_random_uuid() default hides exactly that.
     const inserted = await this.pool.query<{ id: string }>(
-      `insert into auth.users (email) values ($1)
+      `insert into auth.users (id, email)
+       values (gen_random_uuid(), $1)
        on conflict do nothing
        returning id`,
       [email],

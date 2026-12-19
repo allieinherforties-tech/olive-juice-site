@@ -96,6 +96,12 @@ export async function POST(request: Request): Promise<NextResponse> {
       text: rendered.text,
     });
     return NextResponse.json({ sent: true });
+  } catch (error) {
+    // A store failure (DB hiccup, Supabase blip) must not escape as a raw
+    // 500 with no JSON body — the welcome screen keys its inline alert off
+    // the non-ok status. Log the real cause; return the failure shape.
+    console.error("Signup failed", error);
+    return NextResponse.json({ error: SIGNUP.emailLabel }, { status: 500 });
   } finally {
     await store.close();
   }
