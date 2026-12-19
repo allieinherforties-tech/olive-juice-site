@@ -140,6 +140,8 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       );
     case "post-burn":
       return <PostBurnStage />;
+    case "post-burn-final-night":
+      return <PostBurnStage finalNight />;
     case "catch-up-one":
       return (
         <BurnStage
@@ -199,13 +201,15 @@ function SealedStage() {
 }
 
 /** One star up, the post-burn moment held on screen, the remaining count
- *  ticked down — mirrors RitualApp's post-burn hold. */
-function PostBurnStage() {
+ *  ticked down — mirrors RitualApp's post-burn hold. The final-night
+ *  variant shows the last burn done: the keeper alone in the bowl, so the
+ *  remaining line reads Moreno's count-of-one sentence. */
+function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
   const [cityKey, setCityKey] = useState<string | null>(null);
   return (
     <WindowsillScene
-      burnedCount={1}
-      foldedCount={11}
+      burnedCount={finalNight ? BURN_NIGHTS : 1}
+      foldedCount={finalNight ? 1 : 11}
       skyline={resolveSkyline(cityKey)}
       onCityPick={setCityKey}
     >
@@ -213,7 +217,9 @@ function PostBurnStage() {
       <button type="button" className="btn-quiet">
         {POST_BURN_CONTINUE}
       </button>
-      <p className="remaining">{remainingLine(BURN_NIGHTS - 1)}</p>
+      <p className="remaining">
+        {remainingLine(finalNight ? 1 : BURN_NIGHTS - 1)}
+      </p>
     </WindowsillScene>
   );
 }

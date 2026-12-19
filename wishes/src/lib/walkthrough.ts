@@ -47,6 +47,7 @@ export type RenderableStageId =
   | "sealed"
   | "nightly-burn"
   | "post-burn"
+  | "post-burn-final-night"
   | "catch-up-one"
   | "catch-up-several"
   | "magic-link-request"
@@ -115,6 +116,12 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
     id: "post-burn",
     title: "Post-burn state",
     note: "One star up, the remaining count ticked down.",
+    available: true,
+  },
+  {
+    id: "post-burn-final-night",
+    title: "Post-burn — final night",
+    note: "The twelfth burn done: one slip left, the keeper's remaining line.",
     available: true,
   },
   {

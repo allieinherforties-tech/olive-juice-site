@@ -17,6 +17,7 @@ beforeAll(() => {
 });
 
 const nightlyBurn = findWalkthroughStage("nightly-burn");
+const postBurnFinalNight = findWalkthroughStage("post-burn-final-night");
 const magicSent = findWalkthroughStage("magic-link-sent");
 
 describe("walkthrough burn stage (review finding 4)", () => {
@@ -53,6 +54,26 @@ describe("walkthrough burn stage (review finding 4)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Set it alight" })).toBeTruthy();
+  });
+});
+
+describe("walkthrough post-burn final-night stage (OD-6)", () => {
+  afterEach(cleanup);
+
+  it("shows the keeper alone and the count-of-one remaining line", () => {
+    if (!postBurnFinalNight || !postBurnFinalNight.available)
+      throw new Error("stage missing");
+    render(<WalkthroughScreen stage={postBurnFinalNight} />);
+
+    // The final night's post-burn state: twelve fires lit, the keeper
+    // alone folded in the bowl, so the remaining line reads Moreno's
+    // final-night sentence — the copy the regular post-burn stage
+    // (one fire, eleven folded) can never show.
+    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
+    expect(screen.getByText(NIGHTLY.remainingFinalNight)).toBeTruthy();
+    expect(screen.queryByText(NIGHTLY.remainingTemplate)).toBeNull();
+    // All twelve fires lit: the progress dots read the full count.
+    expect(screen.getByRole("img", { name: "12 of 12 fires lit" })).toBeTruthy();
   });
 });
 
