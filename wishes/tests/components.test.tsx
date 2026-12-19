@@ -105,7 +105,8 @@ describe("WindowsillScene", () => {
 
   it("dims the scene candle while a slip burns, restoring it after (review finding 1)", () => {
     // Two flames at once contradicted the ritual's own logic: the candle
-    // is the only fire. While burning, the scene candle goes dormant.
+    // is the only fire. While burning, the scene candle's living flame
+    // (the shared RitualFlame) goes dormant.
     const { container, rerender } = render(
       <WindowsillScene
         burnedCount={0}
@@ -116,14 +117,14 @@ describe("WindowsillScene", () => {
         <></>
       </WindowsillScene>,
     );
-    expect(container.innerHTML).toMatch(/candleDormant/);
+    expect(container.innerHTML).toMatch(/dormant/);
     // The overlay leaves at star landing: the class goes with it.
     rerender(
       <WindowsillScene burnedCount={0} foldedCount={12} skyline={BIG_SKY}>
         <></>
       </WindowsillScene>,
     );
-    expect(container.innerHTML).not.toMatch(/candleDormant/);
+    expect(container.innerHTML).not.toMatch(/dormant/);
   });
 });
 

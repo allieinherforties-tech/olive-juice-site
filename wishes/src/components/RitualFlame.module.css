@@ -1,0 +1,212 @@
+/* The ritual's living flame — one component for every fire in the app.
+   Geometry: the root is a point at the wick; all layers rise from it.
+   Tokens come from the visual direction (art_IQM2n3QO): tongue → core →
+   warm mid → ember, never any color outside the ramp. */
+
+.flame {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  width: 0;
+  height: 0;
+}
+
+/* — Outer tongues: the fire's silhouette. Sways toward the bowl (the
+   slip arrives from there), with a faster flutter layered on so the
+   two motions never resolve into a loop. — */
+
+.flameOuter {
+  position: absolute;
+  left: -13px;
+  bottom: 0;
+  width: 26px;
+  height: 38px;
+  background: radial-gradient(
+    ellipse 62% 78% at 50% 88%,
+    var(--flame-tongue) 38%,
+    transparent 78%
+  );
+  border-radius: 50% 50% 42% 42% / 68% 68% 32% 32%;
+  transform-origin: 50% 96%;
+  animation: flame-sway 2.3s ease-in-out infinite alternate;
+  filter: blur(0.4px) drop-shadow(0 0 6px rgba(230, 89, 44, 0.4));
+}
+
+.flameOuter::after {
+  /* the tongue tip: a lobe that licks and stretches independently */
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: -7px;
+  width: 11px;
+  height: 15px;
+  background: radial-gradient(
+    ellipse 60% 70% at 50% 85%,
+    var(--flame-tongue),
+    transparent 75%
+  );
+  border-radius: 50% 50% 45% 45% / 75% 75% 25% 25%;
+  transform-origin: 50% 95%;
+  animation: flame-lick 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes flame-sway {
+  0% {
+    transform: rotate(-4deg) scaleY(0.94) scaleX(1.04);
+  }
+  45% {
+    transform: rotate(1deg) scaleY(1.02);
+  }
+  100% {
+    transform: rotate(5deg) scaleY(1.08) scaleX(0.94);
+  }
+}
+
+@keyframes flame-lick {
+  0% {
+    transform: skewX(-7deg) scaleY(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: skewX(6deg) scaleY(1.2);
+    opacity: 1;
+  }
+}
+
+/* — Inner glow: the warm mid-flame, breathing on its own 1.7s clock. — */
+
+.flameGlow {
+  position: absolute;
+  left: -8px;
+  bottom: 0;
+  width: 16px;
+  height: 27px;
+  background: radial-gradient(
+    ellipse 60% 72% at 50% 85%,
+    var(--flame-warm) 45%,
+    transparent 80%
+  );
+  border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  transform-origin: 50% 95%;
+  animation: flame-breathe 1.7s ease-in-out infinite alternate;
+  filter: blur(0.3px);
+}
+
+@keyframes flame-breathe {
+  0% {
+    transform: scaleY(0.9) scaleX(1.08) skewX(-2deg);
+  }
+  100% {
+    transform: scaleY(1.12) scaleX(0.92) skewX(3deg);
+  }
+}
+
+/* — Hot core: the bright heart, its own 0.9s pulse. — */
+
+.flameCore {
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  width: 8px;
+  height: 15px;
+  background: radial-gradient(
+    ellipse 55% 65% at 50% 80%,
+    var(--flame-core) 40%,
+    transparent 85%
+  );
+  border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  transform-origin: 50% 95%;
+  animation: flame-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes flame-pulse {
+  0% {
+    transform: scaleY(0.85) scaleX(1.1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(1.15) scaleX(0.9);
+    opacity: 1;
+  }
+}
+
+/* — Light spill: the room is lit BY the fire. A soft radial pool under
+   and around the flame, breathing with the 2.9s light clock. — */
+
+.spill {
+  position: absolute;
+  left: -74px;
+  bottom: -64px;
+  width: 148px;
+  height: 110px;
+  background: radial-gradient(
+    ellipse 50% 42% at 50% 62%,
+    rgba(246, 121, 7, 0.22),
+    rgba(212, 175, 55, 0.08) 55%,
+    transparent 78%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  animation: flame-light 2.9s ease-in-out infinite alternate;
+}
+
+@keyframes flame-light {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* — Catch flare: one-shot swell the moment the slip catches (the parent
+   adds the class at the burning→catch beat). — */
+
+.flare {
+  animation: flame-flare 0.7s ease-out 1 both;
+}
+
+.flare::after {
+  animation-duration: 0.35s; /* the tip licks faster while flaring */
+}
+
+@keyframes flame-flare {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* — One-flame rule (review finding 1): dimmed to a low ember while the
+   slip is the fire. Flicker stops (it would fight the dim); a 600ms
+   ease restores nothing here — re-kindling is simply removing the class. — */
+
+.dormant {
+  filter: saturate(0.6) brightness(0.8);
+  transition: filter 600ms ease, opacity 600ms ease;
+  opacity: 0.35;
+}
+
+.dormant > * {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: a still, dignified flame — shape and light remain,
+   nothing moves (parity with the scene's static-flame convention). */
+@media (prefers-reduced-motion: reduce) {
+  .flameOuter,
+  .flameOuter::after,
+  .flameGlow,
+  .flameCore,
+  .spill {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Skyline } from "@/lib/skyline";
 import { starPositions, starSeed } from "@/lib/skyline";
+import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
 
@@ -145,10 +146,9 @@ export default function WindowsillScene({
             overlay's candle occupies the exact same spot — during a burn the
             two overlap; when the overlay's gutters out, this one remains. */}
         {foldedCount > 0 ? (
-          <div
-            className={`${styles.candle} ${candleDormant ? styles.candleDormant : ""}`}
-            aria-hidden="true"
-          />
+          <div className={styles.candle} aria-hidden="true">
+            <RitualFlame dormant={candleDormant} />
+          </div>
         ) : null}
       </div>
     </div>
