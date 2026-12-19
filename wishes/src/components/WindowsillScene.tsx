@@ -1,5 +1,6 @@
 import type { Skyline } from "@/lib/skyline";
 import { starPositions, starSeed } from "@/lib/skyline";
+import { LANDMARK_VIEWBOX } from "@/lib/skylines";
 import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
@@ -97,7 +98,33 @@ export default function WindowsillScene({
             </span>
           ))}
         </div>
-        {skyline.silhouette.length > 0 ? (
+        {/* OD-3: the landmark layer — hand-authored SVG silhouettes for
+            the eleven views (spires, domes, bridge cables) the bars can't
+            draw. Decorative like the bars; the window's aria-label carries
+            the meaning. Bars remain the fallback for cities without a
+            landmark file. */}
+        {skyline.landmarks ? (
+          <svg
+            className={styles.landmarks}
+            viewBox={`0 0 ${LANDMARK_VIEWBOX.width} ${LANDMARK_VIEWBOX.height}`}
+            preserveAspectRatio="xMidYMax slice"
+            aria-hidden="true"
+          >
+            {skyline.landmarks.paths.map((path, i) =>
+              path.stroke ? (
+                <path
+                  key={i}
+                  d={path.d}
+                  fill="none"
+                  stroke="var(--sky-deep)"
+                  strokeWidth="1.5"
+                />
+              ) : (
+                <path key={i} d={path.d} fill="var(--sky-deep)" />
+              ),
+            )}
+          </svg>
+        ) : skyline.silhouette.length > 0 ? (
           <div className={styles.skyline} aria-hidden="true">
             {skyline.silhouette.map((height, i) => (
               <span

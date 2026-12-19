@@ -10,6 +10,8 @@
  * tests/skyline.test.ts asserts it).
  */
 
+import { LANDMARKS, type Landmarks } from "./skylines";
+
 export interface Skyline {
   id: string;
   label: string;
@@ -18,12 +20,21 @@ export interface Skyline {
    * Empty for Big Sky: the fallback is the wide-open dark-sky view.
    */
   silhouette: readonly number[];
+  /**
+   * Hand-authored landmark paths (OD-3) for the cities the bars cannot
+   * draw — an Empire State spire, a capitol dome, bridge cables. Rendered
+   * as an SVG layer in the window; when present it replaces the bars.
+   * Looked up by this row's id in src/lib/skylines/. Absent for the bar
+   * cities and Big Sky, which keep the plain-bar treatment unchanged.
+   */
+  landmarks?: Landmarks;
 }
 
 export const BIG_SKY: Skyline = {
   id: "big-sky",
   label: "Big Sky, Montana",
   silhouette: [],
+  landmarks: undefined,
 };
 
 /**
@@ -34,20 +45,80 @@ export const BIG_SKY: Skyline = {
  */
 export const SKYLINES: readonly Skyline[] = [
   BIG_SKY,
+  // OD-3 landmark views (replacing the bars for the three existing rows;
+  // the rest are new). Pickers label the Brooklyn variant as the view it
+  // is — one city key can't carry two silhouettes.
   {
     id: "us-new-york",
     label: "New York City",
-    silhouette: [0.28, 0.44, 0.38, 0.72, 0.58, 0.94, 0.66, 0.5, 0.34, 0.47, 0.24],
+    silhouette: [],
+    landmarks: LANDMARKS["us-new-york"],
   },
   {
-    id: "us-chicago",
-    label: "Chicago",
-    silhouette: [0.3, 0.42, 0.36, 0.55, 0.9, 0.78, 0.62, 0.44, 0.5, 0.26],
+    id: "us-new-york-brooklyn",
+    label: "New York from North Brooklyn (Manhattan Bridge)",
+    silhouette: [],
+    landmarks: LANDMARKS["us-new-york-brooklyn"],
   },
   {
     id: "us-los-angeles",
     label: "Los Angeles",
-    silhouette: [0.14, 0.22, 0.3, 0.26, 0.4, 0.34, 0.28, 0.36, 0.2, 0.16, 0.24],
+    silhouette: [],
+    landmarks: LANDMARKS["us-los-angeles"],
+  },
+  {
+    id: "se-stockholm",
+    label: "Stockholm",
+    silhouette: [],
+    landmarks: LANDMARKS["se-stockholm"],
+  },
+  {
+    id: "us-atlanta",
+    label: "Atlanta",
+    silhouette: [],
+    landmarks: LANDMARKS["us-atlanta"],
+  },
+  {
+    id: "us-madison",
+    label: "Madison, Wisconsin",
+    silhouette: [],
+    landmarks: LANDMARKS["us-madison"],
+  },
+  {
+    id: "us-houston",
+    label: "Houston",
+    silhouette: [],
+    landmarks: LANDMARKS["us-houston"],
+  },
+  {
+    id: "us-sacramento",
+    label: "Sacramento",
+    silhouette: [],
+    landmarks: LANDMARKS["us-sacramento"],
+  },
+  {
+    id: "au-adelaide",
+    label: "Adelaide",
+    silhouette: [],
+    landmarks: LANDMARKS["au-adelaide"],
+  },
+  {
+    id: "us-sarasota",
+    label: "Sarasota",
+    silhouette: [],
+    landmarks: LANDMARKS["us-sarasota"],
+  },
+  {
+    id: "us-wayland",
+    label: "Wayland, Massachusetts",
+    silhouette: [],
+    landmarks: LANDMARKS["us-wayland"],
+  },
+  // The bar cities: unchanged catalog rows, plain-bar treatment.
+  {
+    id: "us-chicago",
+    label: "Chicago",
+    silhouette: [0.3, 0.42, 0.36, 0.55, 0.9, 0.78, 0.62, 0.44, 0.5, 0.26],
   },
   {
     id: "us-san-francisco",
@@ -68,11 +139,6 @@ export const SKYLINES: readonly Skyline[] = [
     id: "us-denver",
     label: "Denver",
     silhouette: [0.18, 0.3, 0.42, 0.36, 0.55, 0.34, 0.28, 0.22, 0.32],
-  },
-  {
-    id: "us-atlanta",
-    label: "Atlanta",
-    silhouette: [0.22, 0.34, 0.3, 0.46, 0.62, 0.44, 0.36, 0.26, 0.3, 0.18],
   },
   {
     id: "us-austin",

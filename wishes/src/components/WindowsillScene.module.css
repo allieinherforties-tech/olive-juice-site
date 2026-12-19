@@ -67,6 +67,16 @@
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
 }
 
+/* OD-3: the landmark layer — same treatment as the bars (sky-deep fill
+   on the night gradient), pinned to the window's floor. */
+.landmarks {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 65%;
+  display: block;
+}
+
 .viewRow {
   display: flex;
   justify-content: flex-end;

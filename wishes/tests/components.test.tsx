@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
 import WindowsillScene, { slipVariation } from "@/components/WindowsillScene";
 import FallbackScreen from "@/components/FallbackScreen";
-import { BIG_SKY } from "@/lib/skyline";
+import { BIG_SKY, SKYLINES } from "@/lib/skyline";
 import { ERRORS, NIGHTLY } from "@/lib/copy";
 
 describe("RevealScreen keepsake", () => {
@@ -101,6 +101,33 @@ describe("WindowsillScene", () => {
       // Warm paper, not pure white.
       expect(tone.toLowerCase()).not.toBe("#ffffff");
     });
+  });
+
+  it("renders the landmark SVG layer for a landmark city and bars for a bar city (OD-3)", () => {
+    const nyc = SKYLINES.find((s) => s.id === "us-new-york")!;
+    const { container: landmarkContainer } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={nyc}>
+        <></>
+      </WindowsillScene>,
+    );
+    // The SVG layer renders, filled with the skyline token; no bars.
+    const svg = landmarkContainer.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg!.getAttribute("viewBox")).toBe("0 0 560 100");
+    expect(svg!.querySelectorAll("path").length).toBeGreaterThan(3);
+    expect(landmarkContainer.querySelectorAll("[class*=building]").length).toBe(0);
+
+    const chicago = SKYLINES.find((s) => s.id === "us-chicago")!;
+    const { container: barContainer } = render(
+      <WindowsillScene burnedCount={0} foldedCount={12} skyline={chicago}>
+        <></>
+      </WindowsillScene>,
+    );
+    // Bars remain the fallback; no SVG layer.
+    expect(barContainer.querySelector("svg")).toBeNull();
+    expect(barContainer.querySelectorAll("[class*=building]").length).toBe(
+      chicago.silhouette.length,
+    );
   });
 
   it("dims the scene candle while a slip burns, restoring it after (review finding 1)", () => {
