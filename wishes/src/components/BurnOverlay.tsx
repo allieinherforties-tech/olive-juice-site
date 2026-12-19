@@ -208,10 +208,11 @@ export default function BurnOverlay({
         ) : null}
       {/* The carrier: the wish's last light, leaving the smoke column's
           top for the star's exact spot (the scene keeps it after
-          onComplete). It crosses the smoke→star phase boundary — light
-          launched while the column climbs, landing as the star is born —
-          so the plume reads as one continuous waft. */}
-      {phase === "burning" || phase === "smoke" || (phase === "match" && struck) ? (
+          onComplete). It launches as the column climbs and lands just
+          before the phase flips — the bloom takes the light over — so the
+          plume reads as one continuous waft: flame → column → carrier →
+          star. */}
+      {phase === "smoke" ? (
         <span className={styles.carrier} aria-hidden="true" />
       ) : null}
       {/* Embers lift from the burning edge and ride up into the smoke —

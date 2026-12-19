@@ -421,7 +421,7 @@
   --plume-y: calc(
     -96px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 380px
   );
-  animation: carry 2.6s cubic-bezier(0.45, 0.1, 0.5, 1) 1.1s forwards;
+  animation: carry 2.4s cubic-bezier(0.45, 0.1, 0.5, 1) 0.9s forwards;
 }
 
 @keyframes carry {
@@ -438,7 +438,8 @@
     transform: translate(calc(var(--plume-x) * 0.7 + 34px), calc(var(--plume-y) * 0.7)) scale(1);
   }
   100% {
-    opacity: 0; /* the light lands — the bloom below takes it over */
+    /* the light lands — the star's own bloom takes it over */
+    opacity: 0.95;
     transform: translate(var(--plume-x), var(--plume-y)) scale(1.25);
   }
 }
