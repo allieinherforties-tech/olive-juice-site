@@ -103,15 +103,15 @@ describe("nightly email rendering", () => {
 describe("reveal email rendering", () => {
   it("renders the base night-13 copy without a name", () => {
     const email = renderRevealEmail({ firstName: null, links: LINKS });
-    expect(email.subject).toBe("One wish is left. This one's yours.");
-    expect(email.text).toContain("Twelve went to the fire unread.");
+    expect(email.subject).toBe("One wish is left. This one is yours to nurture.");
+    expect(email.text).toContain("Twelve went into the fire, unread");
     expect(email.text).toContain("Open the last wish");
   });
 
   it("renders the with-name night-13 variant", () => {
     const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
     expect(email.text).toContain(
-      "Robin, twelve wishes went to the fire unread.",
+      "Robin, twelve went into the fire, unread",
     );
   });
 
