@@ -129,12 +129,38 @@
   max-width: 30rem;
 }
 
-/* Reduced motion: a gentle crossfade carries the same beat. */
+/* The sheet is night in both modes; pin the quiet button to night values so
+   light mode's ink-toned --moon never lands on the dark backdrop. */
+.skip {
+  color: var(--paper);
+  border-color: var(--paper);
+}
+
+/* Screen-reader text carrying the phase (the visual is decorative). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion: a gentle crossfade carries the same beat — no travel, no
+   flame licks, static smoke. */
 @media (prefers-reduced-motion: reduce) {
   .burning,
   .burning::after,
-  .puff,
   .star {
     animation-duration: 0.8s;
+  }
+
+  .puff {
+    animation: none;
+    opacity: 0.5;
+    transform: translateX(-50%);
   }
 }

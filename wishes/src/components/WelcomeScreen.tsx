@@ -6,6 +6,8 @@ import styles from "./WelcomeScreen.module.css";
 
 interface WelcomeScreenProps {
   lateJoiner: boolean;
+  /** Signup failure, announced inline (SC 3.3.1) instead of an alert dialog. */
+  error?: string | null;
   onSubmit: (firstName: string, email: string) => void;
 }
 
@@ -14,7 +16,7 @@ interface WelcomeScreenProps {
  * and asks for a first name (optional) and an email. Email is the only
  * required field; auth itself is magic-link (D3 wires the send).
  */
-export default function WelcomeScreen({ lateJoiner, onSubmit }: WelcomeScreenProps) {
+export default function WelcomeScreen({ lateJoiner, error, onSubmit }: WelcomeScreenProps) {
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
 
@@ -26,6 +28,11 @@ export default function WelcomeScreen({ lateJoiner, onSubmit }: WelcomeScreenPro
       <p className={styles.firstFire}>
         {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
       </p>
+      {error ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
       <form
         className={styles.form}
         onSubmit={(e) => {

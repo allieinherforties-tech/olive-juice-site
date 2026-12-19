@@ -75,6 +75,13 @@ button {
   cursor: default;
 }
 
+/* Focus ring inside the gold fill: gold-on-gold and gold-on-paper rings are
+   invisible (WCAG 2.4.7); night ink on gold clears 3:1 in both modes. */
+.btn-gold:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+
 .btn-quiet {
   background: none;
   color: var(--moon);
@@ -82,11 +89,26 @@ button {
   border-radius: 999px;
   padding: 0.6rem 1.3rem;
   font-size: 0.9rem;
+  min-height: 44px;
 }
 
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* Gold ring fails on the light page background (1.88:1). */
+@media (prefers-color-scheme: light) {
+  :focus-visible {
+    outline-color: var(--text);
+  }
+}
+
+/* UA default placeholders sit near the AA floor on the lifted surfaces. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--moon);
+  opacity: 1;
 }
 
 /* Windowsill copy, used by the page orchestrator across screens. */

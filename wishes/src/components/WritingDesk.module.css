@@ -41,12 +41,19 @@
   text-align: right;
 }
 
+/* CTA gold fails as text on the light page (1.88:1); deep gold passes. */
+@media (prefers-color-scheme: light) {
+  .number {
+    color: var(--gold-deep);
+  }
+}
+
 .textarea {
   flex: 1;
   background: var(--sky-lift);
   border: 1px solid var(--moon);
   border-radius: 8px;
-  color: var(--paper);
+  color: var(--text);
   padding: 0.6rem 0.8rem;
   font: inherit;
   resize: vertical;
@@ -61,6 +68,6 @@
 
 .confirmation {
   font-style: italic;
-  color: var(--paper);
+  color: var(--text);
   margin: 0;
 }

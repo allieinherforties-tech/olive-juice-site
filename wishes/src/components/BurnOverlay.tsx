@@ -32,6 +32,7 @@ const PUFFS = [
 export default function BurnOverlay({ onComplete, skipLabel = "Skip" }: BurnOverlayProps) {
   const [phase, setPhase] = useState<BurnPhase>(initialBurnPhase);
   const completedRef = useRef(false);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (isBurnTerminal(phase)) {
@@ -46,6 +47,12 @@ export default function BurnOverlay({ onComplete, skipLabel = "Skip" }: BurnOver
     const t = setTimeout(() => setPhase(advanceBurnPhase(phase)), ms);
     return () => clearTimeout(t);
   }, [phase, onComplete]);
+
+  // The full-screen sheet covers the trigger behind it; pull keyboard focus
+  // onto the skip control so focus is never lost behind the overlay.
+  useEffect(() => {
+    skipRef.current?.focus();
+  }, []);
 
   const puffs = useMemo(
     () =>
@@ -62,21 +69,31 @@ export default function BurnOverlay({ onComplete, skipLabel = "Skip" }: BurnOver
     [],
   );
 
+  /** Announced text per phase — the animation itself is decorative. */
+  const phaseText = {
+    folded: "The wish is folded in the flame’s path.",
+    burning: "The wish is burning.",
+    smoke: "The wish has burned; the smoke is rising.",
+    star: "The wish has become a star.",
+  }[phase];
+
   return (
     <div className={styles.overlay} role="status" aria-live="polite" data-phase={phase}>
+      <p className={styles.srOnly}>{phaseText}</p>
       {phase === "folded" || phase === "burning" ? (
         <div className={`${styles.slip} ${phase === "burning" ? styles.burning : ""}`} />
       ) : phase === "smoke" ? (
-        <div className={styles.smoke}>{puffs}</div>
+        <div className={styles.smoke} aria-hidden="true">{puffs}</div>
       ) : (
-        <span className={styles.star} aria-label="A star joins the sky">
+        <span className={styles.star} role="img" aria-label="A star joins the sky">
           ✦
         </span>
       )}
       {skipLabel && !isBurnTerminal(phase) ? (
         <button
+          ref={skipRef}
           type="button"
-          className="btn-quiet"
+          className={`btn-quiet ${styles.skip}`}
           onClick={() => {
             completedRef.current = true;
             onComplete();

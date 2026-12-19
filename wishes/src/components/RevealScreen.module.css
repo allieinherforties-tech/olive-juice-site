@@ -14,10 +14,13 @@
   margin: 0;
 }
 
-/* Reveal register: violet on night, deep gold on light — large text only. */
+/* Reveal register: violet on night, deep gold on light — large text only
+   (3.13:1 dark / 4.53:1 light). Bold keeps it inside the large-text
+   exception (≥19px bold); the violet token itself is flagged for Allie. */
 .wishText {
   font-size: clamp(1.3rem, 4vw, 1.8rem);
   font-style: italic;
+  font-weight: 700;
   color: var(--reveal-accent);
   margin: 0;
   max-width: 30rem;

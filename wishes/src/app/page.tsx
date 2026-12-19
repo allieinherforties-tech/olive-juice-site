@@ -21,9 +21,14 @@ import {
 } from "@/lib/ritual";
 import { resolveSkyline } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
-import { MAGIC_LINK, SIGNUP } from "@/lib/copy";
+import { MAGIC_LINK } from "@/lib/copy";
 
 const FIRST_BURN = new Date("2026-12-21T20:00:00Z");
+
+// Not a Copy Deck row (the deck has no signup-failure surface) — flagged in
+// the PR for Allie's copyedit. The deck's own labels must never double as
+// error text: a bare "Email" alert identifies nothing (SC 3.3.1).
+const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
 
 /**
  * Gate-2 preview seam: `?night=N` overrides tonight's ritual night so the
@@ -49,6 +54,7 @@ export default function Home() {
   const [signup, setSignup] = useState<{ previewLink: string | null } | null>(
     null,
   );
+  const [signupError, setSignupError] = useState<string | null>(null);
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
@@ -70,6 +76,7 @@ export default function Home() {
     return (
       <WelcomeScreen
         lateJoiner={ritualNight(new Date(), FIRST_BURN) >= 1}
+        error={signupError}
         onSubmit={(firstName, email) => {
           void (async () => {
             // Coarse city key only (spec D5): the client asks the server's
@@ -95,7 +102,7 @@ export default function Home() {
               .catch((error: unknown) => {
                 // Surfaced, not swallowed: the welcome form stays usable.
                 console.error("Signup failed", error);
-                window.alert(SIGNUP.emailLabel);
+                setSignupError(SIGNUP_ERROR);
               });
           })();
         }}
