@@ -79,27 +79,28 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.
+            Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
           </td></tr>
           <tr><td style="padding-top:24px;" align="center">
             <a href="https://wishes.olivejuice.digital/ritual?token=test-token" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">Open the last wish</a>
           </td></tr>
           <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
-            <p style="margin:0 0 8px;">You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.</p>
+            <p style="margin:0 0 8px;">You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
             <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Stop the nightly emails</a></p>
-            <p style="margin:0;">Made by Olive Juice Digital</p>
+            <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
+            <p style="margin:0;font-size:10px;color:#5d6589;">Made by Olive Juice Digital</p>
           </td></tr>
         </table>
       </td></tr>
     </table>
   </body>
 </html>",
-  "subject": "One wish is left. This one's yours.",
-  "text": "Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.
+  "subject": "One wish is left. This one is yours to nurture.",
+  "text": "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
 
 Open the last wish: https://wishes.olivejuice.digital/ritual?token=test-token
 
-You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.
+You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!
 Stop the nightly emails: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub
 Made by Olive Juice Digital",
 }

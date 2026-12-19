@@ -1,13 +1,16 @@
-// Copy Deck strings, verbatim from workbook wb_pDW9VH6S sheet sh_uNhlflEW,
-// read fresh at build start (Dec 18, 2026). The content-fidelity test diffs
-// every string here against tests/fixtures/copy-deck.json, which is generated
-// from the same workbook rows — drift between deck and code fails CI.
+// Copy Deck strings, verbatim from workbook wb_pDW9VH6S sheet sh_uNhlflEW.
+// Round 1 of Allie's copyedit (Dec 18, 2026 comments) is integrated: her
+// latest comment on a cell wins, her direct cell edits are carried over. The
+// content-fidelity test diffs every string here against
+// tests/fixtures/copy-deck.json, which is generated from the same resolved
+// deck — drift between deck and code fails CI.
 //
 // Surfaces 1 (invite email), 7/8 (nightly emails), and 14 (email footer) are
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
-  headline: "Thirteen wishes. Twelve fires. One you keep.",
+  headline:
+    "Think about your wishes for the new year. Work with the universe to find your purpose for 2027.",
   explanation:
     "Of all the dabbling in all the corners of culture that I do, this is one of my favorite rituals of the year.\n\nIt's called the Rauhnächte: You write thirteen wishes for the year ahead. Each night from the solstice to New Year's, one of them burns, unread, and moves out into the ether. Twelve wishes go to the universe. The last one stays folded in the bowl, waiting for you until January 1.",
   whatHappensNext:
@@ -21,7 +24,8 @@ export const SIGNUP = {
   firstNameLabel: "First name (optional)",
   firstNameHelper: "So the nightly email can greet you by name. Worth it, I think.",
   emailLabel: "Email",
-  emailHelper: "Your key and your nightly bell. One email a day, and nothing else, ever.",
+  emailHelper:
+    "One email reminder each night takes you to your bowl. The first fire lights on December 21 at 8pm.",
   submit: "Light the candle",
   privacyLine:
     "Your wishes stay encrypted, unread by anyone, and one tap from deletion. We keep your name, email, timezone, and a rough city for your window view. That's the whole list.",
@@ -65,7 +69,7 @@ export const CATCH_UP = {
 export const REVEAL = {
   headline: "This one's yours.",
   invitation:
-    "You work toward this one through 2027. Set it where you'll see it, and let it spend the year making its case.",
+    "This is the wish that you're responsible for this year. Keep it where you'll see it. Small steps towards a big wish accumulate with purpose.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",
@@ -73,7 +77,7 @@ export const REVEAL = {
 
 export const KEEPSAKE = {
   wishPlaceholder: "[the wish, in their own words]",
-  dateLine: "Opened January 2, 2027",
+  dateLine: "Opened January 1, 2027",
   creditLine: "13 Wishes · a Rauhnächte ritual · made by Olive Juice Digital",
 } as const;
 
@@ -99,9 +103,8 @@ export const SKYLINE = {
 export const DELETE_FLOW = {
   entry: "Delete everything",
   confirmation:
-    "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, and nothing comes back.",
+    "This erases your thirteen wishes, your stars, and your page. The universe keeps whatever it caught, but nothing lingers here.",
   confirmButton: "Yes, erase it all",
   cancelButton: "Keep my bowl",
-  goodbye:
-    "Gone. The bowl, the stars, the whole quiet sky. Thank you for playing with fire.",
+  goodbye: "Gone. Thank you for playing with fire.",
 } as const;

@@ -88,12 +88,12 @@ export function nightlyEmail(night: number): NamedCopy {
 export function revealEmail(): NamedCopy {
   return {
     base: {
-      subject: "One wish is left. This one's yours.",
-      body: "Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+      subject: "One wish is left. This one is yours to nurture.",
+      body: "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
     },
     named: {
-      subject: "{first name}, one wish is left. This one's yours.",
-      body: "{first name}, twelve wishes went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
+      subject: "{first name}, one wish is left. This one is yours to nurture.",
+      body: "{first name}, twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
     },
   };
 }
@@ -130,7 +130,7 @@ export const MAGIC_LINK_COPY = {
 /** Deck surface 14 — the footer every app email carries. */
 export const EMAIL_FOOTER = {
   senderName: "13 Wishes, a gift from Allie",
-  why: "You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.",
+  why: "You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
   unsubscribe: "Stop the nightly emails",
   credit: "Made by Olive Juice Digital",
 } as const;

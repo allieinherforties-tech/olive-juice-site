@@ -113,8 +113,7 @@ describe("content fidelity against the Copy Deck", () => {
     expect(NIGHTLY.postBurnLine).toBe(
       "You never saw it. You never will. The universe has it now.",
     );
-    expect(DELETE_FLOW.goodbye).toBe(
-      "Gone. The bowl, the stars, the whole quiet sky. Thank you for playing with fire.",
-    );
+    // Revised by Allie in her round-1 comment (cm_ORg1X3pa, Dec 18 23:46).
+    expect(DELETE_FLOW.goodbye).toBe("Gone. Thank you for playing with fire.");
   });
 });
