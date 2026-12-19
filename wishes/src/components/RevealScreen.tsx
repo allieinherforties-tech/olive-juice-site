@@ -107,6 +107,7 @@ export default function RevealScreen({ wish, burnedCount, onEmailCopy }: RevealS
         className={styles.keepsake}
         width={KEEPSAKE_CSS_WIDTH * KEEPSAKE_SCALE}
         height={KEEPSAKE_CSS_HEIGHT * KEEPSAKE_SCALE}
+        role="img"
         aria-label="Your wish typeset over the twelve-star sky"
       />
       <div className={styles.actions}>

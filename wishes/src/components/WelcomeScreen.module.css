@@ -11,7 +11,9 @@
   flex-direction: column;
   gap: 0.3rem;
   font-size: 0.95rem;
-  color: var(--paper);
+  /* --text, not --paper: paper is a surface token and vanishes on the
+     light-mode page (1:1). Identical to paper in dark mode. */
+  color: var(--text);
 }
 
 .helper {
@@ -23,9 +25,18 @@
   background: var(--sky-lift);
   border: 1px solid var(--moon);
   border-radius: 8px;
-  color: var(--paper);
+  color: var(--text);
   padding: 0.7rem 0.9rem;
   font: inherit;
+}
+
+.error {
+  /* Inline error text stays --text for AA in both modes; the flame edge
+     carries the alarm without failing contrast. (SC 3.3.1) */
+  color: var(--text);
+  border-left: 3px solid var(--flame-tongue);
+  padding-left: 0.7rem;
+  margin: 0;
 }
 
 .privacy {

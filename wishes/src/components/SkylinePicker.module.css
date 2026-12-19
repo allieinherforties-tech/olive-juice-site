@@ -6,9 +6,11 @@
   border: none;
   color: var(--moon);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  padding: 4px 8px;
+  /* 44px touch target (mobile); the deck's "tiny link" stays small in type. */
+  padding: 10px 14px;
+  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--moon) 50%, transparent);
@@ -24,7 +26,7 @@
   align-items: center;
   gap: 0.6rem;
   background: var(--sky-lift);
-  border: 1px solid color-mix(in srgb, var(--moon) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--moon) 60%, transparent);
   border-radius: 12px;
   padding: 14px 16px;
   max-width: min(92vw, 340px);
@@ -32,7 +34,7 @@
 }
 
 .title {
-  color: var(--paper);
+  color: var(--text);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -46,13 +48,14 @@
 
 .option {
   background: color-mix(in srgb, var(--lapis) 30%, var(--sky-lift));
-  border: 1px solid color-mix(in srgb, var(--moon) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--moon) 60%, transparent);
   border-radius: 16px;
-  color: var(--paper);
+  color: var(--text);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   cursor: pointer;
-  padding: 6px 12px;
+  padding: 10px 14px;
+  min-height: 44px;
 }
 
 .option:hover {
@@ -63,4 +66,19 @@
   border-color: var(--gold);
   color: var(--gold);
   font-weight: 600;
+}
+
+/* CTA gold fails as text on light surfaces (1.27:1); ink carries the label
+   and the gold border + check keep the current marker. */
+@media (prefers-color-scheme: light) {
+  .current {
+    color: var(--text);
+  }
+}
+
+.close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1rem;
+  padding: 10px 12px;
 }
