@@ -190,7 +190,7 @@
 
 .candle {
   position: absolute;
-  left: calc(50% - min(44vw, 204px)); /* clear of the jar's half-width */
+  left: calc(50% - min(38vw, 204px)); /* clear of the jar's half-width */
   top: -92px; /* base rests on the sill, level with the jar's base */
   translate: -50% 0;
   width: 14px;

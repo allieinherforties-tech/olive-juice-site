@@ -227,7 +227,7 @@ export default function BurnOverlay({
       role="status"
       aria-live="polite"
       data-phase={phase}
-      style={{ "--candle-x": "calc(-1 * min(44vw, 204px))", "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
+      style={{ "--candle-x": "calc(-1 * min(38vw, 204px))", "--star-x": nextStar?.left, "--star-y": nextStar?.top } as React.CSSProperties}
     >
       <p className={styles.srOnly}>{phaseText}</p>
       {/* The candle is burn staging: it mounts with the overlay and gutters

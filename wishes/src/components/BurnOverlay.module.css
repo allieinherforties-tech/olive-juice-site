@@ -26,7 +26,7 @@
 
 .candle {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px))); /* clear of the jar's half-width */
+  left: var(--candle-x, calc(-1 * min(38vw, 204px))); /* clear of the jar's half-width */
   top: 21px; /* base rests on the sill, level with the jar's base */
   width: 14px;
   height: 52px;
@@ -579,7 +579,7 @@
 
 .smoke {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
   top: -10px; /* the flame's mouth */
   width: 120px;
   height: 0;
@@ -620,7 +620,7 @@
    the waft a curve instead of a straight ruler line. */
 .carrier {
   position: absolute;
-  left: var(--candle-x, calc(-1 * min(44vw, 204px)));
+  left: var(--candle-x, calc(-1 * min(38vw, 204px)));
   top: -270px; /* the column's top, where its last wisp fades */
   width: 10px;
   height: 10px;
@@ -630,7 +630,7 @@
   box-shadow: 0 0 12px rgba(246, 121, 7, 0.85), 0 0 26px rgba(212, 175, 55, 0.4);
   opacity: 0;
   --plume-x: calc(
-    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(44vw, 204px)
+    (var(--star-x, 50%) - 50%) * min(92vw, 560px) / 100 + min(38vw, 204px)
   );
   --plume-y: calc(
     26px - var(--window-h, 420px) * (1 - var(--star-y, 30%) / 100) + 270px
