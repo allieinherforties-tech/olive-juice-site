@@ -37,7 +37,7 @@ const WISHES = Array.from({ length: 13 }, (_, i) =>
     : `Wish number ${i + 1}, in her own words`,
 );
 
-/** A participant whose bowl has sealed with all thirteen wishes stored. */
+/** A participant whose jar has sealed with all thirteen wishes stored. */
 async function sealedParticipant(store: FakeWishStore): Promise<void> {
   await store.upsertParticipant(fakeParticipant({ id: "p-1" }));
   for (const [i, wish] of WISHES.entries()) {
@@ -120,7 +120,7 @@ describe("the seal-time send", () => {
     });
   });
 
-  it("does not send before the bowl seals", async () => {
+  it("does not send before the jar seals", async () => {
     await withFlag("true", async () => {
       const store = new FakeWishStore();
       const transport = new DryRunTransport();

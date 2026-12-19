@@ -359,7 +359,7 @@ describe("beginning-email safety net", () => {
     });
   });
 
-  it("does not fire before the bowl seals or outside the ritual", async () => {
+  it("does not fire before the jar seals or outside the ritual", async () => {
     await withFlag("true", async () => {
       const { store, transport, deps } = makeDeps(NIGHT1_NY);
       // Unsealed: wishes still editable, no beginning email.

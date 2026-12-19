@@ -89,7 +89,7 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
     id: "welcome-first-impression",
     title: "Welcome — first impression",
-    note: "The pre-fade sky: stars, bowl, candle, no words. Live, the invitation fades in after a beat or on first tap/scroll; this pin holds it for review.",
+    note: "The pre-fade sky: stars, jar, candle, no words. Live, the invitation fades in after a beat or on first tap/scroll; this pin holds it for review.",
     available: true,
   },
   {
@@ -130,7 +130,7 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   },
   {
     id: "sealed",
-    title: "Sealed bowl",
+    title: "Sealed jar",
     note: "Just-sealed confirmation over the windowsill, thirteen slips folded.",
     available: true,
   },

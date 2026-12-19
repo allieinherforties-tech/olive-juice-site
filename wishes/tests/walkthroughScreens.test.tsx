@@ -177,7 +177,7 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
     render(<WalkthroughScreen stage={postBurnFinalNight} />);
 
     // The final night's post-burn state: twelve fires lit, the keeper
-    // alone folded in the bowl, so the remaining line reads Moreno's
+    // alone folded in the jar, so the remaining line reads Moreno's
     // final-night sentence — the copy the regular post-burn stage
     // (one fire, eleven folded) can never show.
     expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();

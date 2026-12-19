@@ -38,24 +38,24 @@ const nightlySubjects: readonly string[] = [
 ];
 
 const nightlyBodies: readonly string[] = [
-  "The bowl is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+  "The jar is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
   "One slip already rides the night sky. Tonight another joins it. Fold, flame, done.",
   "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
   "Four nights in, the ritual knows itself. Sit, breathe once, let it burn.",
   "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
   "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-  "Seven flames, seven stars, and the bowl still has its secrets. What tonight's slip says, only you ever knew.",
+  "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
   "In the good way. Four slips stand between you and the one you keep.",
   "Nine stars now. The window looks borrowed from a planetarium.",
-  "Ten wishes in the wind. Three left in the bowl, and it feels lighter every night.",
+  "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
   "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-  "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the bowl, and it has your name on it. Come back tomorrow night to open it.",
+  "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
 ];
 
 // The deck's with-name variants for nights 1–12. A null means the deck
 // gives no variant and the base body is used for both.
 const nightlyNamedBodies: readonly (string | null)[] = [
-  "{first name}, the bowl is sealed, and in it waits a wish folded by your own hand.",
+  "{first name}, the jar is sealed, and in it waits a wish folded by your own hand.",
   "{first name}, one slip already rides the night sky.",
   "{first name}, a wish is ready for the fire.",
   "{first name}, by now the ritual knows itself. Sit, breathe once, let it burn.",
@@ -115,7 +115,7 @@ export function catchUpEmail(nightsBehind: number): string {
     // One missed night: the seed line, then the follow-up.
     return "The universe waited.\n\nLast night's wish is still folded, still unread. Give it the flame first, and tonight's after it.";
   }
-  return "A few nights drifted by. The wishes held their places in the bowl, every one still unread. We'll send them up one at a time.";
+  return "A few nights drifted by. The wishes held their places in the jar, every one still unread. We'll send them up one at a time.";
 }
 
 /** Magic-link fallback, deck surface 11 + expired-key line from surface 12. */

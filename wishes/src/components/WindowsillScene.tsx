@@ -7,7 +7,7 @@ import styles from "./WindowsillScene.module.css";
 
 // Not a Copy Deck row — the deck's burn button ("Set it alight") predates
 // tap-to-burn: the folded wish itself is now the trigger, and this is its
-// accessible name (the bowl is decorative). Flagged in the PR for Allie's
+// accessible name (the jar is decorative). Flagged in the PR for Allie's
 // copyedit.
 export const TAP_BURN_LABEL = "Burn tonight's wish";
 
@@ -57,13 +57,13 @@ interface WindowsillSceneProps {
   /** Presence of the handler arms the tap affordance. */
   onTapWish?: () => void;
   /** When burning, RitualApp passes the BurnOverlay through; it is
-   *  anchored inside the bowl row so the burn happens in the room. */
+   *  anchored inside the jar row so the burn happens in the room. */
   burnSlot?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 /**
- * The one page that is the ritual: a bowl on a windowsill, the night sky
+ * The one page that is the ritual: a jar on a windowsill, the night sky
  * through the window. Every visit shows exactly one next action (children).
  */
 export default function WindowsillScene({
@@ -142,7 +142,7 @@ export default function WindowsillScene({
         </div>
       ) : null}
       <div className={styles.sill} />
-      <div className={styles.bowlRow}>
+      <div className={styles.jarRow}>
         <div
           className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
           aria-hidden="true"
@@ -199,8 +199,8 @@ export default function WindowsillScene({
           ))}
         </div>
         {burnSlot ? <div className={styles.burnAnchor}>{burnSlot}</div> : null}
-        {/* The ritual's fire: the candle stands on the sill beside the bowl
-            for as long as the bowl holds slips (art_OAWQGxYU). The burn
+        {/* The ritual's fire: the candle stands on the sill beside the jar
+            for as long as the jar holds slips (art_OAWQGxYU). The burn
             overlay's candle occupies the exact same spot — during a burn the
             two overlap; when the overlay's gutters out, this one remains. */}
         {foldedCount > 0 ? (

@@ -11,7 +11,7 @@ export interface Wish {
 export interface RitualState {
   firstName: string;
   wishes: Wish[];
-  /** ISO instant the bowl sealed (first burn night arrived). */
+  /** ISO instant the jar sealed (first burn night arrived). */
   sealedAt: string | null;
   /** Ordinals burned so far, in burn order. */
   burnedOrdinals: number[];
@@ -50,7 +50,7 @@ export function emptyState(): RitualState {
 
 /** The one next action the screen shows — no navigation to learn. */
 export type NextAction =
-  | "write" // bowl not sealed: finish the thirteen slips
+  | "write" // jar not sealed: finish the thirteen slips
   | "catch-up" // sealed, behind the calendar: burn the next waiting wish in burn order
   | "burn" // sealed, on pace: tonight's burn
   | "reveal" // twelve burns done, night 13 arrived
@@ -68,7 +68,7 @@ export function nextAction(state: RitualState, night: number): NextAction {
     return night >= NIGHT_COUNT ? "reveal" : "wait";
   }
   // Hard gate (spec): nothing burns before the first fire lights — a
-  // sealed bowl waits out the pre-ritual days (night 0).
+  // sealed jar waits out the pre-ritual days (night 0).
   if (night < 1) return "wait";
   // Behind the lighting: a missed night's wish burns inside the night
   // that is now lit — next in the fixed burn order, one flame at a time.
@@ -120,7 +120,7 @@ export function keptWish(state: RitualState): Wish | undefined {
   return state.wishes.find((w) => w.ordinal === NIGHT_COUNT);
 }
 
-/** Seal the bowl: wishes lock, content stays editable never again. */
+/** Seal the jar: wishes lock, content stays editable never again. */
 export function applySeal(state: RitualState, at: string): RitualState {
   if (state.sealedAt) return state;
   return {

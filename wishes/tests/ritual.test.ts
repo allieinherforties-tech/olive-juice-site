@@ -50,8 +50,8 @@ describe("nextAction", () => {
     expect(nextAction(partial, 5)).toBe("write");
   });
 
-  it("holds a sealed bowl until the first fire lights (hard gate)", () => {
-    // Before Dec 21's 8pm lighting, even a fully written and sealed bowl
+  it("holds a sealed jar until the first fire lights (hard gate)", () => {
+    // Before Dec 21's 8pm lighting, even a fully written and sealed jar
     // shows the waiting state — nothing burns before the first fire.
     expect(nextAction(sealedState(), 0)).toBe("wait");
   });
@@ -70,7 +70,7 @@ describe("nextAction", () => {
 
   it("shows the missed-night state the moment the next night lights", () => {
     // Night 2's lighting closes night 1; an unburned night-1 wish settles
-    // into catch-up and the bowl's counts reflect what burned and what
+    // into catch-up and the jar's counts reflect what burned and what
     // didn't — burned inside the still-open night-2 window.
     expect(nextAction(sealedState(), 2)).toBe("catch-up");
     expect(catchUpCount(sealedState(), 2)).toBe(1);
