@@ -127,8 +127,9 @@
   }
   100% {
     opacity: 1;
-    /* Settled: today exact static geometry. */
-    transform: translateY(0) rotateX(0deg) scale(1);
+    /* Settled: the varied rest pose — same tilt and sink the static
+       render shows, so the end frame and the static scene agree. */
+    transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px));
   }
 }
 
@@ -178,6 +179,17 @@
   }
 }
 
+/* One fire at a time (review finding 1): while the slip burns, the
+   overlay's candle is the only flame — this scene candle dims to a low
+   ember, then re-kindles (600ms) when the overlay leaves at star landing. */
+.candleDormant::before {
+  opacity: 0.35;
+  filter: saturate(0.6);
+  transform: scale(0.82);
+  animation: none; /* the flicker would fight the dim */
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
 /* The bowl gives one soft acknowledgment as the last slip lands. */
 .bowlSettling {
   animation: bowl-receive 0.5s ease-out both;
@@ -212,12 +224,18 @@
 .slip {
   width: 26px;
   height: 16px;
-  background: var(--paper);
+  /* Warm, varied paper (review finding 2): pure --paper was the highest-
+     contrast, hardest-edged thing in the scene. The tone rides in per
+     slip; --paper stays the fallback for any span without one. */
+  background: var(--paper-tone, var(--paper));
   color: var(--ink);
   /* Slip paper vanishes on the light-mode bowl; the ink edge keeps the
      slips visible there (dark mode carries it via the paper fill). */
   border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  border-radius: 3px;
+  /* Asymmetric radii read as folded paper, not UI chips (finding 2). */
+  border-radius: 4px 6px 5px 4px / 5px 4px 6px 5px;
+  /* Each slip tilts (±7°) and sinks (±3px) — never a flat grid. */
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px));
   font-size: 0.5rem;
   display: flex;
   align-items: center;

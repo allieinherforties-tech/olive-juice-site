@@ -17,8 +17,10 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
 
   return (
     <main className={styles.welcome}>
-      {staleKey ? <p className={styles.explanation}>{ERRORS.expiredLink}</p> : null}
+      {/* Review finding 8: the question leads; the stale-key reason sits
+          beneath it, demoted — reason-first read in the wrong order. */}
       <h1 className={styles.headline}>{MAGIC_LINK.prompt}</h1>
+      {staleKey ? <p className={styles.staleNote}>{ERRORS.expiredLink}</p> : null}
       {sent ? (
         <p className={styles.whatNext}>{MAGIC_LINK.sentConfirmation}</p>
       ) : (
