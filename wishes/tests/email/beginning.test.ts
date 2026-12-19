@@ -222,7 +222,7 @@ describe("fidelity: the list is hers, exactly as written", () => {
       );
       expect(rendered.text).toContain("Robin,");
       expect(rendered.text).toContain(
-        "Your bowl is sealed, and the first fire lights soon;",
+        "Your jar is sealed, and the first fire lights soon;",
       );
       expect(rendered.text).toContain(
         "Check the list before the first flame.",
