@@ -59,7 +59,11 @@ export const SIGNUP = {
   firstNameHelper: "So the nightly email can greet you by name. (Worth it, I think.)",
   emailLabel: "Email",
   emailHelper:
-    "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
+    // Deck sync (Dec 20, PR #84): Allie trimmed the second sentence
+    // ("Your first reminder will arrive on December 21 at 8pm.") — the
+    // first-wish line above already carries the timing. The deck cell
+    // stands until the workbook updates; flagged in the PR.
+    "One email reminder each night takes you to your ritual.",
   // Deck surface 3, 'Submit button' — Deck sync (Dec 20, PR #83 — see the
   // workbook note): Allie replaced "Light the candle" with "Begin the
   // ritual" on the combined page, the Door's own button copy (surface 1).
