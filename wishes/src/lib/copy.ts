@@ -8,17 +8,23 @@
 //
 // The Dec 20 production sweep (punch list items 4, 9, 13) deliberately
 // departs from four deck cells: the pick-screen lie, the Door's doubled
-// line, the catch-up pair, and the apostrophe in 'late ‘90s'. Each carries
-// a sanctionedInDeckProse entry in tests/copyFidelity.test.ts naming the
-// punch-list item behind it, until the deck workbook itself is updated.
+// line, the catch-up pair, and the apostrophe in 'late ‘90s'. Later the
+// same day, Allie's landing copy replaced the Door's door line and
+// first-fire line outright; those departures carry their own
+// sanctionedInDeckProse entries in tests/copyFidelity.test.ts. Each
+// carries a sanctionedInDeckProse entry in tests/copyFidelity.test.ts
+// naming the punch-list item behind it, until the deck workbook itself
+// is updated.
 //
 // Surfaces 1 (invite email), 7/8 (nightly emails), and 14 (email footer) are
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
   // The Door (OD-4, PR A): the landing's visible invitation. Deck surface 2,
-  // 'Door line' (Moreno Option 1, approved by Allie).
-  doorLine: "I made you a ritual for the turn of the year.",
+  // 'Door line' — replaced Dec 20 by Allie's landing copy (replaces
+  // 'I made you a ritual for the turn of the year.'); sanctioned in
+  // copyFidelity until the deck cell updates.
+  doorLine: "I made you a ritual to start your new year.",
   // Deck surface 2, 'Story link' — opens the letter overlay.
   storyLink: "the story behind this",
   // Deck surface 1, 'Body / button label' — the CTA that reveals the
@@ -40,9 +46,16 @@ export const WELCOME = {
   whatHappensNext:
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine:
-    "The first wish sparks December 21st at 8pm. You’ll get an email to remind you.",
+    // The first-fire line stays on the landing (Allie, Dec 20: "this
+    // first-fire line STAYS"). New wording replaces the retired 'The
+    // first wish sparks December 21st at 8pm. You’ll get an email to
+    // remind you.' (deck surface 2, 'When the first fire is lit');
+    // sanctioned in copyFidelity until the deck cell updates.
+    "The first fire lights December 21 at 8pm, your time.",
   firstFireLineLateJoiner:
-    "Your first fire lights tonight, and we'll catch you up from there.",
+    // Late-joiner variant matches the new first-fire wording (deck
+    // surface 2 note: "For late joiners after the 21st, swap to: '…'").
+    "The first fire lights tonight, and we’ll catch you up from there.",
 } as const;
 
 export const SIGNUP = {
