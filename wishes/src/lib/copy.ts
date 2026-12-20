@@ -22,15 +22,17 @@ export const WELCOME = {
   // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
   // tab (her punctuation: ‘90’s, '&'… stand as written). Deck rows and the
   // fixture carry the provenance.
-  headline:
-    "Think about your hopes for abundance in 2027. Work with the universe to find your focus for the new year.",
+  // Deck surface 2, 'Headline' — the sub under the door line (Dec 20
+  // copy pass: the 2027-hopes draft retired for this plain-language line).
+  headline: "I made you a ritual to start your new year.",
   explanation:
-    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together in a big mason jar so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
   // Left the landing in the Door (OD-4) but the deck row stands until
   // Allie retires it — copy-fidelity iterates exports, not usage.
   whatHappensNext:
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
-  firstFireLine: "The first fire lights December 21 at 8pm, your time.",
+  firstFireLine:
+    "The first wish sparks December 21st at 8pm. You’ll get an email to remind you.",
   firstFireLineLateJoiner:
     "Your first fire lights tonight, and we'll catch you up from there.",
 } as const;
@@ -47,35 +49,41 @@ export const SIGNUP = {
 
 export const WRITING = {
   title: "Write your thirteen wishes.",
-  // Deck row 'Desk whisper' (Moreno Option 1, approved) — shown once above
-  // the slips in the stepper.
-  deskWhisper:
-    "I write mine at the kitchen table with the candle going. Yours can happen anywhere.",
+  // Deck row 'Desk whisper' (Dec 20 copy pass): the kitchen-table line is
+  // gone — the nudge leads the stepper instead, and stays off the show-all
+  // list (redundant there).
   guidance:
-    "A nudge for each one: write it like it's already true, make sure it's about you and not what you want others to do or change, and be specific enough that you'll know when it shows up.",
+    "A nudge for each one: write it like it’s already true, make sure it’s about you and not what you want others to do or change, and be specific enough that you’ll know when it shows up.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the jar",
-  // Deck row 'Sealing whisper' (Moreno Option 1, approved) — shown at the
-  // fold button; Allie may drop it after seeing it live.
-  sealingWhisper:
-    "The jar gathers them for the last week of December. That part matters.",
   editNotice:
-    "You can continue to edit the 13 wishes until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
-  sealedConfirmation:
-    "The jar is sealed. Twelve fires ahead, and one wish that stays folded. See you at tonight's flame.",
+    "You can continue to edit until the first fire on December 21. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
+  // Deck row 'Bowl-sealed confirmation' (Dec 20 copy pass).
+  sealedConfirmation: "Great job! Your jar is full. See you on Night One.",
   sealedConfirmationLateJoiner:
     "The jar is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.",
 } as const;
 
 export const NIGHTLY = {
-  preBurnInvitation: "A wish is waiting in the jar on the sill.",
+  // Deck row 'Pre-burn invitation' (Dec 20 copy pass): the waiting line and
+  // the folded count are gone — the tap instruction leads alone.
+  preBurnInvitation: "Tap a wish to start tonight’s ritual.",
   burnButton: "Set it alight",
-  postBurnLine: "You never saw it. You never will. The universe has it now.",
+  // Deck row 'Next-night line' (added Dec 20 copy pass): the one pattern
+  // every "what comes next" moment uses — fill [N] with the next night
+  // number. No trailing period, per the deck cell.
+  nextNightEmailTemplate:
+    "You’ll get an email at 8pm tomorrow for Night [N]",
   /** Deck row is filled with the count per night ("11 wishes still folded. …"). */
   remainingTemplate: "11 wishes still folded. One of them is the one you keep.",
   /** Deck row: Moreno's final-night variant for a count of one. */
   remainingFinalNight: "One wish left in the jar — the one you keep.",
 } as const;
+
+/** The next-night line with [N] filled: the night after the one just burned. */
+export function nextNightEmailLine(nextNight: number): string {
+  return NIGHTLY.nextNightEmailTemplate.replace("[N]", String(nextNight));
+}
 
 export function remainingLine(count: number): string {
   if (count === 1) return NIGHTLY.remainingFinalNight;
@@ -83,18 +91,22 @@ export function remainingLine(count: number): string {
 }
 
 export const CATCH_UP = {
-  oneMissed: "The universe waited.",
+  // Deck surface 6 (Dec 20 copy pass): the whole 'The universe waited…'
+  // block is gone. The several-missed deck cell holds both lines; split
+  // here into headline + body for the screen.
+  oneMissed: "Quick catch-up:",
   oneMissedFollowUp:
-    "Last night's wish is still folded, still unread. Give it the flame first, and tonight's after it.",
+    "Tap two times tonight and send your wishes into the world.",
+  severalMissedHeadline: "A quick catch-up:",
   severalMissed:
-    "A few nights drifted by. The wishes held their places in the jar, every one still unread. We'll send them up one at a time.",
+    "A few nights to catch up on. Send them up one at a time.",
   button: "Burn the first waiting wish",
 } as const;
 
 export const REVEAL = {
   headline: "This one's yours.",
   invitation:
-    "This is the wish that you're responsible for this year. Keep it where you'll see it. Small steps towards a big wish accumulate with purpose.",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",
@@ -103,18 +115,47 @@ export const REVEAL = {
 export const KEEPSAKE = {
   wishPlaceholder: "[the wish, in their own words]",
   dateLine: "Opened January 1, 2027",
-  creditLine: "13 Wishes · a Rauhnächte ritual · made by Olive Juice Digital",
+  // Deck row 'Credit line' (Dec 20 copy pass): the share image is made for
+  // the participant, not branded by us — [first name] fills at render.
+  creditLine: "13 Wishes · a Rauhnächte ritual · made for [first name]",
 } as const;
 
+/**
+ * The keepsake credit with [first name] filled from the participant's
+ * first name. No name on file: the made-for segment drops rather than
+ * render the placeholder literally (the deck gives no no-name variant).
+ */
+export function keepsakeCreditLine(firstName: string | null): string {
+  if (!firstName) return "13 Wishes · a Rauhnächte ritual";
+  return KEEPSAKE.creditLine.replace("[first name]", firstName);
+}
+
 export const MAGIC_LINK = {
-  prompt: "Where should we send your key?",
-  button: "Send my key",
+  // Deck surface 11 (Dec 20 copy pass: “key” → “link”).
+  prompt: "Where should we send your link?",
+  // The stale-key screen's own prompt (deck row 12 note, Dec 20 copy pass).
+  stalePrompt: "Where should we send your new link?",
+  button: "Send my link",
+  // The post-signup sent screen's headline (deck surface 2, unchanged by
+  // the copy pass — only the fallback screen's confirmation changed).
   sentConfirmation: "A key is on its way. The link opens tonight's ritual.",
+  // Deck row 'Sent confirmation' (Dec 20 copy pass): the fallback's
+  // confirmation block is now these three lines, with `reassurance` and
+  // `goBack` sanctioned from the row's note.
+  linkSentConfirmation:
+    "Your link is on its way. Use it to open tonight’s ritual.",
+  checkYourEmail:
+    "Check your email. Your personalized link will set you up.",
+  reassurance: "It should arrive within a minute. The link works for 48 hours.",
+  goBack: "Wrong address? Go back.",
+  // Deck row 'Sent button' (added Dec 20 copy pass): clicks through to
+  // the Writing Desk.
+  sentButton: "Get started with your wishes",
 } as const;
 
 export const ERRORS = {
   expiredLink:
-    "That key went stale. Keys last 48 hours, and this one sat past its welcome.",
+    "Each link lasts 48 hours. A new one helps you pick up right where you left off.",
   networkFailDuringBurn:
     "The smoke paused, and so did we. Your wish is safe in the jar: nothing burned twice, and nothing got read. Try again when you're ready.",
 } as const;

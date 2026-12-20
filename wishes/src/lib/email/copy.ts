@@ -113,9 +113,9 @@ export const EMAIL_BUTTONS = {
 export function catchUpEmail(nightsBehind: number): string {
   if (nightsBehind <= 1) {
     // One missed night: the seed line, then the follow-up.
-    return "The universe waited.\n\nLast night's wish is still folded, still unread. Give it the flame first, and tonight's after it.";
+    return "Quick catch-up:\n\nTap two times tonight and send your wishes into the world.";
   }
-  return "A few nights drifted by. The wishes held their places in the jar, every one still unread. We'll send them up one at a time.";
+  return "A quick catch-up:\n\nA few nights to catch up on. Send them up one at a time.";
 }
 
 /** Magic-link fallback, deck surface 11 + expired-key line from surface 12. */

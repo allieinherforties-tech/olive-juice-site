@@ -404,9 +404,12 @@
   flex-direction: column;
   align-items: center;
   gap: 0.9rem;
-  /* The jar above is pulled up onto the sill (-347px); hold the text
-     where the room's rhythm expects it. */
-  margin-top: 347px;
+  /* The jar above is pulled up onto the sill (-347px), so its margin box
+     ends mid-air; without this margin the text would ride up into the
+     sill. A small margin sets it just below the sill — Allie's Dec 20
+     copy pass flagged the old 347px hold-the-ground offset as a dead
+     void between the scene and the text. */
+  margin-top: 24px;
 }
 
 .progress {

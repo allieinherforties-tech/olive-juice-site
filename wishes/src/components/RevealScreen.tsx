@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KEEPSAKE, REVEAL } from "@/lib/copy";
+import { KEEPSAKE, REVEAL, keepsakeCreditLine } from "@/lib/copy";
 import styles from "./RevealScreen.module.css";
 
 interface RevealScreenProps {
   wish: string;
   burnedCount: number;
   onEmailCopy: () => void;
+  /** The participant's first name — fills the share image's made-for
+   *  credit (Dec 20 copy pass). Null/empty drops the made-for segment. */
+  firstName?: string | null;
 }
 
 const KEEPSAKE_CSS_WIDTH = 480;
@@ -23,6 +26,7 @@ export function drawKeepsake(
   ctx: CanvasRenderingContext2D,
   wish: string,
   burnedCount: number,
+  firstName: string | null = null,
 ): void {
   ctx.save();
   ctx.scale(KEEPSAKE_SCALE, KEEPSAKE_SCALE);
@@ -64,12 +68,16 @@ export function drawKeepsake(
   const startY = KEEPSAKE_CSS_HEIGHT / 2 - ((lines.length - 1) * 36) / 2;
   lines.forEach((l, i) => ctx.fillText(l, KEEPSAKE_CSS_WIDTH / 2, startY + i * 36));
 
-  // Date + credit lines.
+  // Date + credit lines (the made-for credit, Dec 20 copy pass).
   ctx.fillStyle = "#D8DCE0";
   ctx.font = "14px Georgia, serif";
   ctx.fillText(KEEPSAKE.dateLine, KEEPSAKE_CSS_WIDTH / 2, KEEPSAKE_CSS_HEIGHT - 56);
   ctx.font = "11px Georgia, serif";
-  ctx.fillText(KEEPSAKE.creditLine, KEEPSAKE_CSS_WIDTH / 2, KEEPSAKE_CSS_HEIGHT - 32);
+  ctx.fillText(
+    keepsakeCreditLine(firstName),
+    KEEPSAKE_CSS_WIDTH / 2,
+    KEEPSAKE_CSS_HEIGHT - 32,
+  );
   ctx.restore();
 }
 
@@ -77,7 +85,12 @@ export function drawKeepsake(
  * Surface 9 + 10: the kept wish, revealed once, plus the keepsake image —
  * the wish typeset over the twelve-star sky, rendered at 2× for retina.
  */
-export default function RevealScreen({ wish, burnedCount, onEmailCopy }: RevealScreenProps) {
+export default function RevealScreen({
+  wish,
+  burnedCount,
+  onEmailCopy,
+  firstName = null,
+}: RevealScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [sent, setSent] = useState(false);
 
@@ -85,8 +98,8 @@ export default function RevealScreen({ wish, burnedCount, onEmailCopy }: RevealS
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    drawKeepsake(ctx, wish, burnedCount);
-  }, [wish, burnedCount]);
+    drawKeepsake(ctx, wish, burnedCount, firstName);
+  }, [wish, burnedCount, firstName]);
 
   const download = () => {
     const canvas = canvasRef.current;

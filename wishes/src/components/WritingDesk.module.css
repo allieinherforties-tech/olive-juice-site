@@ -54,12 +54,6 @@
   flex-wrap: wrap;
 }
 
-.guidance {
-  color: var(--moon);
-  font-size: 0.95rem;
-  margin: 0;
-}
-
 .slips {
   display: flex;
   flex-direction: column;
@@ -86,13 +80,6 @@
   .number {
     color: var(--gold-deep);
   }
-}
-
-.foldWhisper {
-  font-style: italic;
-  color: var(--moon);
-  font-size: 0.9rem;
-  margin: 0;
 }
 
 .notice {

@@ -7,12 +7,16 @@ import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
-import { CATCH_UP, MAGIC_LINK, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
-import { POST_BURN_CONTINUE, MAGIC_SENT_REASSURANCE, MAGIC_SENT_GO_BACK } from "@/components/RitualApp";
+import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { BURN_NIGHTS } from "@/lib/ritual";
+import { NIGHT_COUNT } from "@/lib/nights";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
-import { SAMPLE_WISHES, type RenderableStage } from "@/lib/walkthrough";
+import {
+  PREVIEW_PARTICIPANT,
+  SAMPLE_WISHES,
+  type RenderableStage,
+} from "@/lib/walkthrough";
 
 /**
  * Renders one walkthrough stage: the real screen component, dressed for a
@@ -93,35 +97,51 @@ function BurnStage({
       }
       onCityPick={setCityKey}
     >
-      <p className="invitation">
-        {postBurnHold ? NIGHTLY.postBurnLine : headline}
-      </p>
+      {!postBurnHold && headline ? (
+        <p className="invitation">{headline}</p>
+      ) : null}
       {followUp && !postBurnHold ? (
         <p className="remaining">{followUp}</p>
       ) : null}
       {postBurnHold ? (
-        <button
-          type="button"
-          className="btn-quiet"
-          onClick={() => setPostBurnHold(false)}
-        >
-          {POST_BURN_CONTINUE}
-        </button>
+        // Her tab-6 post-ritual screen: imagery only, the next-night line
+        // fades in below once the star settles. No other copy, no onward
+        // control — the walkthrough pin replays on reload. The replayed
+        // burn is night burnedCount + 1, so the next email is night + 2.
+        <p className="next-night">{nextNightEmailLine(burnedCount + 2)}</p>
       ) : null}
-      <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - shownBurned))}</p>
+      {/* The folded count stays on the catch-up screens (deck row 'Remaining
+          count'); her tab-6 pass removes it from the nightly opener. */}
+      {followUp ? (
+        <p className="remaining">{remainingLine(Math.max(0, BURN_NIGHTS - shownBurned))}</p>
+      ) : null}
     </WindowsillScene>
   );
 }
 
 /** Sent-confirmation state, mirroring RitualApp's post-signup screen:
- *  the same starfield, reassurance line, and way back (review finding 7). */
+ *  the same starfield and her tab-2 fix — the forward control says
+ *  'Get started with your wishes' and clicks through to the Writing Desk. */
 function MagicLinkSent() {
+  const [started, setStarted] = useState(false);
+  if (started) {
+    // The click-through her fallback requires: a real desk, sample-wish
+    // free, no store behind it (the walkthrough's no-op save).
+    return <WritingDesk initial={[]} onSave={noop} />;
+  }
   return (
     <main className={welcomeStyles.welcome}>
       <h1 className={welcomeStyles.headline}>{MAGIC_LINK.sentConfirmation}</h1>
-      <p className={welcomeStyles.whatNext}>{MAGIC_SENT_REASSURANCE}</p>
+      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
       <button type="button" className="btn-quiet">
-        {MAGIC_SENT_GO_BACK}
+        {MAGIC_LINK.goBack}
+      </button>
+      <button
+        type="button"
+        className="btn-gold"
+        onClick={() => setStarted(true)}
+      >
+        {MAGIC_LINK.sentButton}
       </button>
     </main>
   );
@@ -220,7 +240,7 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
         <BurnStage
           burnedCount={2}
           foldedCount={10}
-          headline={CATCH_UP.oneMissed}
+          headline={CATCH_UP.severalMissedHeadline}
           followUp={CATCH_UP.severalMissed}
         />
       );
@@ -232,7 +252,12 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       return <FallbackScreen staleKey />;
     case "reveal-keepsake":
       return (
-        <RevealScreen wish={SAMPLE_WISHES[12]} burnedCount={12} onEmailCopy={noop} />
+        <RevealScreen
+          wish={SAMPLE_WISHES[12]}
+          burnedCount={12}
+          firstName={PREVIEW_PARTICIPANT.firstName}
+          onEmailCopy={noop}
+        />
       );
     default: {
       // Unavailable stages never reach here: the [stage] page 404s them
@@ -262,10 +287,10 @@ function SealedStage() {
   );
 }
 
-/** One star up, the post-burn moment held on screen, the remaining count
- *  ticked down — mirrors RitualApp's post-burn hold. The final-night
- *  variant shows the last burn done: the keeper alone in the jar, so the
- *  remaining line reads Moreno's count-of-one sentence. */
+/** One star up, the post-burn moment held on screen — mirrors RitualApp's
+ *  post-burn hold. Her tab-6 pass strips every line: imagery only (the
+ *  star count matches the night), the next-night line fading in below.
+ *  The final-night variant reads Night 13 — the reveal email. */
 function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
   const [cityKey, setCityKey] = useState<string | null>(null);
   return (
@@ -275,12 +300,8 @@ function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
       skyline={resolveSkyline(cityKey)}
       onCityPick={setCityKey}
     >
-      <p className="invitation">{NIGHTLY.postBurnLine}</p>
-      <button type="button" className="btn-quiet">
-        {POST_BURN_CONTINUE}
-      </button>
-      <p className="remaining">
-        {remainingLine(finalNight ? 1 : BURN_NIGHTS - 1)}
+      <p className="next-night">
+        {nextNightEmailLine(finalNight ? NIGHT_COUNT : 2)}
       </p>
     </WindowsillScene>
   );

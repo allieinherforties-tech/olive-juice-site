@@ -235,7 +235,7 @@ describe("catch-up", () => {
       const sent = transport.sent()[0];
       // Tonight's email is night 4's, with the catch-up nudge on top.
       expect(sent.subject).toBe("Night 4 of 12");
-      expect(sent.text).toContain("A few nights drifted by.");
+      expect(sent.text).toContain("A few nights to catch up on.");
       expect(sent.text).toContain(
         "Four nights in, the ritual knows itself.",
       );
@@ -282,7 +282,7 @@ describe("catch-up", () => {
       });
       const result = await runNightlySends(deps);
       expect(result.sent).toBe(1);
-      expect(transport.sent()[0].text).toContain("The universe waited.");
+      expect(transport.sent()[0].text).toContain("Quick catch-up:");
     });
   });
 });

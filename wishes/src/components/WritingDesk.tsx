@@ -79,7 +79,9 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
       <h1 className={styles.title}>{WRITING.title}</h1>
       {view === "stepper" ? (
         <>
-          <p className={styles.whisper}>{WRITING.deskWhisper}</p>
+          {/* Dec 20 copy pass: the nudge leads the stepper (the kitchen-table
+              line is gone) and stays off the show-all list — redundant there. */}
+          <p className={styles.whisper}>{WRITING.guidance}</p>
           <p className={styles.slipCount} aria-hidden="true">
             {slipLabel(index)}
           </p>
@@ -122,7 +124,6 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
         </>
       ) : (
         <>
-          <p className={styles.guidance}>{WRITING.guidance}</p>
           <div className={styles.slips}>
             {wishes.map((wish, i) => (
               <div key={i} className={styles.slipRow}>
@@ -152,7 +153,6 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
           </button>
         </>
       )}
-      <p className={styles.foldWhisper}>{WRITING.sealingWhisper}</p>
       <button
         type="button"
         className="btn-gold"

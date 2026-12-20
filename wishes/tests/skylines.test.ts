@@ -4,7 +4,7 @@ import {
   landmarksFor,
 } from "@/lib/skylines";
 import { LANDMARK_VIEWBOX } from "@/lib/skylines/types";
-import { SKYLINES } from "@/lib/skyline";
+import { SKYLINES, resolveSkyline } from "@/lib/skyline";
 
 /**
  * The OD-3 landmark catalog: hand-authored path data for the eleven views,
@@ -29,14 +29,10 @@ const LANDMARK_CATALOG_IDS = [
   "us-san-francisco",
 ] as const;
 
-/** The bar cities: real resolved keys that keep the plain-bar treatment. */
-const BAR_CATALOG_IDS = [
-  "us-chicago",
-  "us-boston",
-  "us-seattle",
-  "us-denver",
-  "us-austin",
-] as const;
+/** The bar city: the one real resolved key that keeps the plain-bar
+ *  treatment (Boston/Seattle/Denver/Austin left the picker in the Dec 20
+ *  copy pass). */
+const BAR_CATALOG_IDS = ["us-chicago"] as const;
 
 describe("landmark registry", () => {
   it("registers all thirteen landmark views", () => {
@@ -111,7 +107,7 @@ describe("skyline catalog integration", () => {
     }
   });
 
-  it("leaves the five remaining bar cities as plain-bar rows", () => {
+  it("leaves the remaining bar city as a plain-bar row", () => {
     for (const id of BAR_CATALOG_IDS) {
       const row = SKYLINES.find((s) => s.id === id);
       expect(row).toBeDefined();
@@ -126,9 +122,17 @@ describe("skyline catalog integration", () => {
     expect(bigSky.landmarks).toBeUndefined();
   });
 
-  it("labels the Brooklyn variant as the view it is", () => {
+  it("labels the Brooklyn variant per the Dec 20 copy pass", () => {
     const row = SKYLINES.find((s) => s.id === "us-new-york-brooklyn")!;
-    expect(row.label).toMatch(/North Brooklyn/);
-    expect(row.label).toMatch(/Barclays Center/);
+    expect(row.label).toBe("North Flatbush");
+  });
+
+  it("keeps Boston, Seattle, Denver, and Austin out of the picker (Dec 20 copy pass)", () => {
+    // Removed as options — their keys resolve to Big Sky like any other
+    // uncovered city.
+    for (const id of ["us-boston", "us-seattle", "us-denver", "us-austin"]) {
+      expect(SKYLINES.some((s) => s.id === id)).toBe(false);
+      expect(resolveSkyline(id).id).toBe("big-sky");
+    }
   });
 });

@@ -4,9 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
-import { MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, WRITING } from "@/lib/copy";
+import { MAGIC_LINK, NIGHTLY, nextNightEmailLine, WRITING, WELCOME, SIGNUP } from "@/lib/copy";
 import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
-import { MAGIC_SENT_GO_BACK, MAGIC_SENT_REASSURANCE } from "@/components/RitualApp";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
 beforeAll(() => {
@@ -79,8 +78,9 @@ describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
       <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-empty"))} />,
     );
     // One slip on screen, the visible counter matching its label, the
-    // desk whisper above, and the fold still locked.
-    expect(screen.getByText(WRITING.deskWhisper)).toBeTruthy();
+    // nudge above (Dec 20 copy pass: it replaced the kitchen-table line),
+    // and the fold still locked.
+    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
     expect(screen.getByText("Wish 1 of 13")).toBeTruthy();
     expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
     const fold = screen.getByRole("button", { name: WRITING.save });
@@ -118,11 +118,13 @@ describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
     expect(screen.getByLabelText("Wish 8 of 13")).toBeTruthy();
   });
 
-  it("writing-list shows all thirteen labelled slips with the framing guidance", () => {
+  it("writing-list shows all thirteen labelled slips, no nudge (Dec 20 copy pass)", () => {
     render(
       <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-list"))} />,
     );
-    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
+    // Her tab-4 pass: the nudge is redundant on the list — it leads the
+    // stepper only.
+    expect(screen.queryByText(WRITING.guidance)).toBeNull();
     for (let i = 1; i <= 13; i += 1) {
       expect(screen.getByLabelText(`Wish ${i} of 13`)).toBeTruthy();
     }
@@ -161,18 +163,12 @@ describe("walkthrough burn stage (review finding 4)", () => {
       });
     }
 
-    // The hold: the post-burn line and a Continue control — not a snap
-    // back to the pre-burn invitation.
-    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+    // The hold: imagery only (her tab-6 pass) — no post-burn line, no
+    // Continue — with the next-night line fading in below.
+    expect(screen.getByText(nextNightEmailLine(2))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
     expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
-
-    // Continue ends the hold; the stage is replayable again (a fresh
-    // overlay mounts, armed, waiting for the pick).
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
-    expect(screen.getByRole("button", { name: TAP_BURN_LABEL })).toBeTruthy();
   });
 
   it("keeps the skyline picker usable over the mounted burn scene (rework round 4)", async () => {
@@ -208,30 +204,29 @@ describe("walkthrough burn stage (review finding 4)", () => {
     });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
     // The strike is mid-flight (the machine left `pick` without a tap).
-    // The burn completes to the held star, as nightly-burn does.
+    // The burn completes to the held star, as nightly-burn does — her
+    // tab-6 imagery-only hold with the next-night line.
     for (let tick = 0; tick < 9; tick += 1) {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_000);
       });
     }
-    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
+    expect(screen.getByText(nextNightEmailLine(2))).toBeTruthy();
   });
 });
 
 describe("walkthrough post-burn final-night stage (OD-6)", () => {
   afterEach(cleanup);
 
-  it("shows the keeper alone and the count-of-one remaining line", () => {
+  it("shows imagery only, with the Night 13 next-night line", () => {
     if (!postBurnFinalNight || !postBurnFinalNight.available)
       throw new Error("stage missing");
     render(<WalkthroughScreen stage={postBurnFinalNight} />);
 
-    // The final night's post-burn state: twelve fires lit, the keeper
-    // alone folded in the jar, so the remaining line reads Moreno's
-    // final-night sentence — the copy the regular post-burn stage
-    // (one fire, eleven folded) can never show.
-    expect(screen.getByText(NIGHTLY.postBurnLine)).toBeTruthy();
-    expect(screen.getByText(NIGHTLY.remainingFinalNight)).toBeTruthy();
+    // The final night's post-burn state (her tab-6 pass): every line is
+    // gone — the next-night line reads Night 13, the reveal email.
+    expect(screen.getByText(nextNightEmailLine(13))).toBeTruthy();
+    expect(screen.queryByText(NIGHTLY.remainingFinalNight)).toBeNull();
     expect(screen.queryByText(NIGHTLY.remainingTemplate)).toBeNull();
     // All twelve fires lit: the progress dots read the full count.
     expect(screen.getByRole("img", { name: "12 of 12 fires lit" })).toBeTruthy();
@@ -241,11 +236,18 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
 describe("walkthrough magic-link sent screen (review finding 7)", () => {
   afterEach(cleanup);
 
-  it("has the reassurance line and a way back, not a bare heading", () => {
+  it("has the check-email line and the forward click-through to the Writing Desk", async () => {
+    const user = userEvent.setup();
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
-    expect(screen.getByText(MAGIC_SENT_REASSURANCE)).toBeTruthy();
-    expect(screen.getByRole("button", { name: MAGIC_SENT_GO_BACK })).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
+    // Her tab-2 fix: the forward control says 'Get started with your
+    // wishes' and clicks through to a real Writing Desk.
+    await user.click(
+      screen.getByRole("button", { name: MAGIC_LINK.sentButton }),
+    );
+    expect(screen.getByText(WRITING.title)).toBeTruthy();
+    expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
   });
 });
