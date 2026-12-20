@@ -53,8 +53,8 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 2, 'Door line' — replaced by Allie's landing copy (the old cell held 'I made you a ritual for the turn of the year.'). Deck cell not yet updated; flagged in the PR",
   ],
   [
-    "The first fire lights December 21 at 8pm, your time.",
-    "Surface 2, 'When the first fire is lit' — replaced by Allie's landing copy (the old cell held 'The first wish sparks December 21st at 8pm. You’ll get an email to remind you.'). Deck cell not yet updated; flagged in the PR",
+    "The first fire lights December 21 at 8pm.",
+    "Surface 2, 'When the first fire is lit' — replaced by Allie's landing copy (the old cell held 'The first wish sparks December 21st at 8pm. You’ll get an email to remind you.'), with her follow-up correction dropping the 'your time' clause. Deck cell not yet updated; flagged in the PR",
   ],
   [
     "The first fire lights tonight, and we’ll catch you up from there.",

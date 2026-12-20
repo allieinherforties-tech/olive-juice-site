@@ -47,11 +47,12 @@ export const WELCOME = {
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine:
     // The first-fire line stays on the landing (Allie, Dec 20: "this
-    // first-fire line STAYS"). New wording replaces the retired 'The
-    // first wish sparks December 21st at 8pm. You’ll get an email to
-    // remind you.' (deck surface 2, 'When the first fire is lit');
+    // first-fire line STAYS"). Her landing copy, with the 'your time'
+    // clause she called weird dropped hours later: 'The first wish
+    // sparks December 21st at 8pm. You’ll get an email to remind you.'
+    // (deck surface 2, 'When the first fire is lit') is retired;
     // sanctioned in copyFidelity until the deck cell updates.
-    "The first fire lights December 21 at 8pm, your time.",
+    "The first fire lights December 21 at 8pm.",
   firstFireLineLateJoiner:
     // Late-joiner variant matches the new first-fire wording (deck
     // surface 2 note: "For late joiners after the 21st, swap to: '…'").
