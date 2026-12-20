@@ -1,6 +1,10 @@
 .scene {
   /* Lapis appears only as a gradient surface, never text (2.66:1 on night). */
-  --window-h: min(52vh, 420px);
+  /* Floored at 390px: the star keep-out (lib/skyline.ts) is measured
+     against a jar whose top edge sits 250px above the sky's floor — below
+     ~390px of window the jar swallows the sky and no star band clears it.
+     clamp keeps every prior ≥750px viewport exactly as it was. */
+  --window-h: clamp(390px, 52vh, 420px);
   display: flex;
   flex-direction: column;
   align-items: center;

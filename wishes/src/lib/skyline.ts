@@ -284,12 +284,49 @@ export function starSeed(cityKey: string | null | undefined): number {
   return hash;
 }
 
-/** Deterministic star positions for a burned count, spread across the sky.
- *  Seeded by the city key so each view has its own arrangement. Shared by
- *  the scene's rendered field and the burn overlay's landing spot: the LCG
- *  generates sequentially, so the last position of a `count + 1` run is
- *  exactly the star the scene renders after the next burn — the overlay's
- *  star and the scene's star are the same point, no pop on hand-off. */
+/** The jar keep-out, in percent of the window's sky (punch list item 5,
+ *  art_mJyTF30R). The jar is a fixed 184px-wide glass standing on the sill;
+ *  measured across the 320–844px width range its box is always centered and
+ *  its top edge sits 250px above the sky's floor (border, plank and row
+ *  margin fold into one constant). Two facts make these percentages valid at
+ *  every viewport: --window-h is floored at 390px in WindowsillScene (with
+ *  H ≥ 390 the jar's top edge never rises above 30% of the sky, glyph
+ *  included) and the sky's width only shrinks from 294px up (the narrowest
+ *  window, at a 320px viewport, is where the jar's columns are widest).
+ *  A star is sky-safe when it rides above the jar, or in the side bands the
+ *  184px column never reaches — glyph box (~17px) included in both bounds.
+ *  Changing the jar or the sill stack means re-measuring these three. */
+const JAR_SAFE_TOP_PCT = 30;
+const JAR_CLEAR_LEFT_PCT = 12.5;
+const JAR_CLEAR_RIGHT_PCT = 82;
+
+/** The rescued band's spread: the plastic number, unrelated to the Lehmer
+ *  draws — rescued stars scatter down the safe band instead of stacking on
+ *  its edge. Keyed by the star's index, never the count, so star i's home
+ *  does not move when star i+1 lands. */
+const RESCUE_SPREAD = 0.7548776662;
+
+function frac(x: number): number {
+  return x - Math.floor(x);
+}
+
+/**
+ * Deterministic star positions for a burned count, spread across the sky.
+ * Seeded by the city key so each view has its own arrangement. Shared by
+ * the scene's rendered field and the burn overlay's landing spot: the LCG
+ * generates sequentially, so the last position of a `count + 1` run is
+ * exactly the star the scene renders after the next burn — the overlay's
+ * star and the scene's star are the same point, no pop on hand-off.
+ *
+ * Keep-out (punch list item 5): the Lehmer stream and the raw draws are
+ * untouched — the constraint is applied per star, after its draw. A star
+ * the raw field would have dropped onto the jar's glass keeps its
+ * horizontal place but is lifted into the always-clear band above the
+ * jar's silhouette; the rest land exactly where the raw field put them.
+ * Every term is a pure function of (count, seed) — no viewport, no
+ * randomness — so every viewer on the same night sees the same sky, and
+ * each star's home is independent of how many stars came after it.
+ */
 export function starPositions(
   count: number,
   seed: number,
@@ -298,8 +335,22 @@ export function starPositions(
   let s = seed % 2147483647;
   if (s <= 0) s += 2147483646;
   const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: count }, () => ({
-    left: `${(8 + next() * 84).toFixed(2)}%`,
-    top: `${(10 + next() * 62).toFixed(2)}%`,
-  }));
+  return Array.from({ length: count }, (_, i) => {
+    const left = 8 + next() * 84;
+    const top = 10 + next() * 62;
+    const clearOfJar =
+      top < JAR_SAFE_TOP_PCT ||
+      left <= JAR_CLEAR_LEFT_PCT ||
+      left >= JAR_CLEAR_RIGHT_PCT;
+    // Rescued: keep the star's horizontal identity, lift it into the band
+    // above the jar's top edge, spread by index so rescued stars do not
+    // stack on one line.
+    const safeTop = clearOfJar
+      ? top
+      : 10 + frac((i + 0.5) * RESCUE_SPREAD) * (JAR_SAFE_TOP_PCT - 10 - 1);
+    return {
+      left: `${left.toFixed(2)}%`,
+      top: `${safeTop.toFixed(2)}%`,
+    };
+  });
 }
