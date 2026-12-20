@@ -85,7 +85,13 @@ function BurnStage({
       skyline={skyline}
       candleUnlit={!postBurnHold}
       canTapWish={pickReady && !postBurnHold}
-      onTapWish={() => setPicked(true)}
+      onTapWish={(slipIndex) => {
+        // Option B parity with RitualApp: the tapped slip is the pick.
+        // The walkthrough burns no real wish, so the index only drives
+        // the gesture — the stage's own counts settle the scene after.
+        void slipIndex;
+        setPicked(true);
+      }}
       burnSlot={
         !postBurnHold ? (
           <BurnOverlay
