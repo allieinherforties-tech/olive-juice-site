@@ -37,7 +37,7 @@ describe("magic-link fallback screen", () => {
     await user.type(screen.getByLabelText(/email/i), "friend@example.com");
     await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
     await waitFor(() => {
-      expect(screen.getByText(MAGIC_LINK.linkSentConfirmation)).toBeTruthy();
+      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
     });
     // The confirmation block's second and third lines (Dec 20 copy pass).
     expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
@@ -64,7 +64,7 @@ describe("magic-link fallback screen", () => {
     await user.type(screen.getByLabelText(/email/i), "friend@example.com");
     await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
     await waitFor(() => {
-      expect(screen.getByText(MAGIC_LINK.linkSentConfirmation)).toBeTruthy();
+      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
     });
     await user.click(screen.getByRole("button", { name: MAGIC_LINK.goBack }));
     // The form is back, button live again (a mis-typed address can retry).

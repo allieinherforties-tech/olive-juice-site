@@ -104,13 +104,21 @@ export default function RitualApp({
     if (signup) {
       // Review finding 7: this screen is the wait — it gets the same
       // starfield atmosphere as the request screen, a reassurance line,
-      // and a way back to a mis-typed address.
+      // and a way back to a mis-typed address. Deck surface 11 (Dec 20
+      // copy pass): the confirmation block is the fallback's three lines —
+      // headline, check-email sub, reassurance, way back. The forward
+      // control is gone: the deck's rule removes 'Get started with your
+      // wishes' wherever it cannot click through to the participant's own
+      // Writing Desk — before redemption it never can, so the button
+      // exists on no live surface. The stuck screen below absorbs load
+      // failures once the desk is open. No loop.
       return (
         <main className={welcomeStyles.welcome}>
           <h1 className={welcomeStyles.headline}>
             {MAGIC_LINK.sentConfirmation}
           </h1>
           <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
+          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.reassurance}</p>
           <button
             type="button"
             className="btn-quiet"
@@ -118,19 +126,6 @@ export default function RitualApp({
           >
             {MAGIC_LINK.goBack}
           </button>
-          {signup.previewLink ? (
-            // Staging-only (RITUAL_PREVIEW_LINKS=true): the key link rides
-            // the response so the flow is walkable before Resend exists.
-            // For a fresh participant the ritual link opens the Writing
-            // Desk — her tab-2 fix: the forward control clicks through.
-            // Punch list item 3: the control exists only when it can land
-            // on the desk — no preview link (production), no button; and
-            // once the desk is open the stuck screen below (not the
-            // signup flow) absorbs any load failure. No loop.
-            <a className="btn-gold" href={signup.previewLink}>
-              {MAGIC_LINK.sentButton}
-            </a>
-          ) : null}
         </main>
       );
     }

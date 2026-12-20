@@ -102,10 +102,11 @@ export function totalBurnMs(): number {
 }
 
 /** The burn moment, the clip as Allie cut it. Delivery processing only —
- *  the Safari bar region is cropped off the top (never re-graded), audio
- *  stripped, encoded web-H.264, faststart. Swapping in a replacement clip
- *  (the commissioned no-strikeplate recut) is a file drop plus, if its
- *  scene region differs, these two numbers. */
+ *  audio stripped, encoded web-H.264, faststart. The Dec 21 render arrives
+ *  chrome-free (a generated frame, not a screen capture), so the scene
+ *  region is the full 720x1280 frame — cropTop is 0 and the player shows
+ *  the entire clip. Swapping in another replacement clip is a file drop
+ *  plus, if its scene region differs, these two numbers. */
 export const BURN_MOMENT = {
   /** Public path under wishes/public/burn/. */
   src: "/burn/moment.mp4",
@@ -113,8 +114,9 @@ export const BURN_MOMENT = {
    *  scene, so mounting the player never flashes. */
   poster: "/burn/moment-poster.jpg",
   /** The scene region of the source capture, px at its native width.
-   *  The player shows exactly this region; the encode cropped to it. */
-  cropTop: 130,
+   *  The player shows exactly this region; the encode cropped to it.
+   *  0/720 = full frame: the current clip has no chrome to remove. */
+  cropTop: 0,
   /** Native width of the encoded clip. */
   cropWidth: 720,
   /** The crossfade tail: the player dissolves over the live scene before
