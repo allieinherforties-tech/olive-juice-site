@@ -9,12 +9,10 @@
 // The Dec 20 production sweep (punch list items 4, 9, 13) deliberately
 // departs from four deck cells: the pick-screen lie, the Door's doubled
 // line, the catch-up pair, and the apostrophe in 'late ‘90s'. Later the
-// same day, Allie's landing copy replaced the Door's door line and
-// first-fire line outright; those departures carry their own
-// sanctionedInDeckProse entries in tests/copyFidelity.test.ts. Each
-// carries a sanctionedInDeckProse entry in tests/copyFidelity.test.ts
-// naming the punch-list item behind it, until the deck workbook itself
-// is updated.
+// same day, Allie's landing copy replaced the Door's door line (the
+// first-fire line went through two rewordings and came back verbatim);
+// the door line's departure carries a sanctionedInDeckProse entry in
+// tests/copyFidelity.test.ts, until the deck workbook itself is updated.
 //
 // Surfaces 1 (invite email), 7/8 (nightly emails), and 14 (email footer) are
 // the email engine's (D6) and are intentionally absent here.
@@ -47,16 +45,13 @@ export const WELCOME = {
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine:
     // The first-fire line stays on the landing (Allie, Dec 20: "this
-    // first-fire line STAYS"). Her landing copy, with the 'your time'
-    // clause she called weird dropped hours later: 'The first wish
-    // sparks December 21st at 8pm. You’ll get an email to remind you.'
-    // (deck surface 2, 'When the first fire is lit') is retired;
-    // sanctioned in copyFidelity until the deck cell updates.
-    "The first fire lights December 21 at 8pm.",
+    // first-fire line STAYS"). Her landing-copy rewording was pulled
+    // back hours later ("reads weird"; then her final call restored
+    // this line verbatim) — the deck cell stands unedited.
+    "The first wish sparks December 21st at 8pm. You’ll get an email to remind you.",
   firstFireLineLateJoiner:
-    // Late-joiner variant matches the new first-fire wording (deck
-    // surface 2 note: "For late joiners after the 21st, swap to: '…'").
-    "The first fire lights tonight, and we’ll catch you up from there.",
+    // Deck surface 2 note: "For late joiners after the 21st, swap to: '…'".
+    "Your first fire lights tonight, and we'll catch you up from there.",
 } as const;
 
 export const SIGNUP = {
