@@ -60,7 +60,7 @@ export const SIGNUP = {
   emailLabel: "Email",
   emailHelper:
     "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
-  // Deck surface 3, 'Submit button' — Deck sync (Dec 20, PR #NN — see the
+  // Deck surface 3, 'Submit button' — Deck sync (Dec 20, PR #83 — see the
   // workbook note): Allie replaced "Light the candle" with "Begin the
   // ritual" on the combined page, the Door's own button copy (surface 1).
   // Her call resolves the deck row's own flagged concern: the candle
