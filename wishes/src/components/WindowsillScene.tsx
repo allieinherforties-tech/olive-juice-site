@@ -212,6 +212,13 @@ export default function WindowsillScene({
           ))}
         </div>
         {burnSlot ? <div className={styles.burnAnchor}>{burnSlot}</div> : null}
+        {/* The matchbox: Allie's real brass box (her photos, Dec 19): a slim
+            rectangle of matte, hand-worked brass — brushed, gently
+            irregular, never mirror-polished — with the long visible edge a
+            solid band of metal (no striker window on it) and the short
+            drawer slid open a breath, solid cobalt, no matches resting in
+            the opening. */}
+        <div className={styles.matchbox} aria-hidden="true" />
         {/* The ritual's fire: the candle stands on the sill beside the jar
             for as long as the jar holds slips (art_OAWQGxYU). The burn
             overlay's candle occupies the exact same spot — during a burn the

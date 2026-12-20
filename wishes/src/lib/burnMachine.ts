@@ -1,49 +1,43 @@
 /**
- * The burn state machine: pick → strike → folded → burning → smoke → star.
+ * The burn state machine: pick → moment → settled.
  *
- * Allie's corrected order (Dec 19, rework round: "I was wrong about the
- * order. Pick a wish. Strike sequence."): the participant chooses a wish
- * first — the match waits, unlit, beside the matchbox — and the strike
- * plays for the wish they chose, flowing into the burn as one gesture.
- * `pick` waits for the participant (no timer); every other phase advances
- * on the clock. `star` is terminal — there is no replay path, by product
- * rule: a burned wish is never shown again, so the animation can never
- * run backward or repeat.
+ * Allie's Dec 20 direction folds the old five-phase CSS arc (strike →
+ * folded → burning → smoke → star) into her filmed cut: the video IS the
+ * strike, the burn, the smoke and the rowdy star — one 10s gesture, no
+ * re-animation, no new versions. `pick` waits for the participant (no
+ * timer); the `moment` runs for the length of the clip; `settled` is
+ * terminal — there is no replay path, by product rule: a burned wish is
+ * never shown again, so the animation can never run backward or repeat.
  */
 
-export type BurnPhase = "pick" | "strike" | "folded" | "burning" | "smoke" | "star";
+export type BurnPhase = "pick" | "moment" | "settled";
 
 /** Phase durations in ms. `pick` has none: it ends when the participant
- *  taps a wish, never on the clock. The whole arc lands under a minute. */
-export const PHASE_MS: Record<Exclude<BurnPhase, "pick">, number> = {
-  strike: 3200,
-  folded: 1500,
-  burning: 4500,
-  smoke: 3500,
-  star: 2000,
+ *  taps a wish, never on the clock. `moment` follows the clip: the player
+ *  drives its real duration (video.duration), this constant is the sanity
+ *  bound only — the state never hangs if the metadata is late by a beat.
+ *  `settled` is terminal with no clock: reaching it fires onComplete and
+ *  the overlay unmounts into the scene (the scene's own star-in carries
+ *  the settling). */
+export const PHASE_MS: Record<Exclude<BurnPhase, "pick" | "settled">, number> = {
+  moment: 10_000,
 };
 
 export function initialBurnPhase(): BurnPhase {
   return "pick";
 }
 
-/** Advance one phase. `star` is terminal: advancing past it returns `star`.
- *  From `pick` this is the pick event's transition — callers drive it with
- *  the participant's tap, not a timer. */
+/** Advance one phase. `settled` is terminal: advancing past it returns
+ *  `settled`. From `pick` this is the pick event's transition — callers
+ *  drive it with the participant's tap, not a timer. */
 export function advanceBurnPhase(phase: BurnPhase): BurnPhase {
   switch (phase) {
     case "pick":
-      return "strike";
-    case "strike":
-      return "folded";
-    case "folded":
-      return "burning";
-    case "burning":
-      return "smoke";
-    case "smoke":
-      return "star";
-    case "star":
-      return "star"; // terminal — no replay
+      return "moment";
+    case "moment":
+      return "settled";
+    case "settled":
+      return "settled"; // terminal — no replay
   }
 }
 
@@ -54,10 +48,41 @@ export function isPickPhase(phase: BurnPhase): boolean {
 }
 
 export function isBurnTerminal(phase: BurnPhase): boolean {
-  return phase === "star";
+  return phase === "settled";
 }
 
-/** Total ms from strike to settled star (the pick adds none). */
+/** Total ms from pick to settled (the pick adds none, the moment follows
+ *  the clip's real duration in the player): the moment's sanity bound plus
+ *  the crossfade tail. Sanity bounds only. */
 export function totalBurnMs(): number {
-  return PHASE_MS.strike + PHASE_MS.folded + PHASE_MS.burning + PHASE_MS.smoke + PHASE_MS.star;
+  return PHASE_MS.moment + BURN_MOMENT.fadeTailMs;
 }
+
+/** The burn moment, the clip as Allie cut it. Delivery processing only —
+ *  the Safari bar region is cropped off the top (never re-graded), audio
+ *  stripped, encoded web-H.264, faststart. Swapping in a replacement clip
+ *  (the commissioned no-strikeplate recut) is a file drop plus, if its
+ *  scene region differs, these two numbers. */
+export const BURN_MOMENT = {
+  /** Public path under wishes/public/burn/. */
+  src: "/burn/moment.mp4",
+  /** First frame of the cropped scene region — matches the live resting
+   *  scene, so mounting the player never flashes. */
+  poster: "/burn/moment-poster.jpg",
+  /** The scene region of the source capture, px at its native width.
+   *  The player shows exactly this region; the encode cropped to it. */
+  cropTop: 130,
+  /** Native width of the encoded clip. */
+  cropWidth: 720,
+  /** The crossfade tail: the player dissolves over the live scene before
+   *  the machine settles — the rowdy star dissolving as the code star
+   *  prepares to land. Reduced motion skips it (no video, no tail). */
+  fadeTailMs: 750,
+  /** Bound headroom past the clip's nominal length: if the fetch stalls
+   *  mid-play, the machine still walks forward (the poster frame holds
+   *  the screen) instead of hanging the ritual. */
+  stallHeadroomMs: 4_000,
+  /** Sanity bound for the phase clock; the player's real duration drives
+   *  the hand-off when metadata arrives. */
+  fallbackMs: PHASE_MS.moment,
+} as const;
