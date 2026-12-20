@@ -30,7 +30,7 @@ describe("magic-link fallback screen", () => {
     expect(screen.getByRole("button", { name: MAGIC_LINK.button })).toBeTruthy();
   });
 
-  it("sends a fresh link on submit and confirms with the three-line block", async () => {
+  it("sends a fresh link on submit and confirms with the two-line block", async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200 });
     const user = userEvent.setup();
     render(<FallbackScreen />);
@@ -39,8 +39,8 @@ describe("magic-link fallback screen", () => {
     await waitFor(() => {
       expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
     });
-    // The confirmation block's second and third lines (Dec 20 copy pass).
-    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    // The confirmation block's second line (Dec 20 deck sync).
+    expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/consume",

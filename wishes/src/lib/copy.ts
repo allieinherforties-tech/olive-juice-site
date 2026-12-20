@@ -176,12 +176,13 @@ export const MAGIC_LINK = {
   // The stale-key screen's own prompt (deck row 12 note, Dec 20 copy pass).
   stalePrompt: "Where should we send your new link?",
   button: "Send my link",
-  // The post-signup sent screen's headline (deck surface 11, Dec 20 copy
-  // pass — the fallback's three-line confirmation, led by its first line).
-  sentConfirmation: "Your link is on its way. Use it to open tonight’s ritual.",
-  checkYourEmail:
-    "Check your email. Your personalized link will set you up.",
-  reassurance: "It should arrive within a minute. The link works for 48 hours.",
+  // Deck surface 11 (Dec 20 deck sync): Allie's confirmation, verbatim in
+  // her grouping — her first paragraph leads as the headline, her second
+  // is the body line beneath it.
+  sentConfirmation:
+    "Check your email for a personalized link. It should arrive within a minute.",
+  firstStep:
+    "First step is to write out your wishes. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",
   // Deck row 'Sent button' (added Dec 20 copy pass): the deck's rule
   // removes this control wherever it cannot click through to the

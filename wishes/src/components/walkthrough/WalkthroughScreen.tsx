@@ -144,8 +144,7 @@ function MagicLinkSent() {
   return (
     <main className={welcomeStyles.welcome}>
       <h1 className={welcomeStyles.headline}>{MAGIC_LINK.sentConfirmation}</h1>
-      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
-      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.reassurance}</p>
+      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.firstStep}</p>
       <button type="button" className="btn-quiet">
         {MAGIC_LINK.goBack}
       </button>

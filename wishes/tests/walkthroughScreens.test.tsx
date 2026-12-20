@@ -260,12 +260,11 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
 describe("walkthrough magic-link sent screen (review finding 7)", () => {
   afterEach(cleanup);
 
-  it("carries deck surface 11's three-line block and no forward control", async () => {
+  it("carries deck surface 11's two-line block and no forward control", async () => {
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
-    expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
-    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     // Deck rule (Dec 20 copy pass): 'Get started with your wishes' exists
     // only where it can click through to the participant's own Writing
