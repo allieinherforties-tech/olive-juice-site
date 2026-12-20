@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import BurnPreviewBar from "@/components/BurnPreviewBar";
+import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
 import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
@@ -21,7 +21,12 @@ import {
   waitingWishes,
   type RitualState,
 } from "@/lib/ritual";
-import { previewNightOverride, stepNight } from "@/lib/burnPreview";
+import {
+  persistedNightAnchor,
+  previewNightOverride,
+  stepNight,
+  storeNightAnchor,
+} from "@/lib/burnPreview";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
@@ -79,19 +84,32 @@ export default function RitualApp({
     null,
   );
   const [signupError, setSignupError] = useState<string | null>(null);
+  /** The time machine's start-fresh in flight (button disabled while the
+   *  deletion runs) and its surfaced failure — the machine stays armed. */
+  const [freshing, setFreshing] = useState(false);
+  const [startFreshError, setStartFreshError] = useState(false);
   /** The burn session's ledger (above) and its generation: a finished
    *  session that leaves fires still owed remounts the overlay — a fresh
    *  pick, a fresh machine — instead of stalling in its terminal phase.
    *  The sequence itself never remounts mid-run. */
   const seqRef = useRef<SessionBurns | null>(null);
   const [session, setSession] = useState(0);
-  /** Staging-only clock override (?night=N, stepped via BurnPreviewBar). */
-  const [nightOverride, setNightOverride] = useState<number | null>(() =>
-    previewNightOverride(
+  /** Staging-only time machine: which night the app believes is "tonight".
+   *  A ?night=N URL param wins for the visit; otherwise the persisted
+   *  anchor (NightMachine steps write it, so it survives a plain reload
+   *  on the same device) applies. Nothing is read without the preview
+   *  flag — fail closed, as ever. */
+  const [nightOverride, setNightOverride] = useState<number | null>(() => {
+    const fromUrl = previewNightOverride(
       previewEnabled,
       typeof window === "undefined" ? null : window.location.search,
-    ),
-  );
+    );
+    if (fromUrl !== null) return fromUrl;
+    return persistedNightAnchor(
+      previewEnabled,
+      typeof window === "undefined" ? null : window.localStorage,
+    );
+  });
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
@@ -197,10 +215,21 @@ export default function RitualApp({
   // star the scene renders after onComplete — no pop on hand-off.
   const nextStar = starPositions(burned + 1, starSeed(skyline.id)).at(-1) ?? null;
 
-  /** Preview-only: shift the app's view of "tonight" and mirror it in the
-   *  URL so a given night survives a refresh or a shared link. */
+  /** Preview-only: shift the app's view of "tonight", mirror it in the URL
+   *  so a given night survives a refresh or a shared link, and persist it
+   *  as the device's anchor so a plain load (no query params — her phone
+   *  bookmark, a PWA re-open) rides the same night. A step also lifts the
+   *  post-burn hold and arms a fresh session: the machine moves her to a
+   *  new night, and that night's invitation must be ready to tap. */
   const setPreviewNight = (next: number | null): void => {
     setNightOverride(next);
+    setPostBurnHold(false);
+    setSession((s) => s + 1); // fresh overlay, fresh pick
+    storeNightAnchor(
+      previewEnabled,
+      typeof window === "undefined" ? null : window.localStorage,
+      next,
+    );
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (next === null) url.searchParams.delete("night");
@@ -208,11 +237,43 @@ export default function RitualApp({
     window.history.replaceState(null, "", url);
   };
 
+  /** Staging-only start-fresh (the time machine's reset): delete the
+   *  account's ritual state through the existing one-tap deletion, drop
+   *  the night anchor, then reload — the next load finds no participant
+   *  and opens the Door. No email, no cookie work, no burn-path code. */
+  const startFresh = (): void => {
+    setFreshing(true);
+    void (async () => {
+      try {
+        const response = await fetch("/api/ritual", { method: "DELETE", cache: "no-store" });
+        if (!response.ok && response.status !== 401) {
+          throw new Error(`start-fresh deletion failed: ${response.status}`);
+        }
+        storeNightAnchor(
+          previewEnabled,
+          typeof window === "undefined" ? null : window.localStorage,
+          null,
+        );
+        if (typeof window !== "undefined") window.location.reload();
+      } catch (error: unknown) {
+        // Surfaced, not swallowed: the machine reports the failure and
+        // stays armed so she can tap again.
+        console.error("Start fresh failed", error);
+        setFreshing(false);
+        setStartFreshError(true);
+      }
+    })();
+  };
+
   const previewBar = previewEnabled ? (
-    <BurnPreviewBar
+    <NightMachine
       night={night}
+      folded={waiting.length}
+      stars={burned}
       onStep={(delta) => setPreviewNight(stepNight(night, delta))}
-      onReset={() => setPreviewNight(null)}
+      onNow={() => setPreviewNight(null)}
+      onStartFresh={startFresh}
+      freshing={freshing}
     />
   ) : null;
 
@@ -408,6 +469,14 @@ export default function RitualApp({
         // and the next tap retries the save.
         <p className={welcomeStyles.error} role="alert">
           {ERRORS.networkFailDuringBurn}
+        </p>
+      ) : null}
+      {startFreshError ? (
+        // The time machine's failure line: the deletion didn't land, so
+        // the account is untouched and the tap can simply repeat.
+        <p className={welcomeStyles.error} role="alert">
+          The time machine couldn’t clear the account — check the connection
+          and tap Start fresh again.
         </p>
       ) : null}
       {previewBar}
