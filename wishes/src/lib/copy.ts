@@ -48,7 +48,10 @@ export const WELCOME = {
     // first-fire line STAYS"). Her landing-copy rewording was pulled
     // back hours later ("reads weird"; then her final call restored
     // this line verbatim) — the deck cell stands unedited.
-    "The first wish sparks December 21st at 8pm. You’ll get an email to remind you.",
+    // Trimmed on mobile (Dec 20, PR #85): the second sentence
+    // ("You'll get an email to remind you.") wrapped as a second
+    // yellow line on phone — cut; the deck cell stands unedited.
+    "The first wish sparks December 21st at 8pm.",
   firstFireLineLateJoiner:
     // Deck surface 2 note: "For late joiners after the 21st, swap to: '…'".
     "Your first fire lights tonight, and we'll catch you up from there.",
@@ -71,7 +74,7 @@ export const SIGNUP = {
   // metaphor stretched across the writing step ("the metaphor stretches;
   // flag if it bothers her").
   submit: "Begin the ritual",
-  privacyLine: "Your wishes stay encrypted, unread by anyone.",
+  privacyLine: "(Your wishes stay encrypted, unread by anyone.)",
 } as const;
 
 export const WRITING = {
