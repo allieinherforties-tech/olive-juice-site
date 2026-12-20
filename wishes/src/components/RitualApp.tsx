@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import BurnPreviewBar from "@/components/BurnPreviewBar";
 import BurnOverlay from "@/components/BurnOverlay";
 import RevealScreen from "@/components/RevealScreen";
@@ -30,6 +30,20 @@ import { MAGIC_LINK } from "@/lib/copy";
 // the deck has no signup-failure surface. (MAGIC_LINK.checkYourEmail /
 // goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
+
+/**
+ * One burn session's ledger: the state snapshot the session opened from,
+ * the ordinals it will land (burn-order head first), how many have
+ * landed. A ref, not state: a sequence applies burns across renders, and
+ * rapid completions (Skip) must never re-read a stale `state` — the
+ * draft accumulates each wish's burn locally, and `update` persists it.
+ */
+interface SessionBurns {
+  draft: RitualState;
+  ordinals: number[];
+  applied: number;
+  startBurned: number;
+}
 
 /**
  * The whole ritual journey (spec D3), mounted by app/page.tsx — which also
@@ -64,6 +78,12 @@ export default function RitualApp({
     null,
   );
   const [signupError, setSignupError] = useState<string | null>(null);
+  /** The burn session's ledger (above) and its generation: a finished
+   *  session that leaves fires still owed remounts the overlay — a fresh
+   *  pick, a fresh machine — instead of stalling in its terminal phase.
+   *  The sequence itself never remounts mid-run. */
+  const seqRef = useRef<SessionBurns | null>(null);
+  const [session, setSession] = useState(0);
   /** Staging-only clock override (?night=N, stepped via BurnPreviewBar). */
   const [nightOverride, setNightOverride] = useState<number | null>(() =>
     previewNightOverride(
@@ -240,6 +260,36 @@ export default function RitualApp({
   }
 
   const isCatchUp = action === "catch-up";
+  // The condensed catch-up (Allie, Dec 20 decision 5): a participant k > 1
+  // nights behind plays ONE continuous burn sequence — one pick, then k
+  // compressed moments with k landed stars — not k identical full videos.
+  // The sequence covers exactly the missed nights (never tonight's own
+  // wish: that keeps its full nightly ritual). One missed night behaves
+  // exactly like the nightly burn.
+  const sequenceCount = isCatchUp
+    ? Math.max(1, Math.min(catchUpCount(state, night), waiting.length))
+    : 1;
+  /** Land one wish's burn per call — the overlay fires it after each
+   *  moment, including the last. The ledger opens on the first call so
+   *  the snapshot is the session's opening state; the draft accumulates
+   *  so a rapid burst (Skip landing k wishes in one tick) never re-reads
+   *  a stale state or burns an ordinal twice. */
+  const applySequenceBurn = (): void => {
+    if (!seqRef.current) {
+      seqRef.current = {
+        draft: state,
+        ordinals: waiting.map((w) => w.ordinal),
+        applied: 0,
+        startBurned: state.burnedOrdinals.length,
+      };
+    }
+    const seq = seqRef.current;
+    const ordinal = seq.ordinals[seq.applied];
+    if (ordinal === undefined) return; // ledger exhausted; nothing to land
+    seq.applied += 1;
+    seq.draft = applyBurn(seq.draft, ordinal);
+    update(seq.draft);
+  };
   // Headline priority: the just-sealed confirmation, then the catch-up
   // seed line, then the nightly invitation. The post-burn hold renders
   // NO headline at all — her tab-6 screen is imagery only, with the
@@ -277,23 +327,38 @@ export default function RitualApp({
         canTapWish={
           burnAvailable && pickReady && !postBurnHold
         }
-        onTapWish={() => setPicked(true)}
+        onTapWish={() => {
+          seqRef.current = null; // a fresh pick opens a fresh session ledger
+          setPicked(true);
+        }}
         burnSlot={
           burnAvailable && !postBurnHold ? (
             <BurnOverlay
+              key={session}
               nextStar={nextStar}
               picked={picked}
               onPicking={() => setPickReady(true)}
+              sequenceCount={sequenceCount}
+              onWishComplete={applySequenceBurn}
               onComplete={() => {
-                update(applyBurn(state, waiting[0].ordinal));
+                // Every burn this session owed already landed via
+                // onWishComplete — one star per wish, in order. onComplete
+                // only closes the session.
                 setPickReady(false);
                 setPicked(false);
                 setJustSealed(false);
-                // The burn just landed: hold the post-burn moment — but
-                // only when tonight owes no more fires. Mid-catch-up, the
-                // next waiting wish takes the screen back at once (her
-                // tab-6 screen has no onward control to tap through).
-                if (burned + 1 < night) return;
+                // The post-burn hold is for the night's LAST fire: read
+                // the ledger, not the render's `burned` (a Skip settles
+                // the session in the same tick its burns land — the
+                // render's count is stale). A finished catch-up still owes
+                // tonight's own wish: no hold — the session remounts and
+                // the nightly invitation returns at once.
+                const seq = seqRef.current;
+                const endBurned = seq ? seq.startBurned + seq.applied : burned + 1;
+                if (endBurned < night) {
+                  setSession((s) => s + 1); // fresh overlay, fresh pick
+                  return;
+                }
                 setPostBurnHold(true);
               }}
             />

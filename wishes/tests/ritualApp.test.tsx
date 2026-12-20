@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
+import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 import type { RitualState } from "@/lib/ritual";
 import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
 
@@ -228,6 +229,99 @@ describe("punch list item 3: a server failure is never a logged-out participant"
 
     await screen.findByText(MAGIC_LINK.sentConfirmation);
     expect(screen.queryByRole("link", { name: MAGIC_LINK.sentButton })).toBeNull();
+  });
+});
+
+describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
+  it("k=2: one continuous sequence lands both missed wishes — one star each — then tonight's ritual re-arms", async () => {
+    window.history.replaceState(null, "", "/?night=3");
+    stubStore(sealedState());
+    // Full fake timers (the suite's beforeEach fakes only the clock —
+    // re-establish, don't reconfigure, or the timer set stays Date-only):
+    // jsdom gives the player no metadata, so each moment completes on its
+    // sanity bound, as on a stalled fetch.
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      now: new Date("2026-12-19T21:30:00Z"),
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    render(<RitualApp previewEnabled={true} />);
+
+    // Two missed nights (night 3, zero burns): the several-missed seed
+    // line, no guilt.
+    await screen.findByText(CATCH_UP.severalMissedHeadline);
+    expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
+
+    // ONE pick opens the whole session — not one per wish.
+    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
+
+    // Wish 1 completes on its bound: its burn lands, its star is IN the
+    // sky (the persistence mechanic is per-wish), and the machine beats
+    // — the session never hands back to a second pick between wishes.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+    expect(
+      screen.getByRole("img", { name: /with 1 stars/ }),
+    ).toBeTruthy();
+
+    // The landing beat, then wish 2 — the last — settles the sequence.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_700);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+
+    // Both missed wishes landed: two stars, ten slips left. Catch-up
+    // never spends tonight's wish — the nightly invitation returns and
+    // the jar has RE-ARMED for it (the session remount), where the old
+    // one-burn-at-a-time loop stalled in its settled phase. (The folded
+    // count leaves the nightly opener — her tab-6 rule — so the star
+    // label is the burn evidence here.)
+    await waitFor(() =>
+      expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
+    );
+    expect(
+      screen.getByRole("img", { name: /with 2 stars/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: TAP_BURN_LABEL }),
+    ).toBeTruthy();
+  });
+
+  it("k=1 keeps the nightly shape: the single burn re-arms tonight's ritual with no hold", async () => {
+    window.history.replaceState(null, "", "/?night=2");
+    stubStore(sealedState());
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      now: new Date("2026-12-19T21:30:00Z"),
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    render(<RitualApp previewEnabled={true} />);
+
+    await screen.findByText(CATCH_UP.oneMissed);
+    expect(screen.getByText(CATCH_UP.oneMissedFollowUp)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+
+    // One missed night = one burn, then tonight's own wish is next —
+    // exactly the pre-sequence behavior (the folded count leaves the
+    // nightly opener — her tab-6 rule).
+    await waitFor(() =>
+      expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
+    );
+    expect(
+      screen.getByRole("img", { name: /with 1 stars/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: TAP_BURN_LABEL }),
+    ).toBeTruthy();
   });
 });
 
