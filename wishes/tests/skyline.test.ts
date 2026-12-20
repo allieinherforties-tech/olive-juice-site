@@ -8,6 +8,7 @@ import {
   cityKeyForIp,
   cityKeyFromGeo,
   resolveSkyline,
+  starPositions,
   starSeed,
 } from "@/lib/skyline";
 
@@ -198,6 +199,100 @@ describe("no raw IP persisted (spec D5 privacy invariant)", () => {
       expect(code, `${file} writes to storage`).not.toMatch(
         /insert|update\s|localStorage|\.save\(/i,
       );
+    }
+  });
+});
+
+/**
+ * The jar keep-out (punch list item 5, art_mJyTF30R): no star glyph may
+ * intersect the jar's silhouette at 320–844px widths, while the persistence
+ * mechanic survives untouched — the Lehmer stream, the seed scheme, and
+ * each star's home across nights. The bounds below mirror the measured
+ * geometry documented in lib/skyline.ts (jar centered, top edge 250px above
+ * the sky's floor, window height floored at 390px).
+ */
+describe("star field jar keep-out", () => {
+  const SAFE_TOP = 30;
+  const SAFE_LEFT = 12.5;
+  const SAFE_RIGHT = 82;
+  // Every catalog view's seed: the keep-out must hold for all of them.
+  const seeds = SKYLINES.map((s) => starSeed(s.id));
+  const pct = (value: string): number => parseFloat(value);
+
+  it("keeps every glyph clear of the jar at 2, 3, and 12 stars", () => {
+    for (const seed of seeds) {
+      for (const count of [2, 3, 12]) {
+        const positions = starPositions(count, seed);
+        expect(positions).toHaveLength(count);
+        for (const { left, top } of positions) {
+          const u = pct(left);
+          const v = pct(top);
+          const clear =
+            v < SAFE_TOP || u <= SAFE_LEFT || u >= SAFE_RIGHT;
+          expect(
+            clear,
+            `seed ${seed} count ${count}: star at ${left}, ${top} lands on the jar`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("never moves an existing star when the next one lands", () => {
+    // The persistence mechanic: star k of an n-star sky is exactly the
+    // k-th position of the full run — prefix stability, not re-layout.
+    for (const seed of seeds) {
+      for (const [grown, existing] of [
+        [3, 2],
+        [12, 3],
+        [12, 2],
+        [13, 12],
+      ] as const) {
+        const full = starPositions(grown, seed);
+        expect(full.slice(0, existing)).toEqual(starPositions(existing, seed));
+      }
+    }
+  });
+
+  it("renders the same sky for every viewer on the same night", () => {
+    // Pure function of (count, seed): no viewport, no randomness, so the
+    // strings themselves — not just the arrangement — match across calls.
+    for (const seed of seeds) {
+      for (const count of [2, 3, 12]) {
+        expect(starPositions(count, seed)).toEqual(
+          starPositions(count, seed),
+        );
+      }
+    }
+  });
+
+  it("lifts a jar-bound star above the glass without moving it sideways", () => {
+    // Recreate the raw Lehmer draws (the exact stream lib/skyline.ts runs)
+    // to find a star the old mapping dropped onto the jar, then check the
+    // keep-out kept its horizontal identity and only lifted it.
+    const raw = (seed: number, count: number) => {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      return Array.from({ length: count }, () => ({
+        left: 8 + next() * 84,
+        top: 10 + next() * 62,
+      }));
+    };
+    for (const seed of seeds) {
+      const raws = raw(seed, 12);
+      const placed = starPositions(12, seed);
+      raws.forEach((r, i) => {
+        const boundToJar =
+          r.top >= SAFE_TOP && r.left > SAFE_LEFT && r.left < SAFE_RIGHT;
+        if (!boundToJar) return;
+        expect(
+          placed[i].left,
+          `seed ${seed} star ${i}: rescue moves the star sideways`,
+        ).toBe(`${r.left.toFixed(2)}%`);
+        expect(pct(placed[i].top)).toBeLessThan(SAFE_TOP);
+        expect(pct(placed[i].top)).toBeGreaterThanOrEqual(10);
+      });
     }
   });
 });
