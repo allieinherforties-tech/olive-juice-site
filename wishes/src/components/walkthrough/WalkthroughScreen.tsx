@@ -226,6 +226,10 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       return <PostBurnStage />;
     case "post-burn-final-night":
       return <PostBurnStage finalNight />;
+    case "night-sky-2":
+      return <NightSkyStage stars={2} />;
+    case "night-sky-3":
+      return <NightSkyStage stars={3} />;
     case "catch-up-one":
       return (
         <BurnStage
@@ -303,6 +307,24 @@ function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
       <p className="next-night">
         {nextNightEmailLine(finalNight ? NIGHT_COUNT : 2)}
       </p>
+    </WindowsillScene>
+  );
+}
+
+/** The accumulated sky after N burns (Allie's night 1 / 2 / 3 evidence
+ *  pins): the same scene, the same deterministic placement the app draws
+ *  on that night — the new star in its new place, the earlier ones
+ *  unmoved. The candle stays lit from the previous night's fire. */
+function NightSkyStage({ stars }: { stars: number }) {
+  const [cityKey, setCityKey] = useState<string | null>(null);
+  return (
+    <WindowsillScene
+      burnedCount={stars}
+      foldedCount={BURN_NIGHTS - stars}
+      skyline={resolveSkyline(cityKey)}
+      onCityPick={setCityKey}
+    >
+      <p className="next-night">{nextNightEmailLine(stars + 1)}</p>
     </WindowsillScene>
   );
 }

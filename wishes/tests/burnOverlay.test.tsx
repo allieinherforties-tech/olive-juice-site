@@ -29,13 +29,13 @@ describe("BurnOverlay", () => {
   it("opens with the pick — the jar arms on arrival, before any fire", () => {
     const onPicking = vi.fn();
     render(<BurnOverlay onComplete={() => {}} picked={false} onPicking={onPicking} />);
-    // Allie's corrected order: the participant picks first — the machine
-    // opens in `pick`, and the jar arms immediately.
+    // Allie's order: the participant picks first — the machine opens in
+    // `pick`, and the jar arms immediately.
     expect(phase()).toBe("pick");
     expect(onPicking).toHaveBeenCalledTimes(1);
   });
 
-  it("waits in the pick for as long as the participant thinks, then strikes", async () => {
+  it("holds the pick for as long as the participant thinks, then plays the moment", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onPicking = vi.fn();
     const { rerender } = render(
@@ -50,33 +50,25 @@ describe("BurnOverlay", () => {
     expect(phase()).toBe("pick");
     expect(onPicking).toHaveBeenCalledTimes(1);
 
-    // The pick lands: the strike plays for the wish they chose.
+    // The pick lands: the moment plays for the wish they chose.
     rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={onPicking} />);
-    expect(phase()).toBe("strike");
+    expect(phase()).toBe("moment");
+    // The player is in the screen: her cut, full-frame, muted.
+    const moment = document.querySelector("video") as HTMLVideoElement | null;
+    expect(moment).toBeTruthy();
+    expect(moment!.muted).toBe(true);
+    expect(moment!.getAttribute("playsinline")).not.toBeNull();
+    expect(moment!.getAttribute("aria-hidden")).toBe("true");
 
-    // The strike plays on the clock (3.2s), then the slip rises.
+    // The moment runs on the player's real duration (metadata-driven);
+    // without metadata the sanity bound walks the ritual forward.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(3300);
+      await vi.advanceTimersByTimeAsync(14_200);
     });
-    expect(phase()).toBe("folded");
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1600);
-    });
-    expect(phase()).toBe("burning");
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(4600);
-    });
-    expect(phase()).toBe("smoke");
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(3600);
-    });
-    expect(phase()).toBe("star");
+    expect(phase()).toBe("settled");
   });
 
-  it("completes exactly once at the star, and never replays", async () => {
+  it("completes exactly once, and never replays", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onComplete = vi.fn();
     const onPicking = vi.fn();
@@ -91,20 +83,52 @@ describe("BurnOverlay", () => {
       });
     }
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(phase()).toBe("star");
+    expect(phase()).toBe("settled");
 
     // Terminal: no further completion, no replay.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10_000);
     });
     expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(phase()).toBe("settled");
   });
 
-  it("skip completes exactly once, mid-animation", async () => {
+  it("the hand-off times itself from the clip's real duration — no hardcoded durations", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { rerender } = render(
+      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+    );
+    rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
+    expect(phase()).toBe("moment");
+
+    // A 4s replacement clip: metadata says 4s, the hand-off comes at 4s
+    // plus the fade tail — not at any constant wired into the code.
+    const moment = document.querySelector("video") as HTMLVideoElement;
+    Object.defineProperty(moment, "duration", { value: 4, configurable: true });
+    await act(async () => {
+      moment.dispatchEvent(new Event("loadedmetadata"));
+    });
+    // Not yet settled just after the clip would have ended.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4_100);
+    });
+    expect(phase()).toBe("moment");
+    // Through the fade tail: settled.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    expect(phase()).toBe("settled");
+  });
+
+  it("skip completes exactly once, mid-moment", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const onComplete = vi.fn();
-    render(<BurnOverlay onComplete={onComplete} picked={false} onPicking={() => {}} />);
+    const { rerender } = render(
+      <BurnOverlay onComplete={onComplete} picked={false} onPicking={() => {}} />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
+    rerender(<BurnOverlay onComplete={onComplete} picked={false} onPicking={() => {}} />);
   });
 
   it("skip during the pick jumps straight to completion", async () => {
@@ -115,108 +139,58 @@ describe("BurnOverlay", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("skip during the strike also completes — every phase is skippable", async () => {
+  it("skip during the moment also completes — every phase is skippable", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const onComplete = vi.fn();
+    const onPicking = vi.fn();
     const { rerender } = render(
-      <BurnOverlay onComplete={onComplete} picked={false} onPicking={() => {}} />,
+      <BurnOverlay onComplete={onComplete} picked={false} onPicking={onPicking} />,
     );
 
-    rerender(<BurnOverlay onComplete={onComplete} picked={true} onPicking={() => {}} />);
+    rerender(<BurnOverlay onComplete={onComplete} picked={true} onPicking={onPicking} />);
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000); // mid-strike
+      await vi.advanceTimersByTimeAsync(1000); // mid-moment
     });
-    expect(phase()).toBe("strike");
+    expect(phase()).toBe("moment");
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("mounts the real-footage bodies at each fire beat — flare, wick flame, poof, plume", async () => {
+  it("mounts exactly one decorative player — Allie's cut, web-delivered", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { rerender } = render(
       <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
     );
-
-    // Before the strike: no footage at all — the match waits unlit.
+    // Before the pick: no video at all.
     expect(document.querySelector("video")).toBeNull();
 
-    // At the drag's end (STRIKE_AT), the flame burst mounts.
     rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1400);
-    });
-    const flare = document.querySelector('video[src="/burn/flare.webm"]');
-    expect(flare).toBeTruthy();
-    // Muted and decorative: the fire never speaks. (React renders muted
-    // as a property, not an attribute.)
-    expect(flare!.getAttribute("aria-hidden")).toBe("true");
-    expect((flare as HTMLVideoElement).muted).toBe(true);
-
-    // The ignition poof mounts at the catch and PERSISTS into the smoke
-    // phase — the billow thins into the rising plume, one breath.
-    // Chunked advances: one giant step can skip the timeouts scheduled
-    // mid-advance by the phase-effect re-renders (the walkthrough tests
-    // document the same quirk).
-    for (let tick = 0; tick < 8; tick += 1) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1_050); // ≈ 8400ms: catch has fired
-      });
-    }
-    expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
-    // The wick flame: the real seated flame rides the candle from the
-    // catch onward.
-    expect(document.querySelector('video[src="/burn/wick.webm"]')).toBeTruthy();
-    // Two dozen embers — the reel's crowd of point sources — are mounted
-    // as spans in the ember field.
-    const emberCount = document.querySelectorAll(`span[class*="ember"]`).length;
-    expect(emberCount).toBeGreaterThanOrEqual(24);
-    for (let tick = 0; tick < 2; tick += 1) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1_050); // burning → smoke
-      });
-    }
-    expect(document.querySelector('video[src="/burn/poof.webm"]')).toBeTruthy();
-    expect(document.querySelector('video[src="/burn/plume.webm"]')).toBeTruthy();
+    const videos = document.querySelectorAll("video");
+    expect(videos).toHaveLength(1);
+    const moment = videos[0];
+    // Sourced from the parameterized moment config (the swap seam), with
+    // a poster so mounting never flashes.
+    expect(moment.getAttribute("src")).toMatch(/^\/burn\/.+\.mp4$/);
+    expect(moment.getAttribute("poster")).toMatch(/^\/burn\/.+\.(jpg|png)$/);
+    expect(moment.getAttribute("autoplay")).not.toBeNull();
   });
 
-  it("rides the same wick-flame footage on the candle from the catch onward", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    const { rerender } = render(
-      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
-    );
-    rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1400);
-    });
-    for (let tick = 0; tick < 8; tick += 1) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(1_050);
-      });
-    }
-    // The candle's unlit wick has been replaced by the seated flame: the
-    // wick-flame footage lives inside the candle block.
-    const candleFlame = document.querySelector(
-      'span[class*="footageWick"] video[src="/burn/wick.webm"]',
-    );
-    expect(candleFlame).toBeTruthy();
-    // And the blue combustion dome sits at its base.
-    expect(document.querySelector(`span[class*="flameBase"]`)).toBeTruthy();
-  });
-
-  it("reduced motion hides the footage in CSS — the crossfade carries the beat", async () => {
+  it("reduced motion never shows the player — the glow frame carries the beat", async () => {
     // The videos mount (they are decorative and muted); the reduced-motion
-    // media query hides every .footage element (and the wick flame's
-    // wrapper) — the brief glow frame and the crossfade carry every beat.
+    // media query hides the player entirely (display: none) — the glow
+    // frame and the crossfade grammar carry every beat.
     const css = readFileSync(
       resolve(__dirname, "../src/components/BurnOverlay.module.css"),
       "utf8",
     );
     const reduced = css.slice(
       css.indexOf("(prefers-reduced-motion: reduce)"),
-      css.indexOf("@keyframes slip-fade"),
+      css.indexOf("/* — The glow frame"),
     );
-    expect(reduced).toContain(".footage");
-    expect(reduced).toContain(".footageWick");
+    expect(reduced).toContain(".moment");
     expect(reduced).toContain("display: none");
+    // The glow frame renders only under the reduced-motion preference —
+    // the component gates it (no flash for motion-tolerant participants).
+    expect(css).toContain(".glowFrame");
   });
 });

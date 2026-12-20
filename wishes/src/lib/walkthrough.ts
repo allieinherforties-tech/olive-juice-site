@@ -53,6 +53,8 @@ export type RenderableStageId =
   | "strike-opener"
   | "post-burn"
   | "post-burn-final-night"
+  | "night-sky-2"
+  | "night-sky-3"
   | "catch-up-one"
   | "catch-up-several"
   | "magic-link-request"
@@ -157,6 +159,18 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
     id: "post-burn-final-night",
     title: "Post-burn — final night",
     note: "The twelfth burn done: one slip left, the keeper's remaining line.",
+    available: true,
+  },
+  {
+    id: "night-sky-2",
+    title: "Night sky — two stars",
+    note: "The night-2 sky: the second star landed in its own place beside the first (deterministic, city-keyed) — the accumulation Allie asked to see.",
+    available: true,
+  },
+  {
+    id: "night-sky-3",
+    title: "Night sky — three stars",
+    note: "The night-3 sky: a third star in a third place, the first two unmoved — every participant on the same night sees this same sky.",
     available: true,
   },
   {
