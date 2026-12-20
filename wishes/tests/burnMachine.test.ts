@@ -6,6 +6,7 @@ import {
   isBurnTerminal,
   isPickPhase,
   PHASE_MS,
+  REDUCED_MOTION,
   totalBurnMs,
 } from "@/lib/burnMachine";
 
@@ -48,6 +49,13 @@ describe("burn state machine", () => {
   it("the whole burn stays under a minute", () => {
     expect(totalBurnMs()).toBe(PHASE_MS.moment + BURN_MOMENT.fadeTailMs);
     expect(totalBurnMs()).toBeLessThan(60_000);
+  });
+
+  it("the reduced-motion glow holds 3–4 seconds before Continue arms", () => {
+    // Punch-list item 6: the spec promises a static glow treatment, not a
+    // skip. The dwell sits inside the spec's 3–4 second window.
+    expect(REDUCED_MOTION.glowHoldMs).toBeGreaterThanOrEqual(3_000);
+    expect(REDUCED_MOTION.glowHoldMs).toBeLessThanOrEqual(4_000);
   });
 
   it("the moment is parameterized — a replacement clip is a file drop", () => {

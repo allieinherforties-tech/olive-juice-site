@@ -5,11 +5,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import BurnOverlay from "@/components/BurnOverlay";
+import { REDUCED_MOTION } from "@/lib/burnMachine";
 
 // jsdom does not implement matchMedia; the overlay reads reduced-motion.
+// `__reducedMotion` flips the OS-level preference per test.
+let __reducedMotion = false;
 beforeAll(() => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
+    matches: __reducedMotion,
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -192,5 +195,53 @@ describe("BurnOverlay", () => {
     // The glow frame renders only under the reduced-motion preference —
     // the component gates it (no flash for motion-tolerant participants).
     expect(css).toContain(".glowFrame");
+  });
+
+  it("reduced motion: the glow holds its dwell, then Continue releases — no clock does", async () => {
+    // Punch-list item 6: reduced motion gets the ritual, not a skip. The
+    // static glow holds 3–4 seconds, a tap-to-continue control appears,
+    // and the release to post-burn is the participant's tap.
+    __reducedMotion = true;
+    try {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const onComplete = vi.fn();
+      const { rerender } = render(
+        <BurnOverlay onComplete={onComplete} picked={false} onPicking={() => {}} />,
+      );
+      rerender(<BurnOverlay onComplete={onComplete} picked={true} onPicking={() => {}} />);
+      expect(phase()).toBe("moment");
+
+      // Mid-dwell: no Continue yet, and the old 800ms skip-past is gone —
+      // the glow is still holding well past it.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REDUCED_MOTION.glowHoldMs - 500);
+      });
+      expect(phase()).toBe("moment");
+      expect(onComplete).not.toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+
+      // The dwell completes: Continue appears.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_000);
+      });
+      expect(phase()).toBe("moment");
+      expect(onComplete).not.toHaveBeenCalled();
+      const continueBtn = screen.getByRole("button", { name: "Continue" });
+
+      // No clock releases the glow: long after any legacy bound, only the
+      // participant's tap does.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(phase()).toBe("moment");
+      expect(onComplete).not.toHaveBeenCalled();
+
+      // The tap releases to post-burn, exactly once.
+      await userEvent.click(continueBtn);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(phase()).toBe("settled");
+    } finally {
+      __reducedMotion = false;
+    }
   });
 });

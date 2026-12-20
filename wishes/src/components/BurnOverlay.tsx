@@ -8,6 +8,7 @@ import {
   isBurnTerminal,
   isPickPhase,
   PHASE_MS,
+  REDUCED_MOTION,
   type BurnPhase,
 } from "@/lib/burnMachine";
 import styles from "./BurnOverlay.module.css";
@@ -55,6 +56,10 @@ export default function BurnOverlay({
   /** True once the moment has fully played — the crossfade tail over the
    *  live scene: the rowdy star dissolves as the baseline shows through. */
   const [fading, setFading] = useState(false);
+  /** Reduced motion only: the static glow has held its dwell and the
+   *  tap-to-continue control is showing. The release is the tap — no
+   *  clock ever advances the phase past the glow. */
+  const [glowReady, setGlowReady] = useState(false);
   const completedRef = useRef(false);
   const skipRef = useRef<HTMLButtonElement>(null);
   /** Pending moment timers (fade, advance, stall bound) — cleared on skip
@@ -69,6 +74,16 @@ export default function BurnOverlay({
   const scheduleMomentTimer = (fn: () => void, ms: number): void => {
     momentTimersRef.current.push(window.setTimeout(fn, ms));
   };
+
+  // Reduced motion, read once per overlay mount (the OS-level preference
+  // does not flip mid-ritual; the CSS media queries stay the live gate for
+  // every visual). Under it the moment never runs on a clock: the glow
+  // holds its dwell, Continue appears, and the participant's tap — not a
+  // timer — releases to post-burn. The full-motion player path below is
+  // untouched.
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // The pick event, resolved in render (the lint-clean shape of an effect
   // here): the participant has tapped a wish during the waiting phase —
@@ -89,15 +104,26 @@ export default function BurnOverlay({
     // The pick is the machine's one event-driven phase: the clock holds
     // until the participant taps a wish.
     if (isPickPhase(phase)) return;
+    // Reduced motion: no bound advances the moment. The glow dwell arms
+    // the Continue control; the release is the tap (or Skip, below).
+    if (reducedMotion) {
+      if (phase === "moment" && !glowReady) {
+        const t = window.setTimeout(
+          () => setGlowReady(true),
+          REDUCED_MOTION.glowHoldMs,
+        );
+        return () => window.clearTimeout(t);
+      }
+      return;
+    }
     // The bound, not the schedule: the player's real duration drives the
     // hand-off (onLoadedMetadata below). This timer only guarantees the
     // ritual walks forward if the metadata never arrives on a slow fetch —
     // the poster frame holds the screen until it does.
-    const reducedNow = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const bound = reducedNow ? 800 : PHASE_MS.moment + BURN_MOMENT.stallHeadroomMs;
+    const bound = PHASE_MS.moment + BURN_MOMENT.stallHeadroomMs;
     const t = window.setTimeout(() => setPhase(advanceBurnPhase(phase)), bound);
     return () => window.clearTimeout(t);
-  }, [phase, onComplete]);
+  }, [phase, onComplete, glowReady, reducedMotion]);
 
   // The moment's real clock, read from the clip itself (no hardcoded
   // durations, no frame assumptions — a replacement clip re-times the
@@ -124,6 +150,15 @@ export default function BurnOverlay({
   useEffect(() => {
     if (phase === "pick") onPicking();
   }, [phase, onPicking]);
+
+  // The reduced-motion release: Continue (or Skip) is the only way out of
+  // the glow — the machine never advances it on a clock.
+  const releaseGlow = (): void => {
+    clearMomentTimers();
+    completedRef.current = true;
+    onComplete();
+    setPhase("settled");
+  };
 
   /** Announced text per phase — the animation itself is decorative. The
    *  pick keeps the folded line, the moment keeps the burning line, the
@@ -176,6 +211,18 @@ export default function BurnOverlay({
           JS reads the media query and hydration never drifts. */}
       {phase === "moment" ? (
         <span className={styles.glowFrame} aria-hidden="true" />
+      ) : null}
+      {/* Reduced motion, after the glow's dwell: the tap-to-continue
+          control. The spec's beat — the participant releases the moment
+          themselves; the ritual is never taken away on a timer. */}
+      {phase === "moment" && reducedMotion && glowReady ? (
+        <button
+          type="button"
+          className={`btn-quiet ${styles.continue}`}
+          onClick={releaseGlow}
+        >
+          Continue
+        </button>
       ) : null}
       {skipLabel && !isBurnTerminal(phase) ? (
         <button

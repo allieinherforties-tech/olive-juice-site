@@ -116,6 +116,27 @@
   }
 }
 
+/* — The tap-to-continue control: the reduced-motion release — */
+
+/* Appears only after the glow's dwell, under reduced motion (the component
+   gates it with the same matchMedia read that arms it). Shares the skip
+   control's placement so the two never trade positions on screen. */
+.continue {
+  position: fixed;
+  /* Stacked above the Skip pill (same bottom anchor), so the two controls
+     never trade positions or overlap while both are showing. */
+  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 2; /* above the glow frame, always reachable */
+  color: var(--paper);
+  border-color: var(--paper);
+  background: rgba(18, 18, 31, 0.85);
+  border-radius: 999px;
+  padding: 8px 18px;
+}
+
 /* — The skip control: the one accessible action — */
 
 .skip {
