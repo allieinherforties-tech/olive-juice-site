@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import RitualApp from "@/components/RitualApp";
 import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 import type { RitualState } from "@/lib/ritual";
+import { BURN_ORDER } from "@/lib/ritual";
 import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
 
 beforeAll(() => {
@@ -322,6 +323,87 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     expect(
       screen.getByRole("button", { name: TAP_BURN_LABEL }),
     ).toBeTruthy();
+describe("Option B: the participant picks which wish burns", () => {
+  /** Sealed jar at night 1: the burn is on the table and the jar is
+   *  armed. The waiting pile runs in BURN_ORDER, so slip i is wish
+   *  BURN_ORDER[i]. */
+  function ritualFetch(): { mock: ReturnType<typeof vi.fn>; puts: number[][] } {
+    const puts: number[][] = [];
+    const mock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      const method = args[1]?.method ?? "GET";
+      if (url.includes("/api/ritual") && method === "PUT") {
+        const body = JSON.parse((args[1]?.body as string) ?? "{}") as {
+          state?: { burnedOrdinals?: number[] };
+        };
+        puts.push(body.state?.burnedOrdinals ?? []);
+        return Response.json({ state: sealedState() }, { status: 200 });
+      }
+      return Response.json({ state: sealedState() }, { status: 200 });
+    });
+    return { mock, puts };
+  }
+
+  async function burnThroughPick(slipIndex: number | null): Promise<number[][]> {
+    const { mock, puts } = ritualFetch();
+    vi.stubGlobal("fetch", mock);
+    render(<RitualApp previewEnabled={true} />);
+    const slips = await screen.findAllByRole("button", {
+      name: "Burn tonight's wish",
+    });
+    // The whole waiting pile is tappable — the choice is real.
+    expect(slips).toHaveLength(12);
+    if (slipIndex === null) {
+      // No pick: the Skip control completes the burn.
+      fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    } else {
+      fireEvent.click(slips[slipIndex]);
+      // The moment plays (no video metadata in jsdom): the sanity bound
+      // walks the machine to settled, which lands the burn.
+      for (let tick = 0; tick < 9; tick += 1) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(2_000);
+        });
+      }
+    }
+    return puts;
+  }
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/?night=1");
+    // The file-level beforeEach fakes Date only; these tests need the
+    // clock advanced through the burn machine's phases, so re-install
+    // full fake timers (Date unpinned is fine — ?night=1 overrides it).
+    vi.useRealTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("tapping a specific slip burns THAT wish — not the queue head", async () => {
+    const puts = await burnThroughPick(2);
+    // Waiting pile is BURN_ORDER order: slip 2 is wish BURN_ORDER[2] = 11.
+    // The old behavior burned the head (7) no matter which slip she tapped.
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toEqual([BURN_ORDER[2]]);
+  });
+
+  it("the jar's count diminishes after the chosen burn", async () => {
+    await burnThroughPick(2);
+    // Twelve slips before, eleven after: the diminishing-wishes
+    // progression is visible in the pile itself.
+    const slips = [
+      ...document.querySelectorAll("span[class*=slip]")
+    ].filter((el) => !/slipTap/.test(el.className));
+    expect(slips).toHaveLength(11);
+  });
+
+  it("a skip with no pick falls back to the head of the waiting pile", async () => {
+    const puts = await burnThroughPick(null);
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toEqual([BURN_ORDER[0]]);
   });
 });
 

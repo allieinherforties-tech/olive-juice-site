@@ -65,8 +65,9 @@ export default function RitualApp({
    *  corrected order — the participant picks first, then the strike
    *  plays for the wish they chose). */
   const [pickReady, setPickReady] = useState(true);
-  /** The participant picked a wish — the burn gesture begins. */
-  const [picked, setPicked] = useState(false);
+  /** The participant picked a slip — the index into the waiting pile
+   *  (Option B: she chooses WHICH wish burns). Null until she taps. */
+  const [pickedSlip, setPickedSlip] = useState<number | null>(null);
   /** True between folding the jar and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
   /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
@@ -276,9 +277,17 @@ export default function RitualApp({
    *  a stale state or burns an ordinal twice. */
   const applySequenceBurn = (): void => {
     if (!seqRef.current) {
+      // Option B: the picked slip's ordinal leads the ledger — the wish
+      // she tapped is the one that burns first. No pick (a skip) keeps
+      // pile order, head first, the same wish the fixed order burned.
+      const ordinals = waiting.map((w) => w.ordinal);
+      const picked = pickedSlip !== null ? ordinals[pickedSlip] : undefined;
       seqRef.current = {
         draft: state,
-        ordinals: waiting.map((w) => w.ordinal),
+        ordinals:
+          picked !== undefined
+            ? [picked, ...ordinals.filter((o) => o !== picked)]
+            : ordinals,
         applied: 0,
         startBurned: state.burnedOrdinals.length,
       };
@@ -327,25 +336,32 @@ export default function RitualApp({
         canTapWish={
           burnAvailable && pickReady && !postBurnHold
         }
-        onTapWish={() => {
-          seqRef.current = null; // a fresh pick opens a fresh session ledger
-          setPicked(true);
+        onTapWish={(slipIndex) => {
+          // Option B: the tapped slip IS the wish that burns. A fresh
+          // pick also opens a fresh session ledger. The index maps into
+          // the waiting pile; the guard keeps a stale tap (the pile
+          // changed mid-render) from burning a wish that is not there.
+          const wish = waiting[slipIndex];
+          if (!wish) return;
+          seqRef.current = null;
+          setPickedSlip(slipIndex);
         }}
         burnSlot={
           burnAvailable && !postBurnHold ? (
             <BurnOverlay
               key={session}
               nextStar={nextStar}
-              picked={picked}
+              picked={pickedSlip !== null}
               onPicking={() => setPickReady(true)}
               sequenceCount={sequenceCount}
               onWishComplete={applySequenceBurn}
               onComplete={() => {
                 // Every burn this session owed already landed via
-                // onWishComplete — one star per wish, in order. onComplete
-                // only closes the session.
+                // onWishComplete — one star per wish, in order, the
+                // picked slip first (Option B). onComplete only closes
+                // the session.
                 setPickReady(false);
-                setPicked(false);
+                setPickedSlip(null);
                 setJustSealed(false);
                 // The post-burn hold is for the night's LAST fire: read
                 // the ledger, not the render's `burned` (a Skip settles

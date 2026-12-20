@@ -7,8 +7,10 @@ import styles from "./WindowsillScene.module.css";
 
 // Not a Copy Deck row — the deck's burn button ("Set it alight") predates
 // tap-to-burn: the folded wish itself is now the trigger, and this is its
-// accessible name (the jar is decorative). Flagged in the PR for Allie's
-// copyedit.
+// accessible name (flagged in the PR for Allie's copyedit). Option B
+// (Allie, Dec 20) makes every slip a tappable choice, so each slip button
+// carries this one shared label — the choice is deliberately blind (wish
+// content stays unread until night 13), so no label can distinguish them.
 export const TAP_BURN_LABEL = "Burn tonight's wish";
 
 /** Warm paper tones for the folded slips, inside the --paper family
@@ -60,14 +62,16 @@ interface WindowsillSceneProps {
    *  is pending, the candle stands unlit — no steady flame until the
    *  strike has earned one. It lights when the burn completes. */
   candleUnlit?: boolean;
-  /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
-   *  is the trigger. The queue-head slip glows and a labeled button (the
-   *  AT path — the jar itself is aria-hidden) overlays the jar with a
-   *  full-size hit area. Tap = gesture: the fixed shuffled order decides
-   *  which wish burns, never the slip chosen. */
+  /** Tap-to-pick (Allie's Option B, Dec 20): when a burn is the next
+   *  action, every folded slip in the jar is individually tappable — the
+   *  participant chooses WHICH wish burns tonight. The choice is blind by
+   *  design: picking a slip never reveals what it says (unread until
+   *  night 13). */
   canTapWish?: boolean;
-  /** Presence of the handler arms the tap affordance. */
-  onTapWish?: () => void;
+  /** Presence of the handler arms the tap affordance. The argument is the
+   *  tapped slip's index in the rendered pile (waiting order) — RitualApp
+   *  maps it to the wish ordinal that will burn. */
+  onTapWish?: (slipIndex: number) => void;
   /** When burning, RitualApp passes the BurnOverlay through; it is
    *  anchored inside the jar row so the burn happens in the room. */
   burnSlot?: React.ReactNode;
@@ -181,8 +185,13 @@ export default function WindowsillScene({
       <div className={styles.sill} />
       <div className={styles.jarRow}>
         <div
-          className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
-          aria-hidden="true"
+          className={`${styles.jar} ${settling ? styles.jarSettling : ""} ${
+            canTapWish && onTapWish ? styles.jarArmed : ""
+          }`}
+          // Option B: when the jar is armed, its slip buttons ARE the
+          // assistive-tech path — the jar must stay reachable. Unarmed
+          // (sealed, reveal, catch-up hold), the pile is decoration again.
+          aria-hidden={canTapWish && onTapWish ? undefined : "true"}
         >
           {Array.from({ length: foldedCount }, (_, i) => {
             // Hand-varied, deterministic per slip (no Math.random — the
@@ -190,38 +199,35 @@ export default function WindowsillScene({
             // pile of the approved mock — a wide tilt, a sink, a size,
             // one of four warm paper tones. Allie rework round 3.
             const { tilt, sink, scale, tone } = slipVariation(i);
-            return (
-              <span
-                key={i}
-                className={`${styles.slip} ${
-                  canTapWish && i === 0 ? styles.slipGlow : ""
-                } ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
-                style={
-                  {
-                    ...(settling ? { "--i": i } : null),
-                    "--tilt": `${tilt}deg`,
-                    "--sink": `${sink}px`,
-                    "--slip-scale": scale,
-                    "--paper-tone": tone,
-                  } as React.CSSProperties
-                }
-              />
-            );
+            const slipStyle = {
+              ...(settling ? { "--i": i } : null),
+              "--tilt": `${tilt}deg`,
+              "--sink": `${sink}px`,
+              "--slip-scale": scale,
+              "--paper-tone": tone,
+            } as React.CSSProperties;
+            const slipClass = `${styles.slip} ${
+              revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""
+            }`;
+            // Option B (Allie, Dec 20): each slip is its own tap target —
+            // she chooses which wish burns. The button wraps the visual
+            // span so the pile's flex layout is untouched.
+            if (canTapWish && onTapWish) {
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={styles.slipTap}
+                  aria-label={TAP_BURN_LABEL}
+                  onClick={() => onTapWish(i)}
+                >
+                  <span className={slipClass} style={slipStyle} />
+                </button>
+              );
+            }
+            return <span key={i} className={slipClass} style={slipStyle} />;
           })}
         </div>
-        {/* Tap-to-burn: the gesture affordance sits OUTSIDE the aria-hidden
-            jar so assistive tech can reach it; the gold-lit head slip shows
-            pointer users which wish is next (the order is fixed — tap = go,
-            never tap = choose). The ≥44px hit area clears WCAG 2.5.8 where
-            the 26×16px slips cannot. */}
-        {canTapWish && onTapWish ? (
-          <button
-            type="button"
-            className={styles.tapBurn}
-            aria-label={TAP_BURN_LABEL}
-            onClick={onTapWish}
-          />
-        ) : null}
         <div className={styles.content}>{children}</div>
         <div
           className={styles.progress}

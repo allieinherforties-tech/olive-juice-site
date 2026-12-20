@@ -149,7 +149,9 @@ describe("walkthrough burn stage (review finding 4)", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
+    // Option B: every slip is tappable and shares the one label (the
+    // choice is blind), so the pick is any of them — take the first.
+    const [pick] = screen.getAllByRole("button", { name: TAP_BURN_LABEL });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
 
     // The pick lands: the strike plays for the chosen wish (3.2s), then
