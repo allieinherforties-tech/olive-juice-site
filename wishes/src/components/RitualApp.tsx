@@ -8,7 +8,7 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
-import { CATCH_UP, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, ERRORS, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
 import { isRevealOpen, litNight } from "@/lib/nights";
 import {
@@ -46,7 +46,7 @@ export default function RitualApp({
   // Server-backed persistence (D3): wishes live behind the authenticated
   // WishStore; a 401 load lands on the welcome/fallback flow.
   const store = useMemo(() => new ApiRitualStore(), []);
-  const { state, ready, update } = useRitualStore(store);
+  const { state, ready, loadFailed, reload, update } = useRitualStore(store);
   /** The jar is armed from arrival: the machine OPENS in `pick` (Allie's
    *  corrected order — the participant picks first, then the strike
    *  plays for the wish they chose). */
@@ -102,10 +102,29 @@ export default function RitualApp({
             // the response so the flow is walkable before Resend exists.
             // For a fresh participant the ritual link opens the Writing
             // Desk — her tab-2 fix: the forward control clicks through.
+            // Punch list item 3: the control exists only when it can land
+            // on the desk — no preview link (production), no button; and
+            // once the desk is open the stuck screen below (not the
+            // signup flow) absorbs any load failure. No loop.
             <a className="btn-gold" href={signup.previewLink}>
               {MAGIC_LINK.sentButton}
             </a>
           ) : null}
+        </main>
+      );
+    }
+    if (loadFailed) {
+      // Punch list item 3 (Dec 20 debate): a 5xx (or a dead network) is
+      // the jar's problem, never a logged-out participant. The signup
+      // flow stays buried — re-offering signup here read as her fault
+      // and looped testers back through the Door. Retry re-runs the
+      // load; it never re-runs signup.
+      return (
+        <main className={welcomeStyles.welcome}>
+          <h1 className={welcomeStyles.headline}>{ERRORS.serverStuck}</h1>
+          <button type="button" className="btn-gold" onClick={reload}>
+            {ERRORS.retry}
+          </button>
         </main>
       );
     }

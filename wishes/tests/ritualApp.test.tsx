@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
-import { CATCH_UP, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
+import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
 
 beforeAll(() => {
   // jsdom does not implement matchMedia; the Door's fade reads reduced-motion.
@@ -109,6 +109,125 @@ describe("the signup path through the Door (OD-4, seam unchanged)", () => {
     expect(body.email).toBe("allie@example.com");
     expect(body.cityKey).toBe("big-sky");
     expect(typeof body.timezone).toBe("string");
+  });
+});
+
+describe("punch list item 3: a server failure is never a logged-out participant", () => {
+  it("a 5xx on load shows the stuck line and a retry — never the signup flow", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: "boom" }, { status: 500 })),
+    );
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText(ERRORS.serverStuck);
+    // The 5xx path must not read as "logged out": no welcome screen, no
+    // begin button, no signup form to re-run.
+    expect(screen.queryByText(WELCOME.beginButton)).toBeNull();
+    expect(screen.queryByRole("button", { name: WELCOME.beginButton })).toBeNull();
+    expect(screen.queryByRole("button", { name: SIGNUP.submit })).toBeNull();
+    // And the retry control is on the screen.
+    expect(screen.getByRole("button", { name: ERRORS.retry })).toBeTruthy();
+  });
+
+  it("a network failure reads the same way (offline, not logged out)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    render(<RitualApp previewEnabled={false} />);
+    await screen.findByText(ERRORS.serverStuck);
+    expect(screen.queryByRole("button", { name: SIGNUP.submit })).toBeNull();
+  });
+
+  it("retry re-runs the load — not signup — and the desk opens when the server recovers", async () => {
+    const user = userEvent.setup();
+    let failing = true;
+    const fetchMock = vi.fn(async () =>
+      failing
+        ? Response.json({ error: "boom" }, { status: 500 })
+        : Response.json({ state: sealedState() }, { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<RitualApp previewEnabled={false} />);
+    await screen.findByText(ERRORS.serverStuck);
+
+    failing = false;
+    await user.click(screen.getByRole("button", { name: ERRORS.retry }));
+    await waitFor(() =>
+      expect(screen.getByText(remainingLine(12))).toBeTruthy(),
+    );
+    // Retry only ever hit the state endpoint: no signup POST in the path.
+    const calls = fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit?]>;
+    const signupCalls = calls.filter(([url]) =>
+      String(url).includes("/api/auth/signup"),
+    );
+    expect(signupCalls).toHaveLength(0);
+  });
+
+  it("401 still lands on the signup flow, and the sent screen's forward control rides the preview link only when one exists", async () => {
+    const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      if (url.includes("/api/city")) return Response.json({ cityKey: "big-sky" });
+      if (url.includes("/api/auth/signup")) {
+        return Response.json(
+          { previewLink: "https://wishes.example.com/api/auth/consume?token=t0k3n" },
+          { status: 200 },
+        );
+      }
+      return Response.json({ state: null }, { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<RitualApp previewEnabled={false} />);
+
+    // The Door's beat runs first: a tap skips it and reveals the form.
+    await screen.findByRole("main");
+    fireEvent.pointerDown(window);
+    await user.click(
+      await screen.findByRole("button", { name: WELCOME.beginButton }),
+    );
+    await user.type(
+      screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
+      "allie@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
+
+    // Staging preview: the button is on the screen and its href mints the
+    // session (the desk opens through the consume redirect).
+    const link = await screen.findByRole("link", { name: MAGIC_LINK.sentButton });
+    expect(link.getAttribute("href")).toContain("/api/auth/consume?token=");
+  });
+
+  it("the sent screen's forward control disappears without a preview link (production)", async () => {
+    const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      if (url.includes("/api/city")) return Response.json({ cityKey: "big-sky" });
+      if (url.includes("/api/auth/signup")) {
+        return Response.json({ previewLink: null }, { status: 200 });
+      }
+      return Response.json({ state: null }, { status: 401 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<RitualApp previewEnabled={false} />);
+
+    // The Door's beat runs first: a tap skips it and reveals the form.
+    await screen.findByRole("main");
+    fireEvent.pointerDown(window);
+    await user.click(
+      await screen.findByRole("button", { name: WELCOME.beginButton }),
+    );
+    await user.type(
+      screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
+      "allie@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
+
+    await screen.findByText(MAGIC_LINK.sentConfirmation);
+    expect(screen.queryByRole("link", { name: MAGIC_LINK.sentButton })).toBeNull();
   });
 });
 

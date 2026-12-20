@@ -158,6 +158,12 @@ export const ERRORS = {
     "Each link lasts 48 hours. A new one helps you pick up right where you left off.",
   networkFailDuringBurn:
     "The smoke paused, and so did we. Your wish is safe in the jar: nothing burned twice, and nothing got read. Try again when you're ready.",
+  // Punch list item 3 (Dec 20 debate): the load-side server failure. A 5xx
+  // is the jar's problem, never a logged-out participant — the screen that
+  // shows it offers a retry that re-runs the load, and the signup flow
+  // stays out of the path entirely.
+  serverStuck: "The jar is stuck. Try again in a minute.",
+  retry: "Try again",
 } as const;
 
 export const SKYLINE = {

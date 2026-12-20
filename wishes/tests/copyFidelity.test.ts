@@ -88,6 +88,14 @@ const sanctionedInDeckProse: [string, string][] = [
     "A key is on its way. The link opens tonight's ritual.",
     "Copy Pass doc, tab 2: kept verbatim on the post-signup sent screen. The deck's surface-11 'Sent confirmation' row now covers the fallback screen's confirmation only",
   ],
+  [
+    "The jar is stuck. Try again in a minute.",
+    "Production Punch List item 3 (Dec 20 four-reviewer debate): the 5xx load-failure message, mandated verbatim by the acceptance criteria — the jar is stuck, never the participant. Not yet a deck row; flagged in the PR",
+  ],
+  [
+    "Try again",
+    "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
+  ],
 ];
 
 // The count lines are deck rows: the 11-fill stands for the per-night
