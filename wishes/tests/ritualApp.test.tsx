@@ -429,11 +429,11 @@ describe("RitualApp burn preview gate", () => {
       expect(screen.getByText(remainingLine(12))).toBeTruthy(),
     );
     expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
-    expect(screen.queryByText(/Preview · night/)).toBeNull();
-    expect(screen.queryByRole("group", { name: "Burn preview controls" })).toBeNull();
+    expect(screen.queryByText(/Night \d+ of 13/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "Night machine controls" })).toBeNull();
   });
 
-  it("with the flag on, ?night=13 with no burns shows the catch-up state and the stepper", async () => {
+  it("with the flag on, ?night=13 with no burns shows the catch-up state and the machine", async () => {
     window.history.replaceState(null, "", "/?night=13");
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
@@ -441,26 +441,58 @@ describe("RitualApp burn preview gate", () => {
       expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy(),
     );
     expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
-    expect(screen.getByText(/Preview · night 13 of 13/)).toBeTruthy();
+    expect(screen.getByText(/Night 13 of 13 · 12 folded · 0 stars/)).toBeTruthy();
   });
 
-  it("the stepper walks the nights and 'now' returns to the real clock", async () => {
+  it("the machine steps the nights, persists the anchor, and 'now' returns to the real clock", async () => {
     const user = userEvent.setup();
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
     const later = await screen.findByRole("button", {
-      name: "Preview a later night",
+      name: "Step to a later night",
     });
     // The pinned clock sits before the first fire (night 0); one step
     // reaches night 1.
     await user.click(later);
-    expect(screen.getByText(/Preview · night 1 of 13/)).toBeTruthy();
-    // The override mirrors into the URL so a refresh keeps the night.
+    expect(screen.getByText(/Night 1 of 13 · 12 folded · 0 stars/)).toBeTruthy();
+    // The override mirrors into the URL so a refresh keeps the night,
+    // and the anchor persists on the device so a plain load keeps it.
     expect(window.location.search).toContain("night=1");
+    expect(window.localStorage.getItem("wishes.nightAnchor")).toBe("1");
     await user.click(screen.getByRole("button", { name: "Back to the real night" }));
-    // The bar stays mounted (preview mode is on), but the override is gone:
-    // the label rides the real clock again and the URL loses the param.
+    // The machine stays mounted (preview mode is on), but the override is
+    // gone: the label rides the real clock again, the URL loses the
+    // param, and the persisted anchor is cleared with it.
     expect(window.location.search).not.toContain("night=");
-    expect(screen.queryByText(/night 1 of 13/)).toBeNull();
+    expect(window.localStorage.getItem("wishes.nightAnchor")).toBeNull();
+    expect(screen.queryByText(/Night 1 of 13/)).toBeNull();
+  });
+
+  it("the persisted anchor survives a plain reload with no query params", async () => {
+    // Simulate a previous visit's step: the anchor sits in storage while
+    // the URL carries nothing.
+    window.localStorage.setItem("wishes.nightAnchor", "5");
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    // Night 5 with zero burns is a multi-missed catch-up — the machine
+    // rides the anchor the real clock knows nothing about.
+    expect(
+      await screen.findByText(/Night 5 of 13 · 12 folded · 0 stars/),
+    ).toBeTruthy();
+    expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy();
+    window.localStorage.removeItem("wishes.nightAnchor");
+  });
+
+  it("Start fresh deletes the account through the one-tap deletion and reloads", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    await screen.findByRole("button", { name: "Step to a later night" });
+    await user.click(screen.getByRole("button", { name: /Start fresh/ }));
+    await waitFor(() =>
+      expect(vi.mocked(window.fetch).mock.calls.at(-1)?.[0]).toBe("/api/ritual"),
+    );
+    const last = vi.mocked(window.fetch).mock.calls.at(-1)?.[1];
+    expect(last?.method).toBe("DELETE");
   });
 });
