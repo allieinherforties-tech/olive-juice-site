@@ -78,7 +78,7 @@ const sanctionedInDeckProse: [string, string][] = [
   ],
   [
     "A few nights to catch up on. Send them up one at a time.",
-    "Surface 6, 'Several nights behind' — Copy cell, second line",
+    "Surface 6, 'Several nights behind' — Copy cell, second line (the cell holds the headline and body together; unchanged by the Dec 20 sweep)",
   ],
   [
     "Check your email. Your personalized link will set you up.",
@@ -95,6 +95,33 @@ const sanctionedInDeckProse: [string, string][] = [
   [
     "Try again",
     "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
+  ],
+  // ——— Dec 20 production sweep (punch list items 4, 9, 13): deck cells the
+  // code now leads — each names the debate item that retired it, until the
+  // Copy Deck workbook itself is updated. ———
+  [
+    "Open the jar. Tonight’s wish is already glowing.",
+    "Production Punch List item 4 (Dec 20 four-reviewer debate): the pick-screen fix, its acceptance criteria proposing this wording — 'Tap a wish' promised choice the fixed-order jar didn't give; the copy now makes the jar the chooser. Not yet a deck row; flagged in the PR",
+  ],
+  [
+    "You write thirteen wishes. This ritual burns twelve of them, one each night.",
+    "Production Punch List item 9 (Moreno 8, Dec 20 sweep): the Door said 'I made you a ritual' twice in one viewport; the sub line varies the second saying. Deck surface 2 'Headline' not yet updated; flagged in the PR",
+  ],
+  [
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "Surface 2, 'Story / explanation' verbatim except the apostrophe fix (punch list item 9, Moreno 13, Dec 20 sweep): late ‘90’s → late ‘90s. Not yet reflected in the deck cell; flagged in the PR",
+  ],
+  [
+    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
+    "Surface 4, 'Desk whisper' — same three instructions, split into three short lines (punch list item 9, Moreno 9, Dec 20 sweep). Not yet a deck-row split; flagged in the PR",
+  ],
+  [
+    "Quick catch-up:",
+    "Surface 6, 'One missed night' seed line — now shared by the several-missed headline too (punch list item 9, Moreno 11, Dec 20 sweep: the pair is consistent). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
+    "Tap twice tonight and send your wishes into the world.",
+    "Surface 6, 'One missed night, follow-up' — 'tap two times' → 'tap twice' (punch list item 9, Moreno 11, Dec 20 sweep). Deck cell stands until the workbook updates; flagged in the PR",
   ],
 ];
 

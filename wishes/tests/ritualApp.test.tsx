@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
-import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 import type { RitualState } from "@/lib/ritual";
 import { BURN_ORDER } from "@/lib/ritual";
 import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
@@ -258,7 +257,7 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     // every slip is tappable and the choice is blind, so the test taps
     // the pile head (the old fixed-order wish).
     fireEvent.click(
-      screen.getAllByRole("button", { name: TAP_BURN_LABEL })[0],
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ })[0],
     );
 
     // Wish 1 completes on its bound: its burn lands, its star is IN the
@@ -268,7 +267,7 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       await vi.advanceTimersByTimeAsync(14_200);
     });
     expect(
-      screen.getByRole("img", { name: /with 1 stars/ }),
+      screen.getByRole("img", { name: /with 1 star,/ }),
     ).toBeTruthy();
 
     // The landing beat, then wish 2 — the last — settles the sequence.
@@ -292,7 +291,7 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       screen.getByRole("img", { name: /with 2 stars/ }),
     ).toBeTruthy();
     expect(
-      screen.getAllByRole("button", { name: TAP_BURN_LABEL }).length,
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
     ).toBeGreaterThan(0);
   });
 
@@ -313,7 +312,7 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     // Option B: tap the pile head — the choice is blind, and the skip
     // fallback burns the same wish the fixed order would have.
     fireEvent.click(
-      screen.getAllByRole("button", { name: TAP_BURN_LABEL })[0],
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ })[0],
     );
 
     await act(async () => {
@@ -326,10 +325,10 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
     );
     expect(
-      screen.getByRole("img", { name: /with 1 stars/ }),
+      screen.getByRole("img", { name: /with 1 star,/ }),
     ).toBeTruthy();
     expect(
-      screen.getAllByRole("button", { name: TAP_BURN_LABEL }).length,
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
     ).toBeGreaterThan(0);
   });
 });
@@ -360,7 +359,7 @@ describe("Option B: the participant picks which wish burns", () => {
     vi.stubGlobal("fetch", mock);
     render(<RitualApp previewEnabled={true} />);
     const slips = await screen.findAllByRole("button", {
-      name: "Burn tonight's wish",
+      name: /^Burn tonight's wish/,
     });
     // The whole waiting pile is tappable — the choice is real.
     expect(slips).toHaveLength(12);

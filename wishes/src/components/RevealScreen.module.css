@@ -8,22 +8,17 @@
   text-align: center;
 }
 
+/* Reveal register: violet is the kept wish's color system (Allie, Dec 20:
+   "this is the wish for the person. it's not a star yet") — the headline
+   greets in violet, the keepsake typesets the wish in violet ink, and the
+   twelve burned wishes stay gold stars. Large text only (3.13:1 dark /
+   4.53:1 light); bold keeps it inside the large-text exception (≥19px
+   bold); the violet token itself is flagged for Allie. */
 .headline {
   font-size: clamp(1.6rem, 5vw, 2.4rem);
   font-weight: 400;
   margin: 0;
-}
-
-/* Reveal register: violet on night, deep gold on light — large text only
-   (3.13:1 dark / 4.53:1 light). Bold keeps it inside the large-text
-   exception (≥19px bold); the violet token itself is flagged for Allie. */
-.wishText {
-  font-size: clamp(1.3rem, 4vw, 1.8rem);
-  font-style: italic;
-  font-weight: 700;
   color: var(--reveal-accent);
-  margin: 0;
-  max-width: 30rem;
 }
 
 .invitation {

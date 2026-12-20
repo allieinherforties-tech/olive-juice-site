@@ -112,10 +112,12 @@ export const EMAIL_BUTTONS = {
  */
 export function catchUpEmail(nightsBehind: number): string {
   if (nightsBehind <= 1) {
-    // One missed night: the seed line, then the follow-up.
-    return "Quick catch-up:\n\nTap two times tonight and send your wishes into the world.";
+    // One missed night: the seed line, then the follow-up. Dec 20 sweep:
+    // worded exactly as the ritual screen's pair (CATCH_UP in lib/copy.ts)
+    // so email and screen say the same thing.
+    return "Quick catch-up:\n\nTap twice tonight and send your wishes into the world.";
   }
-  return "A quick catch-up:\n\nA few nights to catch up on. Send them up one at a time.";
+  return "Quick catch-up:\n\nA few nights to catch up on. Send them up one at a time.";
 }
 
 /** Magic-link fallback, deck surface 11 + expired-key line from surface 12. */

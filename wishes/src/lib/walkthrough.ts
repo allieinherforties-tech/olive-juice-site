@@ -22,20 +22,24 @@ export const PREVIEW_PARTICIPANT = {
 } as const;
 
 /** Thirteen abundance-themed placeholders in the deck's "I am ..." voice.
- *  The thirteenth is the keeper, so it reads as a Jan 1 intention. */
+ *  The thirteenth is the keeper, so it reads as a Jan 1 intention.
+ *  Rewritten Dec 20 (punch list item 7, Moreno 7 + Mae P5): every sample
+ *  must be liftable as-is by a real person — grammatical as a first-person
+ *  statement about the writer, not "I am money". Each noun-forced template
+ *  became a state of the writer's life. */
 export const SAMPLE_WISHES: readonly string[] = [
   "I am open to good news that finds me first.",
-  "I am money that arrives easily and leaves gently.",
-  "I am work that feeds the family and the spirit alike.",
-  "I am a home that holds us and whoever knocks.",
-  "I am health that carries me up the hill without stopping.",
-  "I am friendships that outlast the paint drying.",
-  "I am a calendar with room for the unplanned.",
-  "I am generosity I can comfortably afford.",
-  "I am clients who pay on time and stay for years.",
-  "I am rest that arrives without guilt.",
-  "I am luck that shows up early and stays late.",
-  "I am a table full of people I love.",
+  "I am open to money that arrives easily and leaves gently.",
+  "I am proud of work that feeds my family and my spirit.",
+  "I am grateful for a home that holds us and whoever knocks.",
+  "I am healthy enough to carry me up the hill without stopping.",
+  "I am lucky in friendships that outlast the paint drying.",
+  "I am easy about the room my calendar leaves for the unplanned.",
+  "I am generous within what I can comfortably afford.",
+  "I am worth clients who pay on time and stay for years.",
+  "I am resting without guilt when rest is what I need.",
+  "I am ready for luck that shows up early and stays late.",
+  "I am happiest at a table full of people I love.",
   "I am already enough, and still becoming.",
 ];
 

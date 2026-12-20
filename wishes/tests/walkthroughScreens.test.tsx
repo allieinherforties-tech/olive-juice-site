@@ -5,7 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
 import { MAGIC_LINK, NIGHTLY, nextNightEmailLine, WRITING, WELCOME, SIGNUP } from "@/lib/copy";
-import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
 beforeAll(() => {
@@ -78,9 +77,11 @@ describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
       <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-empty"))} />,
     );
     // One slip on screen, the visible counter matching its label, the
-    // nudge above (Dec 20 copy pass: it replaced the kitchen-table line),
+    // nudge above (Dec 20 sweep: three short lines, one string),
     // and the fold still locked.
-    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
+    expect(
+      screen.getByText((_, el) => el?.textContent === WRITING.guidance),
+    ).toBeTruthy();
     expect(screen.getByText("Wish 1 of 13")).toBeTruthy();
     expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
     const fold = screen.getByRole("button", { name: WRITING.save });
@@ -149,9 +150,12 @@ describe("walkthrough burn stage (review finding 4)", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    // Option B: every slip is tappable and shares the one label (the
-    // choice is blind), so the pick is any of them — take the first.
-    const [pick] = screen.getAllByRole("button", { name: TAP_BURN_LABEL });
+    // Option B: every slip is tappable and shares the one label stem (the
+    // choice is blind; each name adds its pile position), so the pick is
+    // any of them — take the first.
+    const [pick] = screen.getAllByRole("button", {
+      name: /^Burn tonight's wish/,
+    });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
 
     // The pick lands: the strike plays for the chosen wish (3.2s), then
@@ -170,7 +174,7 @@ describe("walkthrough burn stage (review finding 4)", () => {
     expect(screen.getByText(nextNightEmailLine(2))).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
-    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Burn tonight's wish/ })).toBeNull();
   });
 
   it("keeps the skyline picker usable over the mounted burn scene (rework round 4)", async () => {
@@ -231,7 +235,7 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
     expect(screen.queryByText(NIGHTLY.remainingFinalNight)).toBeNull();
     expect(screen.queryByText(NIGHTLY.remainingTemplate)).toBeNull();
     // All twelve fires lit: the progress dots read the full count.
-    expect(screen.getByRole("img", { name: "12 of 12 fires lit" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "12 fires lit" })).toBeTruthy();
   });
 });
 

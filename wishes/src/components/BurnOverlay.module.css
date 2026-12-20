@@ -125,7 +125,10 @@
   position: fixed;
   /* Stacked above the Skip pill (same bottom anchor), so the two controls
      never trade positions or overlap while both are showing. */
-  bottom: calc(max(24px, env(safe-area-inset-bottom)) + 52px);
+  bottom: calc(
+    max(24px, env(safe-area-inset-bottom)) + var(--burn-bottom-clearance, 0px) +
+      52px
+  );
   left: 50%;
   transform: translateX(-50%);
   pointer-events: auto;
@@ -141,7 +144,12 @@
 
 .skip {
   position: fixed;
-  bottom: max(24px, env(safe-area-inset-bottom));
+  /* --burn-bottom-clearance: fixed chrome that shares the viewport (the
+     walkthrough footer) sets it, so the pill clears the bar; live pages
+     leave it 0 and the pill keeps its home-indicator-safe 24px. */
+  bottom: calc(
+    max(24px, env(safe-area-inset-bottom)) + var(--burn-bottom-clearance, 0px)
+  );
   left: 50%;
   transform: translateX(-50%);
   pointer-events: auto;

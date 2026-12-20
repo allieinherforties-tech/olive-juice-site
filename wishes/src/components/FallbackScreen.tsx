@@ -74,6 +74,7 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
               name="email"
               aria-label="Email"
               autoComplete="email"
+              placeholder="you@example.com"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
