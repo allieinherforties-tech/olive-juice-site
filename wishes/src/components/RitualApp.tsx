@@ -223,9 +223,13 @@ export default function RitualApp({
   /** Preview-only: shift the app's view of "tonight", mirror it in the URL
    *  so a given night survives a refresh or a shared link, and persist it
    *  as the device's anchor so a plain load (no query params — her phone
-   *  bookmark, a PWA re-open) rides the same night. */
+   *  bookmark, a PWA re-open) rides the same night. A step also lifts the
+   *  post-burn hold and arms a fresh session: the machine moves her to a
+   *  new night, and that night's invitation must be ready to tap. */
   const setPreviewNight = (next: number | null): void => {
     setNightOverride(next);
+    setPostBurnHold(false);
+    setSession((s) => s + 1); // fresh overlay, fresh pick
     storeNightAnchor(
       previewEnabled,
       typeof window === "undefined" ? null : window.localStorage,
