@@ -6,6 +6,12 @@
 // tests/fixtures/copy-deck.json, which is generated from the same resolved
 // deck — drift between deck and code fails CI.
 //
+// The Dec 20 production sweep (punch list items 4, 9, 13) deliberately
+// departs from four deck cells: the pick-screen lie, the Door's doubled
+// line, the catch-up pair, and the apostrophe in 'late ‘90s'. Each carries
+// a sanctionedInDeckProse entry in tests/copyFidelity.test.ts naming the
+// punch-list item behind it, until the deck workbook itself is updated.
+//
 // Surfaces 1 (invite email), 7/8 (nightly emails), and 14 (email footer) are
 // the email engine's (D6) and are intentionally absent here.
 
@@ -20,13 +26,15 @@ export const WELCOME = {
   // app borrows the approved line).
   beginButton: "Begin the ritual",
   // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
-  // tab (her punctuation: ‘90’s, '&'… stand as written). Deck rows and the
-  // fixture carry the provenance.
-  // Deck surface 2, 'Headline' — the sub under the door line (Dec 20
-  // copy pass: the 2027-hopes draft retired for this plain-language line).
-  headline: "I made you a ritual to start your new year.",
+  // tab (her '&' stands; the ‘90s apostrophe fix is the one sweep edit).
+  // Deck rows and the fixture carry the provenance.
+  // Deck surface 2, 'Headline' — the sub under the door line. Punch list
+  // item 9 (Moreno 8, Dec 20 sweep): the Door said "I made you a ritual"
+  // twice in one viewport; the door line keeps the first saying and this
+  // sub answers it plainly.
+  headline: "You write thirteen wishes. This ritual burns twelve of them, one each night.",
   explanation:
-    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
   // Left the landing in the Door (OD-4) but the deck row stands until
   // Allie retires it — copy-fidelity iterates exports, not usage.
   whatHappensNext:
@@ -49,11 +57,12 @@ export const SIGNUP = {
 
 export const WRITING = {
   title: "Write your thirteen wishes.",
-  // Deck row 'Desk whisper' (Dec 20 copy pass): the kitchen-table line is
-  // gone — the nudge leads the stepper instead, and stays off the show-all
-  // list (redundant there).
+  // Deck row 'Desk whisper', split by punch list item 9 (Moreno 9, Dec 20
+  // sweep): one 40-word sentence carrying three instructions made tired
+  // eyes parse instead of scan. Three short lines, same three instructions,
+  // same register.
   guidance:
-    "A nudge for each one: write it like it’s already true, make sure it’s about you and not what you want others to do or change, and be specific enough that you’ll know when it shows up.",
+    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the jar",
   editNotice:
@@ -65,9 +74,11 @@ export const WRITING = {
 } as const;
 
 export const NIGHTLY = {
-  // Deck row 'Pre-burn invitation' (Dec 20 copy pass): the waiting line and
-  // the folded count are gone — the tap instruction leads alone.
-  preBurnInvitation: "Tap a wish to start tonight’s ritual.",
+  // Deck row 'Pre-burn invitation', retired by punch list item 4 (the Dec
+  // 20 four-reviewer debate): "Tap a wish" promised choice the fixed-order
+  // jar didn't give. Now the jar is the chooser and the copy says so —
+  // no exclamation marks, no ritual explanation.
+  preBurnInvitation: "Open the jar. Tonight’s wish is already glowing.",
   burnButton: "Set it alight",
   // Deck row 'Next-night line' (added Dec 20 copy pass): the one pattern
   // every "what comes next" moment uses — fill [N] with the next night
@@ -91,13 +102,15 @@ export function remainingLine(count: number): string {
 }
 
 export const CATCH_UP = {
-  // Deck surface 6 (Dec 20 copy pass): the whole 'The universe waited…'
-  // block is gone. The several-missed deck cell holds both lines; split
-  // here into headline + body for the screen.
+  // Deck surface 6, aligned by punch list item 9 (Moreno 11, Dec 20 sweep):
+  // the one-missed and several-missed headlines now match ("Quick
+  // catch-up:"), and "tap two times" became "tap twice". The deck cell
+  // still reads "Tap two times" until the workbook is updated — the
+  // fidelity test carries the provenance.
   oneMissed: "Quick catch-up:",
   oneMissedFollowUp:
-    "Tap two times tonight and send your wishes into the world.",
-  severalMissedHeadline: "A quick catch-up:",
+    "Tap twice tonight and send your wishes into the world.",
+  severalMissedHeadline: "Quick catch-up:",
   severalMissed:
     "A few nights to catch up on. Send them up one at a time.",
   button: "Burn the first waiting wish",

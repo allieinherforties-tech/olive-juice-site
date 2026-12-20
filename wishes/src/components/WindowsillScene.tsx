@@ -6,12 +6,23 @@ import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
 
 // Not a Copy Deck row — the deck's burn button ("Set it alight") predates
-// tap-to-burn: the folded wish itself is now the trigger, and this is its
-// accessible name (flagged in the PR for Allie's copyedit). Option B
-// (Allie, Dec 20) makes every slip a tappable choice, so each slip button
-// carries this one shared label — the choice is deliberately blind (wish
-// content stays unread until night 13), so no label can distinguish them.
+// tap-to-burn: the folded wish itself is now the trigger, and this is the
+// stem of its accessible name (flagged in the PR for Allie's copyedit).
+// Option B (Allie, Dec 20) makes every slip a tappable choice, and the
+// choice is deliberately blind (wish content stays unread until night
+// 13) — no label can distinguish content. PR #74's flagged follow-up:
+// twelve same-named buttons were homogeneous for assistive tech, so each
+// slip's name ends with its position in the pile ("…, slip 3 of 12") —
+// a screen-reader user can aim at a slip the way a sighted user taps
+// one, and the blind-choice honesty is untouched.
 export const TAP_BURN_LABEL = "Burn tonight's wish";
+
+/** The slip button's accessible name: the shared label plus the slip's
+ *  position in the waiting pile — "Burn tonight's wish, slip 3 of 12".
+ *  Positional, never content-based: the choice stays blind. */
+export function slipTapLabel(index: number, count: number): string {
+  return `${TAP_BURN_LABEL}, slip ${index + 1} of ${count}`;
+}
 
 /** Warm paper tones for the folded slips, inside the --paper family
  *  (review finding 2): pure white was the hardest edge in the scene. */
@@ -101,7 +112,9 @@ export default function WindowsillScene({
       <div
         className={styles.window}
         role="img"
-        aria-label={`Night sky through the window with ${burnedCount} stars, view of ${skyline.label}`}
+        // Dec 20 sweep (Mae P1): pluralize — "1 star", "3 stars" — this
+        // label is the screen reader's nightly read of the sky.
+        aria-label={`Night sky through the window with ${burnedCount} ${burnedCount === 1 ? "star" : "stars"}, view of ${skyline.label}`}
       >
         <div className={styles.sky}>
           {/* The rest-state sky (Allie, Dec 20: "there should be dots in
@@ -177,11 +190,6 @@ export default function WindowsillScene({
           </div>
         ) : null}
       </div>
-      {onCityPick ? (
-        <div className={styles.viewRow}>
-          <SkylinePicker currentId={skyline.id} onPick={onCityPick} />
-        </div>
-      ) : null}
       <div className={styles.sill} />
       <div className={styles.jarRow}>
         <div
@@ -218,7 +226,7 @@ export default function WindowsillScene({
                   key={i}
                   type="button"
                   className={styles.slipTap}
-                  aria-label={TAP_BURN_LABEL}
+                  aria-label={slipTapLabel(i, foldedCount)}
                   onClick={() => onTapWish(i)}
                 >
                   <span className={slipClass} style={slipStyle} />
@@ -232,7 +240,9 @@ export default function WindowsillScene({
         <div
           className={styles.progress}
           role="img"
-          aria-label={`${burnedCount} of 12 fires lit`}
+          // Dec 20 sweep (Mae P1): the counter is read aloud every night —
+          // pluralize the noun so 1 fires reads as "1 fire", not "1 fires".
+          aria-label={`${burnedCount} ${burnedCount === 1 ? "fire" : "fires"} lit`}
         >
           {Array.from({ length: 12 }, (_, i) => (
             <span
@@ -262,6 +272,15 @@ export default function WindowsillScene({
           </div>
         ) : null}
       </div>
+      {/* Dec 20 sweep (punch item 8): the view correction lives BELOW the
+          windowsill now — over the jar's lower right it collided with the
+          illustration exactly where the eye lands after a burn. The picker
+          still owns the sky's top layer while its dialog is open. */}
+      {onCityPick ? (
+        <div className={styles.viewRow}>
+          <SkylinePicker currentId={skyline.id} onPick={onCityPick} />
+        </div>
+      ) : null}
     </div>
   );
 }
