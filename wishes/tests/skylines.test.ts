@@ -129,6 +129,6 @@ describe("skyline catalog integration", () => {
   it("labels the Brooklyn variant as the view it is", () => {
     const row = SKYLINES.find((s) => s.id === "us-new-york-brooklyn")!;
     expect(row.label).toMatch(/North Brooklyn/);
-    expect(row.label).toMatch(/Manhattan Bridge/);
+    expect(row.label).toMatch(/Barclays Center/);
   });
 });
