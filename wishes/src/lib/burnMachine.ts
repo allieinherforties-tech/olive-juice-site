@@ -23,6 +23,16 @@ export const PHASE_MS: Record<Exclude<BurnPhase, "pick" | "settled">, number> = 
   moment: 10_000,
 };
 
+/** Reduced-motion beat (punch-list item 6): the moment never runs on a
+ *  clock — the static glow holds for this dwell, then the tap-to-continue
+ *  control appears. The release to post-burn is the participant's tap,
+ *  never a timer (Skip remains available throughout). */
+export const REDUCED_MOTION = {
+  /** The static glow's hold before Continue appears — inside the spec's
+   *  3–4 second window. */
+  glowHoldMs: 3_500,
+} as const;
+
 export function initialBurnPhase(): BurnPhase {
   return "pick";
 }
