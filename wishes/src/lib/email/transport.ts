@@ -89,7 +89,7 @@ export class ResendTransport implements EmailTransport {
 }
 
 /** Deck surface 14: the from-name Allie chose for the nightly emails. */
-export const EMAIL_FROM = "13 Wishes, a gift from Allie <wishes@olivejuice.digital>";
+export const EMAIL_FROM = "13 Wishes, a gift from Allie <wishes@send.olivejuice.digital>";
 
 /**
  * The one transport factory. RESEND_API_KEY present → Resend; absent →
