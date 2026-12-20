@@ -10,16 +10,34 @@
  * never shown again, so the animation can never run backward or repeat.
  */
 
-export type BurnPhase = "pick" | "moment" | "settled";
+export type BurnPhase = "pick" | "moment" | "beat" | "settled";
+
+/**
+ * The condensed catch-up sequence (Allie, Dec 20 decision 5: "compress the
+ * time, never the meaning"). When k > 1 nights were missed, ONE overlay
+ * session covers all k wishes: one pick up front, then k moments — each
+ * the same filmed cut, played faster — separated by a landing beat where
+ * the live scene shows through and that wish's star settles in.
+ */
+export const CATCH_UP_SEQUENCE = {
+  /** Each sequence moment plays the clip at this rate (10s → 5s): the
+   *  per-wish beat compresses, the gesture itself is untouched. */
+  playbackRate: 2,
+  /** The inter-wish beat: the scene shows, the new star lands. The
+   *  scene's star-in runs 1.2s — the beat gives it room to settle
+   *  before the fire takes the screen again. */
+  beatMs: 1_600,
+} as const;
 
 /** Phase durations in ms. `pick` has none: it ends when the participant
  *  taps a wish, never on the clock. `moment` follows the clip: the player
  *  drives its real duration (video.duration), this constant is the sanity
  *  bound only — the state never hangs if the metadata is late by a beat.
+ *  `beat` has none here either: its clock is CATCH_UP_SEQUENCE.beatMs.
  *  `settled` is terminal with no clock: reaching it fires onComplete and
  *  the overlay unmounts into the scene (the scene's own star-in carries
  *  the settling). */
-export const PHASE_MS: Record<Exclude<BurnPhase, "pick" | "settled">, number> = {
+export const PHASE_MS: Record<"moment", number> = {
   moment: 10_000,
 };
 
@@ -31,28 +49,43 @@ export const REDUCED_MOTION = {
   /** The static glow's hold before Continue appears — inside the spec's
    *  3–4 second window. */
   glowHoldMs: 3_500,
+  /** Condensed catch-up sequence: the per-wish glow dwell. Still frames
+   *  only — no motion — and the dwell compresses to keep a long catch-up
+   *  from becoming a wait. The sequence's ONE Continue arms after the
+   *  final wish's dwell; Skip stays available throughout. */
+  sequenceGlowHoldMs: 1_200,
 } as const;
 
 export function initialBurnPhase(): BurnPhase {
   return "pick";
 }
 
-/** Advance one phase. `settled` is terminal: advancing past it returns
- *  `settled`. From `pick` this is the pick event's transition — callers
- *  drive it with the participant's tap, not a timer. */
-export function advanceBurnPhase(phase: BurnPhase): BurnPhase {
+/**
+ * Advance one phase. `settled` is terminal: advancing past it returns
+ * `settled`. From `pick` this is the pick event's transition — callers
+ * drive it with the participant's tap, not a timer.
+ *
+ * `remainingAfter` is how many wishes the session still owes AFTER the
+ * current one (0 for the nightly). A moment with wishes still owed beats
+ * to the landing beat instead of settling — that is the condensed
+ * catch-up: one continuous sequence, k moments, k landed stars.
+ */
+export function advanceBurnPhase(phase: BurnPhase, remainingAfter = 0): BurnPhase {
   switch (phase) {
     case "pick":
       return "moment";
     case "moment":
-      return "settled";
+      return remainingAfter > 0 ? "beat" : "settled";
+    case "beat":
+      return "moment"; // the next wish's moment — same continuous session
     case "settled":
       return "settled"; // terminal — no replay
   }
 }
 
-/** The machine's one waiting phase: the jar is armed from arrival and the
- *  clock holds until the participant picks. */
+/** The machine's waiting phases: `pick` waits for the participant (the
+ *  clock holds until the tap); `beat` is the sequence's own pause — it
+ *  always advances on the beat clock. */
 export function isPickPhase(phase: BurnPhase): boolean {
   return phase === "pick";
 }

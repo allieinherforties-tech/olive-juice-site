@@ -54,13 +54,18 @@ function BurnStage({
   /** Pin the strike for review: auto-pick on mount so the strike plays
    *  on arrival (the strike-opener stage). */
   autoPick = false,
-}: BurnStageProps & { autoPick?: boolean }) {
+  /** Wishes this stage's session covers: > 1 pins the condensed
+   *  catch-up — one continuous fire, k compressed moments, k stars
+   *  landing one per wish (RitualApp's live behavior, walkthrough side). */
+  sequenceCount = 1,
+}: BurnStageProps & { autoPick?: boolean; sequenceCount?: number }) {
   /** The jar is armed from arrival (the machine opens in `pick`). */
   const [pickReady, setPickReady] = useState(true);
   /** The participant picked a wish (or the stage auto-picks to pin the
    *  strike for review). */
   const [picked, setPicked] = useState(autoPick);
-  const [lastBurned, setLastBurned] = useState<number | null>(null);
+  /** Wishes whose moments have landed — one star each, in order. */
+  const [applied, setApplied] = useState(0);
   // The post-burn moment holds until Continue — parity with RitualApp's
   // live hold (review finding 4): the walkthrough taught the wrong rhythm
   // by snapping back to the pre-burn state the instant the star landed.
@@ -68,8 +73,8 @@ function BurnStage({
   const [cityKey, setCityKey] = useState<string | null>(null);
   const skyline = resolveSkyline(cityKey);
 
-  const shownBurned = lastBurned ?? burnedCount;
-  const shownFolded = lastBurned === null ? foldedCount : foldedCount - 1;
+  const shownBurned = burnedCount + applied;
+  const shownFolded = foldedCount - applied;
   const nextStar =
     starPositions(shownBurned + 1, starSeed(skyline.id)).at(-1) ?? null;
 
@@ -87,8 +92,9 @@ function BurnStage({
             nextStar={nextStar}
             picked={picked}
             onPicking={() => setPickReady(true)}
+            sequenceCount={sequenceCount}
+            onWishComplete={() => setApplied((a) => a + 1)}
             onComplete={() => {
-              setLastBurned(burnedCount + 1);
               setPickReady(false);
               setPicked(false);
               setPostBurnHold(true);
@@ -255,12 +261,16 @@ export default function WalkthroughScreen({
         />
       );
     case "catch-up-several":
+      // The condensed sequence pin (Allie, Dec 20): "a few nights" walks
+      // one continuous burn — one pick, three compressed moments, three
+      // stars landing one per wish, exactly the live app's mechanic.
       return (
         <BurnStage
           burnedCount={2}
           foldedCount={11}
           headline={CATCH_UP.severalMissedHeadline}
           followUp={CATCH_UP.severalMissed}
+          sequenceCount={3}
         />
       );
     case "magic-link-request":

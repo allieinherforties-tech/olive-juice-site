@@ -35,19 +35,34 @@ export class ApiRitualStore implements RitualStore {
     return body.state;
   }
 
+  /** Saves serialize on this chain. A burst of updates — the condensed
+   *  catch-up landing k burns in one tick on Skip — must reach the
+   *  server in order, or an earlier snapshot could overwrite a later
+   *  one out-of-order. The chain swallows nothing the caller sees: the
+   *  returned promise still rejects; only the chain's continuation is
+   *  kept resolution-safe. */
+  private saveChain: Promise<void> = Promise.resolve();
+
   async save(state: RitualState): Promise<void> {
-    const response = await fetch("/api/ritual", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ state }),
-      cache: "no-store",
+    const run = this.saveChain.then(async () => {
+      const response = await fetch("/api/ritual", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ state }),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        // A failed save must not be swallowed: the UI stays on the error
+        // path (networkFailDuringBurn copy) rather than pretending the
+        // transition happened.
+        throw new Error(`ritual state save failed: ${response.status}`);
+      }
     });
-    if (!response.ok) {
-      // A failed save must not be swallowed: the UI stays on the error
-      // path (networkFailDuringBurn copy) rather than pretending the
-      // transition happened.
-      throw new Error(`ritual state save failed: ${response.status}`);
-    }
+    this.saveChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   }
 
   async clear(): Promise<void> {

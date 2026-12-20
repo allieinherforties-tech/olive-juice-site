@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BURN_MOMENT,
+  CATCH_UP_SEQUENCE,
   advanceBurnPhase,
   initialBurnPhase,
   isBurnTerminal,
@@ -41,9 +42,35 @@ describe("burn state machine", () => {
   });
 
   it("no earlier phase is terminal", () => {
-    for (const phase of ["pick", "moment"] as const) {
+    for (const phase of ["pick", "moment", "beat"] as const) {
       expect(isBurnTerminal(phase)).toBe(false);
     }
+  });
+
+  it("the condensed catch-up beats through k moments instead of settling", () => {
+    // Allie, Dec 20 decision 5: one continuous sequence for k missed
+    // nights — a moment with wishes still owed beats to the landing
+    // beat; the last wish settles.
+    expect(advanceBurnPhase("moment", 2)).toBe("beat");
+    expect(advanceBurnPhase("moment", 1)).toBe("beat");
+    expect(advanceBurnPhase("moment", 0)).toBe("settled");
+    // The beat always returns to the fire — the same continuous session.
+    expect(advanceBurnPhase("beat", 1)).toBe("moment");
+    expect(advanceBurnPhase("beat", 0)).toBe("moment");
+    // The pick ignores the ledger; settled stays terminal regardless.
+    expect(advanceBurnPhase("pick", 3)).toBe("moment");
+    expect(advanceBurnPhase("settled", 3)).toBe("settled");
+  });
+
+  it("the sequence compresses the per-wish beat without breaking the ritual", () => {
+    // Each moment plays the same filmed cut, faster — the gesture itself
+    // is untouched. The landing beat gives the scene's 1.2s star-in room
+    // to settle before the fire takes the screen back.
+    expect(CATCH_UP_SEQUENCE.playbackRate).toBeGreaterThan(1);
+    expect(CATCH_UP_SEQUENCE.beatMs).toBeGreaterThanOrEqual(1_200);
+    // Reduced motion's per-wish glow dwell is still and compressed.
+    expect(REDUCED_MOTION.sequenceGlowHoldMs).toBeGreaterThan(0);
+    expect(REDUCED_MOTION.sequenceGlowHoldMs).toBeLessThan(REDUCED_MOTION.glowHoldMs);
   });
 
   it("the whole burn stays under a minute", () => {
