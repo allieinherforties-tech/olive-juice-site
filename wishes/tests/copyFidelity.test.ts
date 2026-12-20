@@ -96,13 +96,9 @@ const sanctionedInDeckProse: [string, string][] = [
     "Try again",
     "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
   ],
-  // ——— Dec 20 production sweep (punch list items 4, 9, 13): deck cells the
+  // ——— Dec 20 production sweep (punch list items 9, 13): deck cells the
   // code now leads — each names the debate item that retired it, until the
   // Copy Deck workbook itself is updated. ———
-  [
-    "Open the jar. Tonight’s wish is already glowing.",
-    "Production Punch List item 4 (Dec 20 four-reviewer debate): the pick-screen fix, its acceptance criteria proposing this wording — 'Tap a wish' promised choice the fixed-order jar didn't give; the copy now makes the jar the chooser. Not yet a deck row; flagged in the PR",
-  ],
   [
     "You write thirteen wishes. This ritual burns twelve of them, one each night.",
     "Production Punch List item 9 (Moreno 8, Dec 20 sweep): the Door said 'I made you a ritual' twice in one viewport; the sub line varies the second saying. Deck surface 2 'Headline' not yet updated; flagged in the PR",

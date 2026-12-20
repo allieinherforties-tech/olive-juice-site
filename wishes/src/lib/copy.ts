@@ -74,11 +74,13 @@ export const WRITING = {
 } as const;
 
 export const NIGHTLY = {
-  // Deck row 'Pre-burn invitation', retired by punch list item 4 (the Dec
-  // 20 four-reviewer debate): "Tap a wish" promised choice the fixed-order
-  // jar didn't give. Now the jar is the chooser and the copy says so —
-  // no exclamation marks, no ritual explanation.
-  preBurnInvitation: "Open the jar. Tonight’s wish is already glowing.",
+  // Deck row 'Pre-burn invitation'. Allie's Dec 20 Option B decision (PR
+  // #74): every slip is individually tappable — the participant picks
+  // which wish burns — so the copy states the true instruction. The
+  // punch-list item 4 "the jar is the chooser" rationale is dead: PR
+  // #75's sweep briefly restored that wording and it was reverted. No
+  // exclamation marks.
+  preBurnInvitation: "Tap a wish to start tonight’s ritual.",
   burnButton: "Set it alight",
   // Deck row 'Next-night line' (added Dec 20 copy pass): the one pattern
   // every "what comes next" moment uses — fill [N] with the next night
