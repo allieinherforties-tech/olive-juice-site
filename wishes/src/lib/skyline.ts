@@ -58,7 +58,7 @@ export const SKYLINES: readonly Skyline[] = [
   },
   {
     id: "us-new-york-brooklyn",
-    label: "New York from North Brooklyn (Manhattan Bridge)",
+    label: "New York from North Brooklyn (Barclays Center)",
     silhouette: [],
     landmarks: LANDMARKS["us-new-york-brooklyn"],
   },
