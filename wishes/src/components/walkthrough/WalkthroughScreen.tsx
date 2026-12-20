@@ -10,11 +10,12 @@ import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { BURN_NIGHTS } from "@/lib/ritual";
-import { NIGHT_COUNT } from "@/lib/nights";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import {
   PREVIEW_PARTICIPANT,
   SAMPLE_WISHES,
+  afterBurnSceneState,
+  openerSceneState,
   type RenderableStage,
 } from "@/lib/walkthrough";
 
@@ -147,7 +148,14 @@ function MagicLinkSent() {
   );
 }
 
-export default function WalkthroughScreen({ stage }: { stage: RenderableStage }) {
+export default function WalkthroughScreen({
+  stage,
+  night = null,
+}: {
+  stage: RenderableStage;
+  /** The ?night=N override (0–13), or null for the pin's default night. */
+  night?: number | null;
+}) {
   switch (stage.id) {
     case "welcome-first-impression":
       // Pinned pre-fade: the sky stands alone on purpose, no timer.
@@ -203,38 +211,45 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       );
     case "sealed":
       return <SealedStage />;
-    case "nightly-burn":
+    case "nightly-burn": {
+      // Parameterized by night: the opener for night N has N−1 fires
+      // already up (default night 1, the original pin).
+      const opener = openerSceneState(night ?? 1);
       return (
         <BurnStage
-          burnedCount={0}
-          foldedCount={12}
+          burnedCount={opener.burnedCount}
+          foldedCount={opener.foldedCount}
           headline={NIGHTLY.preBurnInvitation}
         />
       );
-    case "strike-opener":
+    }
+    case "strike-opener": {
       // The strike pinned for review: the stage auto-picks on mount, so
       // the fluid strike plays on arrival and flows into the burn.
+      const opener = openerSceneState(night ?? 1);
       return (
         <BurnStage
-          burnedCount={0}
-          foldedCount={12}
+          burnedCount={opener.burnedCount}
+          foldedCount={opener.foldedCount}
           headline={NIGHTLY.preBurnInvitation}
           autoPick
         />
       );
+    }
     case "post-burn":
-      return <PostBurnStage />;
+      return <SkyStage night={night ?? 1} />;
     case "post-burn-final-night":
-      return <PostBurnStage finalNight />;
+      return <SkyStage night={night ?? 12} />;
     case "night-sky-2":
-      return <NightSkyStage stars={2} />;
+      return <SkyStage night={night ?? 2} />;
     case "night-sky-3":
-      return <NightSkyStage stars={3} />;
+      return <SkyStage night={night ?? 3} />;
     case "catch-up-one":
       return (
         <BurnStage
           burnedCount={2}
-          foldedCount={10}
+          // Live jar rule (folded = 13 − burned); the old pin drifted one low.
+          foldedCount={11}
           headline={CATCH_UP.oneMissed}
           followUp={CATCH_UP.oneMissedFollowUp}
         />
@@ -243,7 +258,7 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       return (
         <BurnStage
           burnedCount={2}
-          foldedCount={10}
+          foldedCount={11}
           headline={CATCH_UP.severalMissedHeadline}
           followUp={CATCH_UP.severalMissed}
         />
@@ -291,40 +306,25 @@ function SealedStage() {
   );
 }
 
-/** One star up, the post-burn moment held on screen — mirrors RitualApp's
- *  post-burn hold. Her tab-6 pass strips every line: imagery only (the
- *  star count matches the night), the next-night line fading in below.
- *  The final-night variant reads Night 13 — the reveal email. */
-function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
+/**
+ * The sky after night N's burn (the parameterized post-burn / night-sky
+ * / final-night pins, one renderer): N stars in their deterministic
+ * places, the earlier ones unmoved, the candle lit from the fire, and
+ * the one "what comes next" line — the next-night email for N+1. The
+ * jar follows the live app's rule (folded = 13 − burned), so night 12
+ * leaves the keeper's single slip. No other copy (her tab-6 pass).
+ */
+function SkyStage({ night }: { night: number }) {
+  const scene = afterBurnSceneState(night);
   const [cityKey, setCityKey] = useState<string | null>(null);
   return (
     <WindowsillScene
-      burnedCount={finalNight ? BURN_NIGHTS : 1}
-      foldedCount={finalNight ? 1 : 11}
+      burnedCount={scene.burnedCount}
+      foldedCount={scene.foldedCount}
       skyline={resolveSkyline(cityKey)}
       onCityPick={setCityKey}
     >
-      <p className="next-night">
-        {nextNightEmailLine(finalNight ? NIGHT_COUNT : 2)}
-      </p>
-    </WindowsillScene>
-  );
-}
-
-/** The accumulated sky after N burns (Allie's night 1 / 2 / 3 evidence
- *  pins): the same scene, the same deterministic placement the app draws
- *  on that night — the new star in its new place, the earlier ones
- *  unmoved. The candle stays lit from the previous night's fire. */
-function NightSkyStage({ stars }: { stars: number }) {
-  const [cityKey, setCityKey] = useState<string | null>(null);
-  return (
-    <WindowsillScene
-      burnedCount={stars}
-      foldedCount={BURN_NIGHTS - stars}
-      skyline={resolveSkyline(cityKey)}
-      onCityPick={setCityKey}
-    >
-      <p className="next-night">{nextNightEmailLine(stars + 1)}</p>
+      <p className="next-night">{nextNightEmailLine(scene.nextNight)}</p>
     </WindowsillScene>
   );
 }
