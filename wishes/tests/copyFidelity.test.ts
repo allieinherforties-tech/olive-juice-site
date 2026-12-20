@@ -70,13 +70,23 @@ const sanctionedInDeckProse: [string, string][] = [
     "Where should we send your new link?",
     "Surface 12, 'Expired link' — Notes (Dec 20 copy pass): \"prompt becomes 'Where should we send your new link?'\"",
   ],
+  // ——— Dec 20 deck sync (surface 11): Allie replaced the confirmation
+  // copy with her new lines. Her message is two paragraphs; the code
+  // renders them as two lines. The deck's surface-11 'Sent confirmation'
+  // Copy cell holds both paragraphs together, so each line is sanctioned
+  // here with its provenance until the workbook splits them (it won't —
+  // her grouping is the record). ———
   [
-    "It should arrive within a minute. The link works for 48 hours.",
-    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's second line",
+    "Check your email for a personalized link. It should arrive within a minute.",
+    "Surface 11, 'Sent confirmation' — Allie's first paragraph (deck sync Dec 20, PR in progress)",
+  ],
+  [
+    "First step is to write out your wishes. The link works for 48 hours.",
+    "Surface 11, 'Sent confirmation' — Allie's second paragraph (deck sync Dec 20, PR in progress)",
   ],
   [
     "Wrong address? Go back.",
-    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's third line",
+    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's way back",
   ],
   [
     "A quick catch-up:",

@@ -32,7 +32,7 @@ import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
 
 // Not a Copy Deck row either — flagged in the PR for Allie's copyedit:
-// the deck has no signup-failure surface. (MAGIC_LINK.checkYourEmail /
+// the deck has no signup-failure surface. (MAGIC_LINK.firstStep /
 // goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
 
@@ -123,8 +123,9 @@ export default function RitualApp({
       // Review finding 7: this screen is the wait — it gets the same
       // starfield atmosphere as the request screen, a reassurance line,
       // and a way back to a mis-typed address. Deck surface 11 (Dec 20
-      // copy pass): the confirmation block is the fallback's three lines —
-      // headline, check-email sub, reassurance, way back. The forward
+      // deck sync): the confirmation block is Allie's two lines — her
+      // first paragraph as the headline, her second as the body — plus
+      // the way back. The forward
       // control is gone: the deck's rule removes 'Get started with your
       // wishes' wherever it cannot click through to the participant's own
       // Writing Desk — before redemption it never can, so the button
@@ -135,8 +136,7 @@ export default function RitualApp({
           <h1 className={welcomeStyles.headline}>
             {MAGIC_LINK.sentConfirmation}
           </h1>
-          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
-          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.reassurance}</p>
+          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.firstStep}</p>
           <button
             type="button"
             className="btn-quiet"

@@ -195,13 +195,12 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     );
     await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
 
-    // Deck surface 11 (Dec 20 copy pass): the sent screen is the fallback's
-    // three-line confirmation. The forward control is gone everywhere —
+    // Deck surface 11 (Dec 20 deck sync): the sent screen is Allie's
+    // two-line confirmation. The forward control is gone everywhere —
     // before redemption it cannot click through to the participant's own
     // desk, so the deck removes it entirely.
     await screen.findByText(MAGIC_LINK.sentConfirmation);
-    expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
-    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     expect(screen.queryByText(MAGIC_LINK.sentButton)).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();

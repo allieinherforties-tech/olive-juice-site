@@ -27,10 +27,11 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
       {staleKey ? <p className={styles.staleNote}>{ERRORS.expiredLink}</p> : null}
       {sent ? (
         <>
-          {/* Deck row 'Sent confirmation' (Dec 20 copy pass): the block is
-              these three lines — confirmation, reassurance, way back. */}
+          {/* Deck row 'Sent confirmation' (Dec 20 deck sync): the block is
+              Allie's two lines — confirmation, next step — and the way
+              back. */}
           <p className={styles.whatNext}>{MAGIC_LINK.sentConfirmation}</p>
-          <p className={styles.whatNext}>{MAGIC_LINK.reassurance}</p>
+          <p className={styles.whatNext}>{MAGIC_LINK.firstStep}</p>
           <button
             type="button"
             className="btn-quiet"
