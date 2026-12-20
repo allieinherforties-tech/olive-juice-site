@@ -119,6 +119,9 @@ export default function RevealScreen({
       {/* Dec 20 sweep (punch item 9, Moreno 12): the headline greets and the
           keepsake holds the words — the wish text appeared twice in one
           viewport before this change, and the screen reader heard it twice. */}
+      {/* Allie's vision doc opens the screen with this greeting; the
+          violet-ink headline below stays per her Dec 20 decision. */}
+      <p className={styles.greeting}>{REVEAL.greeting}</p>
       <h1 className={styles.headline}>{REVEAL.headline}</h1>
       <p className={styles.invitation}>{REVEAL.invitation}</p>
       <canvas

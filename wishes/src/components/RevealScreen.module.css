@@ -3,6 +3,9 @@
   flex-direction: column;
   align-items: center;
   gap: 1.2rem;
+  /* border-box: the padding must sit inside min(92vw, 34rem), or a 390px
+     viewport scrolls sideways by the padding's width (content-box did). */
+  box-sizing: border-box;
   width: min(92vw, 34rem);
   padding: clamp(16px, 4vw, 40px);
   text-align: center;
@@ -19,6 +22,13 @@
   font-weight: 400;
   margin: 0;
   color: var(--reveal-accent);
+}
+
+/* Allie's vision-doc greeting: small, quiet, above the violet headline. */
+.greeting {
+  color: var(--moon);
+  font-size: 1rem;
+  margin: 0;
 }
 
 .invitation {
