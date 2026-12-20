@@ -132,29 +132,22 @@ function BurnStage({
   );
 }
 
-/** Sent-confirmation state, mirroring RitualApp's post-signup screen:
- *  the same starfield and her tab-2 fix — the forward control says
- *  'Get started with your wishes' and clicks through to the Writing Desk. */
+/**
+ * Sent-confirmation state, mirroring RitualApp's post-signup screen: the
+ * same starfield and deck surface 11's three-line block. The forward
+ * control is gone — the deck's rule removes 'Get started with your
+ * wishes' wherever it cannot click through to the participant's own
+ * Writing Desk, and no walkthrough pin can. Her fallback keeps the
+ * screen an honest wait.
+ */
 function MagicLinkSent() {
-  const [started, setStarted] = useState(false);
-  if (started) {
-    // The click-through her fallback requires: a real desk, sample-wish
-    // free, no store behind it (the walkthrough's no-op save).
-    return <WritingDesk initial={[]} onSave={noop} />;
-  }
   return (
     <main className={welcomeStyles.welcome}>
       <h1 className={welcomeStyles.headline}>{MAGIC_LINK.sentConfirmation}</h1>
       <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
+      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.reassurance}</p>
       <button type="button" className="btn-quiet">
         {MAGIC_LINK.goBack}
-      </button>
-      <button
-        type="button"
-        className="btn-gold"
-        onClick={() => setStarted(true)}
-      >
-        {MAGIC_LINK.sentButton}
       </button>
     </main>
   );

@@ -168,7 +168,7 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     expect(signupCalls).toHaveLength(0);
   });
 
-  it("401 still lands on the signup flow, and the sent screen's forward control rides the preview link only when one exists", async () => {
+  it("401 still lands on the signup flow, and the sent screen keeps the three-line wait (no forward control, even with a preview link)", async () => {
     const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
       const url = String(args[0]);
       if (url.includes("/api/city")) return Response.json({ cityKey: "big-sky" });
@@ -196,10 +196,16 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     );
     await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
 
-    // Staging preview: the button is on the screen and its href mints the
-    // session (the desk opens through the consume redirect).
-    const link = await screen.findByRole("link", { name: MAGIC_LINK.sentButton });
-    expect(link.getAttribute("href")).toContain("/api/auth/consume?token=");
+    // Deck surface 11 (Dec 20 copy pass): the sent screen is the fallback's
+    // three-line confirmation. The forward control is gone everywhere —
+    // before redemption it cannot click through to the participant's own
+    // desk, so the deck removes it entirely.
+    await screen.findByText(MAGIC_LINK.sentConfirmation);
+    expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
+    expect(screen.queryByText(MAGIC_LINK.sentButton)).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("the sent screen's forward control disappears without a preview link (production)", async () => {

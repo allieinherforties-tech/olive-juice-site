@@ -242,18 +242,16 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
 describe("walkthrough magic-link sent screen (review finding 7)", () => {
   afterEach(cleanup);
 
-  it("has the check-email line and the forward click-through to the Writing Desk", async () => {
-    const user = userEvent.setup();
+  it("carries deck surface 11's three-line block and no forward control", async () => {
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
     expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
-    // Her tab-2 fix: the forward control says 'Get started with your
-    // wishes' and clicks through to a real Writing Desk.
-    await user.click(
-      screen.getByRole("button", { name: MAGIC_LINK.sentButton }),
-    );
-    expect(screen.getByText(WRITING.title)).toBeTruthy();
-    expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
+    // Deck rule (Dec 20 copy pass): 'Get started with your wishes' exists
+    // only where it can click through to the participant's own Writing
+    // Desk — no walkthrough pin can, so it is gone from the mirror too.
+    expect(screen.queryByText(MAGIC_LINK.sentButton)).toBeNull();
   });
 });

@@ -29,7 +29,7 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
         <>
           {/* Deck row 'Sent confirmation' (Dec 20 copy pass): the block is
               these three lines — confirmation, reassurance, way back. */}
-          <p className={styles.whatNext}>{MAGIC_LINK.linkSentConfirmation}</p>
+          <p className={styles.whatNext}>{MAGIC_LINK.sentConfirmation}</p>
           <p className={styles.whatNext}>{MAGIC_LINK.reassurance}</p>
           <button
             type="button"

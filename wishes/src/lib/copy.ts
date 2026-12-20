@@ -151,20 +151,18 @@ export const MAGIC_LINK = {
   // The stale-key screen's own prompt (deck row 12 note, Dec 20 copy pass).
   stalePrompt: "Where should we send your new link?",
   button: "Send my link",
-  // The post-signup sent screen's headline (deck surface 2, unchanged by
-  // the copy pass — only the fallback screen's confirmation changed).
-  sentConfirmation: "A key is on its way. The link opens tonight's ritual.",
-  // Deck row 'Sent confirmation' (Dec 20 copy pass): the fallback's
-  // confirmation block is now these three lines, with `reassurance` and
-  // `goBack` sanctioned from the row's note.
-  linkSentConfirmation:
-    "Your link is on its way. Use it to open tonight’s ritual.",
+  // The post-signup sent screen's headline (deck surface 11, Dec 20 copy
+  // pass — the fallback's three-line confirmation, led by its first line).
+  sentConfirmation: "Your link is on its way. Use it to open tonight’s ritual.",
   checkYourEmail:
     "Check your email. Your personalized link will set you up.",
   reassurance: "It should arrive within a minute. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",
-  // Deck row 'Sent button' (added Dec 20 copy pass): clicks through to
-  // the Writing Desk.
+  // Deck row 'Sent button' (added Dec 20 copy pass): the deck's rule
+  // removes this control wherever it cannot click through to the
+  // participant's own Writing Desk — before redemption it never can, so
+  // no live surface renders it. Kept as an export only so tests can
+  // assert its absence.
   sentButton: "Get started with your wishes",
 } as const;
 
