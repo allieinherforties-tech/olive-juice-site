@@ -28,6 +28,32 @@
   inset: 0;
 }
 
+/* The rest-state sky (Allie, Dec 20): a faint proto-star dot field, the
+   sky's backdrop. The per-dot opacity rides inline as --proto-o so the
+   twinkle can scale each dot around its own faintness instead of
+   overriding it. */
+.protoStars {
+  position: absolute;
+  inset: 0;
+}
+
+.protoStar {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: var(--proto-o, 0.35);
+  animation: proto-star-twinkle 5.5s ease-in-out infinite alternate;
+}
+
+@keyframes proto-star-twinkle {
+  from {
+    opacity: calc(var(--proto-o, 0.35) * 0.55);
+  }
+  to {
+    opacity: var(--proto-o, 0.35);
+  }
+}
+
 .star {
   position: absolute;
   color: var(--gold);
@@ -445,6 +471,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .star {
+    animation: none;
+  }
+
+  /* The dot field holds at its own faint opacity — no twinkle. */
+  .protoStar {
     animation: none;
   }
 

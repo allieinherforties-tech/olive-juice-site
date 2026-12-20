@@ -72,6 +72,46 @@ describe("WindowsillScene", () => {
     expect(screen.getByRole("img", { name: /Big Sky, Montana/ })).toBeTruthy();
   });
 
+  it("renders the rest-state dot field and NO formed stars before any night is lived (Allie, Dec 20)", () => {
+    // The blocker: a cold-loaded participant who has lived no nights yet
+    // must see a faint dot field that reads as a night sky — never formed
+    // four-point stars, never a bare empty sky.
+    const { container } = render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const spans = [...container.querySelectorAll("span")];
+    // Case matters: hashed module names keep it, and "protoStar" contains
+    // "Star" (capital S) — so a lowercase /star/ matches formed stars only.
+    const formed = spans.filter(
+      (el) => /star/.test(el.className) && !/proto/i.test(el.className),
+    );
+    const dots = spans.filter((el) => /proto/i.test(el.className));
+    expect(formed).toHaveLength(0);
+    expect(dots.length).toBeGreaterThanOrEqual(30); // a field, not a scattering
+    dots.forEach((el) => {
+      // Dots are empty spans — the ✦ glyph belongs to formed stars only.
+      expect(el.textContent).toBe("");
+    });
+  });
+
+  it("layers formed stars over the dot field once nights are lived", () => {
+    const { container } = render(
+      <WindowsillScene burnedCount={3} foldedCount={10} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const spans = [...container.querySelectorAll("span")];
+    const formed = spans.filter(
+      (el) => /star/.test(el.className) && !/proto/i.test(el.className),
+    );
+    const dots = spans.filter((el) => /proto/i.test(el.className));
+    expect(formed).toHaveLength(3);
+    expect(dots.length).toBeGreaterThanOrEqual(30);
+    formed.forEach((el) => expect(el.textContent).toBe("✦"));
+  });
+
   it("varies the folded slips — deterministic tilt, sink, tone (review finding 2)", () => {
     // The keyboard-effect root cause: identical spans, transform none,
     // pure --paper. Every slip now carries its own pose, and the pose
