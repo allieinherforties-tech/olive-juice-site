@@ -46,9 +46,19 @@ function deckHas(value: string): boolean {
  * values. Each entry names its deck row so a reviewer can verify it.
  */
 const sanctionedInDeckProse: [string, string][] = [
+  // ——— Dec 20 landing copy (Allie's direct message): the Door's visible
+  // lines replaced in place; deck cells stand until the workbook updates. ———
   [
-    "Your first fire lights tonight, and we'll catch you up from there.",
-    "Surface 2, 'When the first fire is lit' — Notes: \"For late joiners after the 21st, swap to: '…'\"",
+    "I made you a ritual to start your new year.",
+    "Surface 2, 'Door line' — replaced by Allie's landing copy (the old cell held 'I made you a ritual for the turn of the year.'). Deck cell not yet updated; flagged in the PR",
+  ],
+  [
+    "The first fire lights December 21 at 8pm, your time.",
+    "Surface 2, 'When the first fire is lit' — replaced by Allie's landing copy (the old cell held 'The first wish sparks December 21st at 8pm. You’ll get an email to remind you.'). Deck cell not yet updated; flagged in the PR",
+  ],
+  [
+    "The first fire lights tonight, and we’ll catch you up from there.",
+    "Surface 2, 'When the first fire is lit' — Notes: \"For late joiners after the 21st, swap to: '…'\" — wording aligned to the new first-fire line (Allie's landing copy, Dec 20)",
   ],
   [
     "The jar is sealed. A few fires already passed, and the universe held your place. We'll catch you up tonight.",

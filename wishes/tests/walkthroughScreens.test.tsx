@@ -45,6 +45,12 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
+    // One screen of copy (Allie, Dec 20): the explainer sub is gone from
+    // the Door — the story overlay and the signup email helper carry that
+    // information — while the first-fire line stays, with Allie's new
+    // wording. The retired exports stand.
+    expect(screen.queryByText(WELCOME.headline)).toBeNull();
+    expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();

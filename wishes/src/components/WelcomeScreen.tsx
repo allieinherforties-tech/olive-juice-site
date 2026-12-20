@@ -11,6 +11,7 @@ import StoryOverlay from "./StoryOverlay";
 import styles from "./WelcomeScreen.module.css";
 
 interface WelcomeScreenProps {
+  /** After night 1 has lit, the Door swaps the first-fire line's wording. */
   lateJoiner: boolean;
   /** Signup failure, announced inline (SC 3.3.1) instead of an alert dialog. */
   error?: string | null;
@@ -19,16 +20,19 @@ interface WelcomeScreenProps {
    * Walkthrough-only pin: hold a specific Door view so a stage can review
    * the pre-fade sky or the open letter on purpose. Production renders
    * without it — the timer runs and the sky stands alone first. The seam
-   * RitualApp uses (lateJoiner/error/onSubmit) is unchanged.
+   * The seam RitualApp uses (error/onSubmit) is unchanged.
    */
   initialDoorView?: DoorView;
 }
 
 /**
  * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
- * for a beat, then the invitation fades in — the door line, the
- * first-fire line, Begin, and the story link. Begin reveals the signup
- * form in place; "the story behind this" opens the letter overlay.
+ * for a beat, then the invitation fades in — the door line, the story
+ * link, the first-fire line, and Begin. One screen of copy (Allie,
+ * Dec 20): the explainer sub is retired from the render — the story
+ * overlay and the signup email helper carry that information. Begin
+ * reveals the signup form in place; "the story behind this" opens the
+ * letter overlay.
  *
  * The pre-fade beat must never read as loading (the audit's flagged
  * risk): the timer is short, the first tap/scroll/key skips it, reduced
@@ -110,7 +114,6 @@ export default function WelcomeScreen({
         >
           {WELCOME.storyLink}
         </button>
-        <p className={styles.sub}>{WELCOME.headline}</p>
         <p className={styles.firstFire}>
           {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
         </p>
