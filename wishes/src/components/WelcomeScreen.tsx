@@ -157,10 +157,9 @@ export default function WelcomeScreen({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            {/* Verbatim deck copy, overlap and all: its second sentence
-                ("Your first reminder will arrive December 21 at 8pm")
-                repeats the first-wish line above — Allie owns the words;
-                the overlap is flagged in the PR, not trimmed. */}
+            {/* Verbatim deck copy (deck sync Dec 20, PR #84): Allie
+                trimmed the helper's second sentence — timing lives in
+                the first-wish line above. */}
             <span className={styles.helper}>{SIGNUP.emailHelper}</span>
           </label>
           <button type="submit" className="btn-gold">

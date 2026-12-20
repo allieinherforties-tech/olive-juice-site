@@ -114,6 +114,10 @@ const sanctionedInDeckProse: [string, string][] = [
     "Try again",
     "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
   ],
+  [
+    "One email reminder each night takes you to your ritual.",
+    "Surface 3, 'Email helper' — Allie trimmed the second sentence ('Your first reminder will arrive on December 21 at 8pm.'); timing lives in the first-wish line (deck sync Dec 20, PR #84). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
   // ——— Dec 20 production sweep (punch list items 9, 13): deck cells the
   // code now leads — each names the debate item that retired it, until the
   // Copy Deck workbook itself is updated. ———
