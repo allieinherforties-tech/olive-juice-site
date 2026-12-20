@@ -1,5 +1,5 @@
 import type { Skyline } from "@/lib/skyline";
-import { starPositions, starSeed } from "@/lib/skyline";
+import { protoStarPositions, starPositions, starSeed } from "@/lib/skyline";
 import { LANDMARK_VIEWBOX } from "@/lib/skylines";
 import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
@@ -100,6 +100,30 @@ export default function WindowsillScene({
         aria-label={`Night sky through the window with ${burnedCount} stars, view of ${skyline.label}`}
       >
         <div className={styles.sky}>
+          {/* The rest-state sky (Allie, Dec 20: "there should be dots in
+              the sky but not fully-formed stars. it should be clear that
+              it's a sky"): a faint proto-star dot field is the sky's
+              backdrop, present from the first seal onward. Formed stars
+              layer on top — they belong only to nights actually lived. */}
+          <div className={styles.protoStars} aria-hidden="true">
+            {protoStarPositions(starSeed(skyline.id)).map((pos, i) => (
+              <span
+                key={i}
+                className={styles.protoStar}
+                style={
+                  {
+                    left: pos.left,
+                    top: pos.top,
+                    width: `${pos.size}px`,
+                    height: `${pos.size}px`,
+                    "--proto-o": pos.opacity.toFixed(2),
+                    // Stagger the twinkle so the field shimmers, not blinks.
+                    animationDelay: `${((i % 9) * 0.7).toFixed(2)}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
           {starPositions(burnedCount, starSeed(skyline.id)).map((pos, i) => (
             <span
               key={i}
