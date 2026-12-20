@@ -128,9 +128,12 @@ export const CATCH_UP = {
 } as const;
 
 export const REVEAL = {
+  // Allie's vision doc opens the reveal screen with this greeting; it sits
+  // above the violet-ink headline, which stays per her Dec 20 decision.
+  greeting: "Happy New Year!",
   headline: "This one's yours.",
   invitation:
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",
