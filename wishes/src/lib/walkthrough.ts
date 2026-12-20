@@ -140,7 +140,7 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
     id: "nightly-burn",
     title: "Nightly burn — pick → strike → star",
-    note: "Allie's corrected order, whole: the jar arms on arrival and waits for the pick, the match then strikes itself alight on the brass box (fluid, one gesture — the spark is the hero), and the chosen slip burns to its star. Open and pick — the strike plays for the wish you chose.",
+    note: "The nightly opener for any night: add ?night=N (1–12). Night 1: the jar arms on arrival and waits for the pick, the match then strikes itself alight on the brass box (fluid, one gesture — the spark is the hero), and the chosen slip burns to its star. Open and pick — the strike plays for the wish you chose.",
     available: true,
   },
   {
@@ -152,25 +152,25 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
     id: "post-burn",
     title: "Post-burn state",
-    note: "One star up, the remaining count ticked down.",
+    note: "The sky after night N's burn: add ?night=N (1–12) — N stars in their deterministic places, the earlier ones unmoved, the next-night email line for N+1. The jar follows the live rule (folded = 13 − burned).",
     available: true,
   },
   {
     id: "post-burn-final-night",
     title: "Post-burn — final night",
-    note: "The twelfth burn done: one slip left, the keeper's remaining line.",
+    note: "The twelfth burn done: the same parameterized sky at ?night=12 — one keeper slip left, the next-night line for the reveal.",
     available: true,
   },
   {
     id: "night-sky-2",
     title: "Night sky — two stars",
-    note: "The night-2 sky: the second star landed in its own place beside the first (deterministic, city-keyed) — the accumulation Allie asked to see.",
+    note: "The night-2 sky (also ?night=2 on any sky pin): the second star landed in its own place beside the first (deterministic, city-keyed) — the accumulation Allie asked to see.",
     available: true,
   },
   {
     id: "night-sky-3",
     title: "Night sky — three stars",
-    note: "The night-3 sky: a third star in a third place, the first two unmoved — every participant on the same night sees this same sky.",
+    note: "The night-3 sky (also ?night=3): a third star in a third place, the first two unmoved — every participant on the same night sees this same sky.",
     available: true,
   },
   {
@@ -239,3 +239,125 @@ export function walkthroughEnabled(flag: string | undefined): boolean {
 
 /** Sample wishes must cover every slip, keeper included. */
 export const SAMPLE_WISH_COUNT = NIGHT_COUNT;
+
+
+/* ------------------------------------------------------------------ */
+/* Night parameterization (punch list item 2): every night 0–13 must   */
+/* be renderable from the index without signing up. The night-sensitive */
+/* pins derive their jar counts and lines from the night number, with   */
+/* the live app's rule (RitualApp): foldedCount = NIGHT_COUNT − burned. */
+
+/** The night-sensitive jar state a walkthrough screen dresses itself in. */
+export interface NightSceneState {
+  burnedCount: number;
+  foldedCount: number;
+  /** The next night's number, for the "email at 8pm tomorrow" line. */
+  nextNight: number;
+}
+
+/**
+ * Parse the `?night=` query param: an integer 0–13, or null for anything
+ * else (absent, malformed, out of range). Null means "use the pin's
+ * default night" — the parameterization never crashes a staging page.
+ */
+export function parseWalkthroughNight(
+  value: string | string[] | undefined,
+): number | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  // Number("") === 0 — an empty ?night= must fall back to the pin's
+  // default night, not masquerade as night 0.
+  if (raw === undefined || raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= NIGHT_COUNT ? n : null;
+}
+
+/**
+ * The nightly opener on night N (1–12): N−1 fires already lit, the pick
+ * armed, the candle unlit until the strike earns one. Night 0 has no
+ * opener (nothing burns before the first fire) and night 13's action is
+ * the reveal, so this clamps into 1–12.
+ */
+export function openerSceneState(night: number): NightSceneState {
+  const n = Math.min(Math.max(night, 1), NIGHT_COUNT - 1);
+  return {
+    burnedCount: n - 1,
+    foldedCount: NIGHT_COUNT - (n - 1),
+    nextNight: n,
+  };
+}
+
+/**
+ * The after-burn state on night N (1–12): N stars up, the next-night
+ * email line for N+1. Night 12 leaves the keeper's single slip (13−12).
+ * Clamps into 1–12 for the same reason as the opener.
+ */
+export function afterBurnSceneState(night: number): NightSceneState {
+  const n = Math.min(Math.max(night, 1), NIGHT_COUNT - 1);
+  return {
+    burnedCount: n,
+    foldedCount: NIGHT_COUNT - n,
+    nextNight: n + 1,
+  };
+}
+
+export interface NightGalleryLink {
+  title: string;
+  href: string;
+  note: string;
+}
+
+export interface NightGalleryRow {
+  /** The ritual night number, 0–13. */
+  night: number;
+  links: readonly NightGalleryLink[];
+}
+
+/**
+ * The per-night gallery the index lists below the tour pins: one row per
+ * night 0–13, every night reachable in one tap, no signup. Night 0 is
+ * the sealed jar waiting for Night One; nights 1–12 get an opener and an
+ * after-burn pin; night 13 is the reveal. Pure, so tests can pin that no
+ * night is missing.
+ */
+export function nightGallery(): readonly NightGalleryRow[] {
+  const rows: NightGalleryRow[] = [
+    {
+      night: 0,
+      links: [
+        {
+          title: "Night 0 — sealed, waiting for Night One",
+          href: "/walkthrough/sealed",
+          note: "Thirteen folded slips, the sealed confirmation, no stars.",
+        },
+      ],
+    },
+  ];
+  for (let night = 1; night <= NIGHT_COUNT - 1; night += 1) {
+    rows.push({
+      night,
+      links: [
+        {
+          title: `Night ${night} — the opener (tap to burn)`,
+          href: `/walkthrough/nightly-burn?night=${night}`,
+          note: `${night - 1} stars up, the pick armed, candle unlit, the tap instruction alone.`,
+        },
+        {
+          title: `Night ${night} — after the burn`,
+          href: `/walkthrough/post-burn?night=${night}`,
+          note: `${night} stars up, the next-night line for Night ${night + 1}.`,
+        },
+      ],
+    });
+  }
+  rows.push({
+    night: NIGHT_COUNT,
+    links: [
+      {
+        title: "Night 13 — the reveal + keepsake",
+        href: "/walkthrough/reveal-keepsake",
+        note: "Twelve stars up, the keeper's slip glowing, the reveal.",
+      },
+    ],
+  });
+  return rows;
+}
