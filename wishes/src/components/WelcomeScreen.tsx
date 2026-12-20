@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { SIGNUP, WELCOME } from "@/lib/copy";
 import {
   doorReducer,
@@ -63,8 +63,12 @@ export default function WelcomeScreen({
   }, [pinned, view.kind]);
 
   // First interaction skips the beat — a scroll or tap means "get on
-  // with it". Listeners live only while the sky is wordless.
-  useEffect(() => {
+  // with it". Listeners live only while the sky is wordless. They attach
+  // in a layout effect: a listener must exist in the same commit that
+  // paints the wordless sky, or a tap landing in the gap before React's
+  // passive-effect flush is dropped and the door never opens (this race
+  // ate the CI signup tests: locally the flush won, on CI it didn't).
+  useLayoutEffect(() => {
     if (pinned || view.kind !== "first-impression") return;
     const skip = () => dispatch({ type: "reveal" });
     const events: [EventTarget, string, AddEventListenerOptions?][] = [
