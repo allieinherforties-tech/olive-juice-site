@@ -14,7 +14,7 @@ import SkylinePicker from "@/components/SkylinePicker";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
-import { SIGNUP, WELCOME } from "@/lib/copy";
+import { SIGNUP } from "@/lib/copy";
 import { BIG_SKY } from "@/lib/skyline";
 
 beforeAll(() => {
@@ -53,8 +53,7 @@ describe("WCAG AA structure (axe-core)", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("welcome — invitation copy with the form revealed", async () => {
-    const user = userEvent.setup();
+  it("welcome — invitation copy with the inline signup form", async () => {
     const { container } = render(
       <WelcomeScreen
         lateJoiner={false}
@@ -63,7 +62,8 @@ describe("WCAG AA structure (axe-core)", () => {
         initialDoorView={{ kind: "invitation" }}
       />,
     );
-    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    // Combined page (Allie, Dec 20): the form is on the invitation from
+    // the start — no Begin step to click through first.
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
     await expectNoAxeViolations(container);
   });

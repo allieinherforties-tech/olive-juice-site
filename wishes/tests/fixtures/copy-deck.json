@@ -116,9 +116,9 @@
   {
     "surface": "3. Signup",
     "element": "Submit button",
-    "copy": "Light the candle",
+    "copy": "Begin the ritual",
     "withName": "Same either way.",
-    "notes": "Alternatives: 'Open the bowl', 'Start the ritual'. 'Light the candle' precedes the writing step, so the metaphor stretches; flag if it bothers her."
+    "notes": "Alternatives: 'Open the bowl', 'Start the ritual'. 'Light the candle' precedes the writing step, so the metaphor stretches; flag if it bothers her. Deck sync (Dec 20, PR #83): Allie replaced 'Light the candle' with 'Begin the ritual' on the combined Door+signup page — the deck's earlier note flagged exactly this metaphor concern."
   },
   {
     "surface": "3. Signup",

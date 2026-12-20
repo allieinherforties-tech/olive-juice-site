@@ -25,10 +25,10 @@ export const WELCOME = {
   doorLine: "I made you a ritual to start your new year.",
   // Deck surface 2, 'Story link' — opens the letter overlay.
   storyLink: "the story behind this",
-  // Deck surface 1, 'Body / button label' — the CTA that reveals the
-  // signup form (the deck row lives on the invite-email surface; the
-  // app borrows the approved line).
-  beginButton: "Begin the ritual",
+  // Deck surface 1, 'Body / button label' — the invite email's own button
+  // label. The app no longer borrows it: on the combined Door page (Allie,
+  // Dec 20, supersedes PR #78's Begin-reveals-form pass) there is no Begin
+  // step, and the signup submit re-adopts this line (see SIGNUP.submit).
   // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
   // tab (her '&' stands; the ‘90s apostrophe fix is the one sweep edit).
   // Deck rows and the fixture carry the provenance.
@@ -60,7 +60,13 @@ export const SIGNUP = {
   emailLabel: "Email",
   emailHelper:
     "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
-  submit: "Light the candle",
+  // Deck surface 3, 'Submit button' — Deck sync (Dec 20, PR #83 — see the
+  // workbook note): Allie replaced "Light the candle" with "Begin the
+  // ritual" on the combined page, the Door's own button copy (surface 1).
+  // Her call resolves the deck row's own flagged concern: the candle
+  // metaphor stretched across the writing step ("the metaphor stretches;
+  // flag if it bothers her").
+  submit: "Begin the ritual",
   privacyLine: "Your wishes stay encrypted, unread by anyone.",
 } as const;
 

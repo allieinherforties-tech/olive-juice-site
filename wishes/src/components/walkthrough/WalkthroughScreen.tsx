@@ -177,7 +177,8 @@ export default function WalkthroughScreen({
         />
       );
     case "welcome":
-      // Pinned past the fade: the invitation, with Begin revealing the form.
+      // Pinned past the fade: the combined page — the invitation with the
+      // inline signup form (no Begin step; Allie, Dec 20).
       return (
         <WelcomeScreen
           lateJoiner={false}
