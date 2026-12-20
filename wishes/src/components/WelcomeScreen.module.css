@@ -212,6 +212,11 @@
   margin: 0;
 }
 
+.sub {
+  margin: 0;
+  color: var(--paper);
+}
+
 .firstFire {
   font-style: italic;
   /* Deep gold, not CTA gold: gold fill fails as text on light paper. */

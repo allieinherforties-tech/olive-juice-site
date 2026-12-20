@@ -133,8 +133,9 @@ describe("RitualApp burn preview gate", () => {
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
     await waitFor(() =>
-      expect(screen.getByText(CATCH_UP.oneMissed)).toBeTruthy(),
+      expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy(),
     );
+    expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
     expect(screen.getByText(/Preview · night 13 of 13/)).toBeTruthy();
   });
 

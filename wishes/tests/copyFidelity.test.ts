@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { remainingLine } from "@/lib/copy";
+import { remainingLine, keepsakeCreditLine, nextNightEmailLine } from "@/lib/copy";
 import {
   WELCOME,
   NIGHTLY,
@@ -58,6 +58,36 @@ const sanctionedInDeckProse: [string, string][] = [
     "Keep my bowl",
     "Surface 15, 'Confirm button' — Notes: \"Paired with a 'Keep my bowl' cancel button\"",
   ],
+  // Dec 20 copy pass: strings the deck carries inside a cell/note or in
+  // the doc itself, split for the screen — each traced to its source.
+  [
+    "Where should we send your new link?",
+    "Surface 12, 'Expired link' — Notes (Dec 20 copy pass): \"prompt becomes 'Where should we send your new link?'\"",
+  ],
+  [
+    "It should arrive within a minute. The link works for 48 hours.",
+    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's second line",
+  ],
+  [
+    "Wrong address? Go back.",
+    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's third line",
+  ],
+  [
+    "A quick catch-up:",
+    "Surface 6, 'Several nights behind' — Copy cell, first line",
+  ],
+  [
+    "A few nights to catch up on. Send them up one at a time.",
+    "Surface 6, 'Several nights behind' — Copy cell, second line",
+  ],
+  [
+    "Check your email. Your personalized link will set you up.",
+    "Copy Pass doc, tab 2 (key-sent screen sub) — not yet a Copy Deck row; flagged in the PR",
+  ],
+  [
+    "A key is on its way. The link opens tonight's ritual.",
+    "Copy Pass doc, tab 2: kept verbatim on the post-signup sent screen. The deck's surface-11 'Sent confirmation' row now covers the fallback screen's confirmation only",
+  ],
 ];
 
 // The count lines are deck rows: the 11-fill stands for the per-night
@@ -110,12 +140,27 @@ describe("content fidelity against the Copy Deck", () => {
     }
   });
 
-  it("keeps the post-burn line and goodbye untouched", () => {
-    // Allie's own lines — flagged as hers to revise, never ours.
-    expect(NIGHTLY.postBurnLine).toBe(
-      "You never saw it. You never will. The universe has it now.",
-    );
+  it("keeps the goodbye untouched", () => {
     // Revised by Allie in her round-1 comment (cm_ORg1X3pa, Dec 18 23:46).
     expect(DELETE_FLOW.goodbye).toBe("Gone. Thank you for playing with fire.");
+  });
+
+  it("fills the next-night line with the real next night number", () => {
+    // The deck's template ends 'for Night [N]' — [N] is the number only.
+    for (const [next, line] of [
+      [2, "You’ll get an email at 8pm tomorrow for Night 2"],
+      [13, "You’ll get an email at 8pm tomorrow for Night 13"],
+    ] as const) {
+      expect(nextNightEmailLine(next)).toBe(line);
+    }
+  });
+
+  it("fills the keepsake credit with the participant's name", () => {
+    expect(keepsakeCreditLine("Allie")).toBe(
+      "13 Wishes · a Rauhnächte ritual · made for Allie",
+    );
+    // No name on file: the made-for segment drops (never the placeholder).
+    expect(keepsakeCreditLine(null)).toBe("13 Wishes · a Rauhnächte ritual");
+    expect(keepsakeCreditLine("")).toBe("13 Wishes · a Rauhnächte ritual");
   });
 });

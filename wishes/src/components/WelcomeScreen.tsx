@@ -93,6 +93,20 @@ export default function WelcomeScreen({
     <main className={styles.welcome}>
       <div className={styles.invitation}>
         <h1 className={styles.headline}>{WELCOME.doorLine}</h1>
+        {/* Dec 20 copy pass: the story link sits directly below the headline. */}
+        <button
+          ref={storyLinkRef}
+          type="button"
+          className={styles.storyLink}
+          aria-expanded={overlayOpen}
+          aria-haspopup="dialog"
+          onClick={() =>
+            dispatch({ type: overlayOpen ? "closeStory" : "openStory" })
+          }
+        >
+          {WELCOME.storyLink}
+        </button>
+        <p className={styles.sub}>{WELCOME.headline}</p>
         <p className={styles.firstFire}>
           {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
         </p>
@@ -148,18 +162,6 @@ export default function WelcomeScreen({
             {WELCOME.beginButton}
           </button>
         )}
-        <button
-          ref={storyLinkRef}
-          type="button"
-          className={styles.storyLink}
-          aria-expanded={overlayOpen}
-          aria-haspopup="dialog"
-          onClick={() =>
-            dispatch({ type: overlayOpen ? "closeStory" : "openStory" })
-          }
-        >
-          {WELCOME.storyLink}
-        </button>
       </div>
       {overlayOpen ? (
         <StoryOverlay

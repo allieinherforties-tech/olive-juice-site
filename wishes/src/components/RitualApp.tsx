@@ -8,7 +8,7 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
-import { CATCH_UP, NIGHTLY, remainingLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
 import { isRevealOpen, litNight } from "@/lib/nights";
 import {
@@ -26,25 +26,10 @@ import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
 
-// Not a Copy Deck row (the deck has no signup-failure surface) — flagged in
-// the PR for Allie's copyedit. The deck's own labels must never double as
-// error text: a bare "Email" alert identifies nothing (SC 3.3.1).
+// Not a Copy Deck row either — flagged in the PR for Allie's copyedit:
+// the deck has no signup-failure surface. (MAGIC_LINK.checkYourEmail /
+// goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
-
-// Not a Copy Deck row either — the deck has no post-burn continue control;
-// flagged in the PR for Allie's copyedit. The post-burn moment holds until
-// the participant taps onward.
-const POST_BURN_CONTINUE = "Continue";
-export { POST_BURN_CONTINUE };
-
-// Not Copy Deck rows (the deck has no sent-confirmation body): the
-// reassurance Iris's review asks for on the otherwise-bare sent screen,
-// plus the way back to a mis-typed address. Flagged in the PR for
-// Allie's copyedit.
-const MAGIC_SENT_REASSURANCE =
-  "It should arrive within a minute. The link works for 48 hours.";
-const MAGIC_SENT_GO_BACK = "Wrong address? Go back.";
-export { MAGIC_SENT_REASSURANCE, MAGIC_SENT_GO_BACK };
 
 /**
  * The whole ritual journey (spec D3), mounted by app/page.tsx — which also
@@ -104,19 +89,21 @@ export default function RitualApp({
           <h1 className={welcomeStyles.headline}>
             {MAGIC_LINK.sentConfirmation}
           </h1>
-          <p className={welcomeStyles.whatNext}>{MAGIC_SENT_REASSURANCE}</p>
+          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
           <button
             type="button"
             className="btn-quiet"
             onClick={() => setSignup(null)}
           >
-            {MAGIC_SENT_GO_BACK}
+            {MAGIC_LINK.goBack}
           </button>
           {signup.previewLink ? (
             // Staging-only (RITUAL_PREVIEW_LINKS=true): the key link rides
             // the response so the flow is walkable before Resend exists.
+            // For a fresh participant the ritual link opens the Writing
+            // Desk — her tab-2 fix: the forward control clicks through.
             <a className="btn-gold" href={signup.previewLink}>
-              Open tonight&rsquo;s ritual
+              {MAGIC_LINK.sentButton}
             </a>
           ) : null}
         </main>
@@ -222,6 +209,7 @@ export default function RitualApp({
           <RevealScreen
             wish={kept.content}
             burnedCount={burned}
+            firstName={state.firstName || null}
             onEmailCopy={() => {
               /* D6 wires the self-email send; gated behind SENDING_ENABLED. */
             }}
@@ -233,23 +221,29 @@ export default function RitualApp({
   }
 
   const isCatchUp = action === "catch-up";
-  // Headline priority: the post-burn moment, then the just-sealed
-  // confirmation, then the catch-up seed line, then the nightly invitation.
+  // Headline priority: the just-sealed confirmation, then the catch-up
+  // seed line, then the nightly invitation. The post-burn hold renders
+  // NO headline at all — her tab-6 screen is imagery only, with the
+  // next-night line fading in once the star settles.
   // The late-joiner sealed line keys on MISSED fires (nights that closed
   // without their fire), not on the night number alone — at night 1 with
   // zero fires passed, nothing has been missed and the standard line is
   // the honest one.
-  const headline = postBurnHold
-    ? NIGHTLY.postBurnLine
-    : justSealed
-      ? catchUpCount(state, night) > 0
-        ? WRITING.sealedConfirmationLateJoiner
-        : WRITING.sealedConfirmation
-      : isCatchUp
-        ? CATCH_UP.oneMissed
-        : action === "burn"
-          ? NIGHTLY.preBurnInvitation
-          : null;
+  const headline = justSealed
+    ? catchUpCount(state, night) > 0
+      ? WRITING.sealedConfirmationLateJoiner
+      : WRITING.sealedConfirmation
+    : isCatchUp
+      ? catchUpCount(state, night) > 1
+        ? CATCH_UP.severalMissedHeadline
+        : CATCH_UP.oneMissed
+      : action === "burn"
+        ? NIGHTLY.preBurnInvitation
+        : null;
+  // Her tab-6 rule: the nightly opener leads with the tap instruction
+  // alone — the folded count leaves the pre-burn screen (it stays on the
+  // catch-up and just-sealed screens, which quote it untouched).
+  const showRemaining = !postBurnHold && !(action === "burn" && !justSealed);
 
   return (
     <div className={previewEnabled ? "preview-pad" : undefined}>
@@ -276,7 +270,11 @@ export default function RitualApp({
                 setPickReady(false);
                 setPicked(false);
                 setJustSealed(false);
-                // The burn just landed: hold the post-burn moment.
+                // The burn just landed: hold the post-burn moment — but
+                // only when tonight owes no more fires. Mid-catch-up, the
+                // next waiting wish takes the screen back at once (her
+                // tab-6 screen has no onward control to tap through).
+                if (burned + 1 < night) return;
                 setPostBurnHold(true);
               }}
             />
@@ -297,17 +295,15 @@ export default function RitualApp({
           )
         ) : null}
         {postBurnHold ? (
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={() => setPostBurnHold(false)}
-          >
-            {POST_BURN_CONTINUE}
-          </button>
+          // Her tab-6 pattern, the one "what comes next" line: fades in
+          // below the settled imagery — no other copy, no onward control.
+          <p className="next-night">{nextNightEmailLine(night + 1)}</p>
         ) : null}
-        <p className="remaining">
-          {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
-        </p>
+        {showRemaining ? (
+          <p className="remaining">
+            {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
+          </p>
+        ) : null}
       </WindowsillScene>
       {previewBar}
     </div>

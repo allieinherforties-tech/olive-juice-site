@@ -41,15 +41,17 @@ describe("WindowsillScene skyline", () => {
   });
 
   it("names the resolved view in the window's accessible label", () => {
+    // Los Angeles: a remaining landmark row (Boston/Seattle/Denver/Austin
+    // left the picker in the Dec 20 copy pass).
     render(
       <WindowsillScene
         burnedCount={2}
         foldedCount={10}
-        skyline={resolveSkyline("us-seattle")}
+        skyline={resolveSkyline("us-los-angeles")}
       />,
     );
     expect(
-      screen.getByRole("img", { name: /view of Seattle$/ }),
+      screen.getByRole("img", { name: /view of Los Angeles$/ }),
     ).toBeTruthy();
   });
 });
@@ -90,7 +92,7 @@ describe("Not my view correction flow", () => {
       <WindowsillScene
         burnedCount={1}
         foldedCount={11}
-        skyline={resolveSkyline("us-denver")}
+        skyline={resolveSkyline("us-madison")}
         onCityPick={onCityPick}
       />,
     );
@@ -98,7 +100,7 @@ describe("Not my view correction flow", () => {
     const dialog = screen.getByRole("dialog");
     expect(
       within(dialog)
-        .getByRole("button", { name: /Denver/ })
+        .getByRole("button", { name: /Madison/ })
         .getAttribute("aria-pressed"),
     ).toBe("true");
     await user.click(

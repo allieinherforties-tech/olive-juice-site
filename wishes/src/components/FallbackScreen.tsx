@@ -18,11 +18,32 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
   return (
     <main className={styles.welcome}>
       {/* Review finding 8: the question leads; the stale-key reason sits
-          beneath it, demoted — reason-first read in the wrong order. */}
-      <h1 className={styles.headline}>{MAGIC_LINK.prompt}</h1>
+          beneath it, demoted — reason-first read in the wrong order.
+          Dec 20 copy pass: the stale-key screen asks its own prompt
+          (“your new link”). */}
+      <h1 className={styles.headline}>
+        {staleKey ? MAGIC_LINK.stalePrompt : MAGIC_LINK.prompt}
+      </h1>
       {staleKey ? <p className={styles.staleNote}>{ERRORS.expiredLink}</p> : null}
       {sent ? (
-        <p className={styles.whatNext}>{MAGIC_LINK.sentConfirmation}</p>
+        <>
+          {/* Deck row 'Sent confirmation' (Dec 20 copy pass): the block is
+              these three lines — confirmation, reassurance, way back. */}
+          <p className={styles.whatNext}>{MAGIC_LINK.linkSentConfirmation}</p>
+          <p className={styles.whatNext}>{MAGIC_LINK.reassurance}</p>
+          <button
+            type="button"
+            className="btn-quiet"
+            onClick={() => {
+              setSent(false);
+              // A mis-typed address retries from a live button: the send
+              // lock releases with the confirmation.
+              setSending(false);
+            }}
+          >
+            {MAGIC_LINK.goBack}
+          </button>
+        </>
       ) : (
         <form
           className={styles.form}

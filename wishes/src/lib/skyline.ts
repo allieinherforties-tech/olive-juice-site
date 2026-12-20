@@ -58,7 +58,7 @@ export const SKYLINES: readonly Skyline[] = [
   },
   {
     id: "us-new-york-brooklyn",
-    label: "New York from North Brooklyn (Barclays Center)",
+    label: "North Flatbush",
     silhouette: [],
     landmarks: LANDMARKS["us-new-york-brooklyn"],
   },
@@ -135,31 +135,13 @@ export const SKYLINES: readonly Skyline[] = [
     silhouette: [],
     landmarks: SAN_FRANCISCO,
   },
-  // The bar cities: unchanged catalog rows, plain-bar treatment.
+  // The bar cities: unchanged catalog rows, plain-bar treatment. Boston,
+  // Seattle, Denver and Austin left the picker (Allie's Dec 20 copy pass);
+  // their keys resolve to Big Sky like any other uncovered city.
   {
     id: "us-chicago",
     label: "Chicago",
     silhouette: [0.3, 0.42, 0.36, 0.55, 0.9, 0.78, 0.62, 0.44, 0.5, 0.26],
-  },
-  {
-    id: "us-boston",
-    label: "Boston",
-    silhouette: [0.2, 0.32, 0.28, 0.4, 0.36, 0.48, 0.34, 0.26, 0.3],
-  },
-  {
-    id: "us-seattle",
-    label: "Seattle",
-    silhouette: [0.26, 0.4, 0.34, 0.52, 0.96, 0.6, 0.42, 0.38, 0.28],
-  },
-  {
-    id: "us-denver",
-    label: "Denver",
-    silhouette: [0.18, 0.3, 0.42, 0.36, 0.55, 0.34, 0.28, 0.22, 0.32],
-  },
-  {
-    id: "us-austin",
-    label: "Austin",
-    silhouette: [0.16, 0.28, 0.24, 0.38, 0.58, 0.4, 0.3, 0.24, 0.18],
   },
 ];
 

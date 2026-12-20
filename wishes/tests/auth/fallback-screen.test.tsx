@@ -30,26 +30,48 @@ describe("magic-link fallback screen", () => {
     expect(screen.getByRole("button", { name: MAGIC_LINK.button })).toBeTruthy();
   });
 
-  it("sends a fresh key on submit", async () => {
+  it("sends a fresh link on submit and confirms with the three-line block", async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200 });
     const user = userEvent.setup();
     render(<FallbackScreen />);
     await user.type(screen.getByLabelText(/email/i), "friend@example.com");
     await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
     await waitFor(() => {
-      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+      expect(screen.getByText(MAGIC_LINK.linkSentConfirmation)).toBeTruthy();
     });
+    // The confirmation block's second and third lines (Dec 20 copy pass).
+    expect(screen.getByText(MAGIC_LINK.reassurance)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/consume",
       expect.objectContaining({ method: "POST" }),
     );
   });
 
-  it("shows the stale-key line after a dead link", () => {
+  it("shows the stale-key line and its own prompt after a dead link", () => {
     render(<FallbackScreen staleKey />);
     expect(screen.getByText(ERRORS.expiredLink)).toBeTruthy();
-    // The fallback prompt follows it, per the deck's error-state note.
-    expect(screen.getByRole("heading", { name: MAGIC_LINK.prompt })).toBeTruthy();
+    // The stale-key screen asks its own prompt (Dec 20 copy pass).
+    expect(
+      screen.getByRole("heading", { name: MAGIC_LINK.stalePrompt }),
+    ).toBeTruthy();
+  });
+
+  it("returns to the form from the confirmation via 'Go back'", async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200 });
+    const user = userEvent.setup();
+    render(<FallbackScreen />);
+    await user.type(screen.getByLabelText(/email/i), "friend@example.com");
+    await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
+    await waitFor(() => {
+      expect(screen.getByText(MAGIC_LINK.linkSentConfirmation)).toBeTruthy();
+    });
+    await user.click(screen.getByRole("button", { name: MAGIC_LINK.goBack }));
+    // The form is back, button live again (a mis-typed address can retry).
+    const button = screen.getByRole("button", {
+      name: MAGIC_LINK.button,
+    }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
   });
 
   it("returns to the form when the send fails (retry path)", async () => {
