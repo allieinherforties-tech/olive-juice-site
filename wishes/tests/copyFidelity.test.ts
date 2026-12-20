@@ -115,8 +115,16 @@ const sanctionedInDeckProse: [string, string][] = [
     "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
   ],
   [
+    "The first wish sparks December 21st at 8pm.",
+    "Surface 2, 'When the first fire is lit' — Allie trimmed the second sentence ('You'll get an email to remind you.') on mobile (Dec 20, PR #85): it wrapped as a second yellow line on phone. The trimmed sentence was her originally restored line. Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
     "One email reminder each night takes you to your ritual.",
-    "Surface 3, 'Email helper' — Allie trimmed the second sentence ('Your first reminder will arrive on December 21 at 8pm.'); timing lives in the first-wish line (deck sync Dec 20, PR #84). Deck cell stands until the workbook updates; flagged in the PR",
+    "Surface 3, 'Email helper' — Allie trimmed the second sentence ('Your first reminder will arrive on December 21 at 8pm.'); timing lives in the first-wish line (deck sync Dec 20, PR #84). Her same-day correction kept the line on the landing page (PR #85). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
+    "(Your wishes stay encrypted, unread by anyone.)",
+    "Surface 3, 'Privacy line' — Allie wrapped the line in parentheses (Dec 20, PR #85). Deck cell holds the unparenthesized text until the workbook updates; flagged in the PR",
   ],
   // ——— Dec 20 production sweep (punch list items 9, 13): deck cells the
   // code now leads — each names the debate item that retired it, until the

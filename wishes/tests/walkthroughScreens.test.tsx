@@ -49,17 +49,23 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     // call after two rewordings). The exports stand.
     expect(screen.queryByText(WELCOME.headline)).toBeNull();
     expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
+    // Trimmed on mobile (Allie, Dec 20, PR #85): the second sentence
+    // wrapped as a second yellow line on phone — one sentence only.
+    expect(WELCOME.firstFireLine).toBe("The first wish sparks December 21st at 8pm.");
 
     // Combined page (Allie, Dec 20, supersedes PR #78's Begin-reveals-
     // form pass): no Begin step — the form renders inline, and the
     // submit re-adopts the Door's button copy (her follow-up replacing
     // 'Light the candle').
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
-    // The helpers are re-placed into the capture: small copy under each
-    // field, deck surface 3 verbatim.
+    // Both helpers stand under their captions (Allie's second Dec 20
+    // correction restored the first-name helper; the email helper was
+    // never removed in the end).
     expect(screen.getByText(SIGNUP.firstNameHelper)).toBeTruthy();
     expect(screen.getByText(SIGNUP.emailHelper)).toBeTruthy();
+    // Privacy line wrapped in parentheses (Allie, Dec 20, PR #85).
     expect(screen.getByText(SIGNUP.privacyLine)).toBeTruthy();
+    expect(SIGNUP.privacyLine).toBe("(Your wishes stay encrypted, unread by anyone.)");
     // The Door copy stays on the same screen — nothing swaps out.
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
   });

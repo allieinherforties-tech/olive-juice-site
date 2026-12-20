@@ -143,7 +143,8 @@ export default function WelcomeScreen({
               onChange={(e) => setFirstName(e.target.value)}
             />
             {/* Helper re-placed into the capture (Allie, Dec 20): small
-                copy under the field, deck surface 3 verbatim. */}
+                copy under the field, deck surface 3 verbatim. Stays
+                (her second correction of the removal pass). */}
             <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
           </label>
           <label className={styles.label}>
@@ -159,7 +160,8 @@ export default function WelcomeScreen({
             />
             {/* Verbatim deck copy (deck sync Dec 20, PR #84): Allie
                 trimmed the helper's second sentence — timing lives in
-                the first-wish line above. */}
+                the first-wish line above. Stays on the landing page
+                (her Dec 20 correction reversed the removal pass). */}
             <span className={styles.helper}>{SIGNUP.emailHelper}</span>
           </label>
           <button type="submit" className="btn-gold">
