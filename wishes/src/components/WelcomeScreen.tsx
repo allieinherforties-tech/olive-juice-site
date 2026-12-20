@@ -28,11 +28,13 @@ interface WelcomeScreenProps {
 /**
  * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
  * for a beat, then the invitation fades in — the door line, the story
- * link, the first-fire line, and Begin. One screen of copy (Allie,
+ * link, the first-wish line, and Begin. One screen of copy (Allie,
  * Dec 20): the explainer sub is retired from the render — the story
- * overlay and the signup email helper carry that information. Begin
- * reveals the signup form in place; "the story behind this" opens the
- * letter overlay.
+ * overlay carries that information — and the revealed form shows only
+ * name, email, and the privacy line ("The next space should ONLY BE
+ * name and email."); the helpers' reminder info lives in the Door's
+ * first-wish line. Begin reveals the signup form in place; "the story
+ * behind this" opens the letter overlay.
  *
  * The pre-fade beat must never read as loading (the audit's flagged
  * risk): the timer is short, the first tap/scroll/key skips it, reduced
@@ -140,7 +142,6 @@ export default function WelcomeScreen({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
               />
-              <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
             </label>
             <label className={styles.label}>
               {SIGNUP.emailLabel}
@@ -153,7 +154,6 @@ export default function WelcomeScreen({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <span className={styles.helper}>{SIGNUP.emailHelper}</span>
             </label>
             <button type="submit" className="btn-gold">
               {SIGNUP.submit}

@@ -46,14 +46,19 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
     // One screen of copy (Allie, Dec 20): the explainer sub is gone from
-    // the Door — the story overlay and the signup email helper carry that
-    // information — while the first-fire line stays, with Allie's new
-    // wording. The retired exports stand.
+    // the Door — the story overlay carries that information — and the
+    // first-wish line is the deck's original line, verbatim (her final
+    // call after two rewordings). The exports stand.
     expect(screen.queryByText(WELCOME.headline)).toBeNull();
     expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    // The next space is ONLY name and email (Allie, Dec 20): no helper
+    // paragraphs — just the labels, the trust line, and the CTA.
+    expect(screen.queryByText(SIGNUP.firstNameHelper)).toBeNull();
+    expect(screen.queryByText(SIGNUP.emailHelper)).toBeNull();
+    expect(screen.getByText(SIGNUP.privacyLine)).toBeTruthy();
     // The invitation copy stays; only the CTA swaps for the form.
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
   });
