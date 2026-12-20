@@ -39,11 +39,9 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("the invitation shows the Door copy, and Begin reveals the signup form", async () => {
-    const user = userEvent.setup();
+  it("the invitation is the combined page: Door copy plus the inline signup form", () => {
     render(<WalkthroughScreen stage={requireStage(welcome)} />);
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
-    expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
     // One screen of copy (Allie, Dec 20): the explainer sub is gone from
     // the Door — the story overlay carries that information — and the
@@ -52,14 +50,17 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.queryByText(WELCOME.headline)).toBeNull();
     expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    // Combined page (Allie, Dec 20, supersedes PR #78's Begin-reveals-
+    // form pass): no Begin step — the form renders inline, and the
+    // submit re-adopts the Door's button copy (her follow-up replacing
+    // 'Light the candle').
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
-    // The next space is ONLY name and email (Allie, Dec 20): no helper
-    // paragraphs — just the labels, the trust line, and the CTA.
-    expect(screen.queryByText(SIGNUP.firstNameHelper)).toBeNull();
-    expect(screen.queryByText(SIGNUP.emailHelper)).toBeNull();
+    // The helpers are re-placed into the capture: small copy under each
+    // field, deck surface 3 verbatim.
+    expect(screen.getByText(SIGNUP.firstNameHelper)).toBeTruthy();
+    expect(screen.getByText(SIGNUP.emailHelper)).toBeTruthy();
     expect(screen.getByText(SIGNUP.privacyLine)).toBeTruthy();
-    // The invitation copy stays; only the CTA swaps for the form.
+    // The Door copy stays on the same screen — nothing swaps out.
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
   });
 

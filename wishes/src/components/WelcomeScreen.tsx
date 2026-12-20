@@ -28,13 +28,13 @@ interface WelcomeScreenProps {
 /**
  * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
  * for a beat, then the invitation fades in — the door line, the story
- * link, the first-wish line, and Begin. One screen of copy (Allie,
- * Dec 20): the explainer sub is retired from the render — the story
- * overlay carries that information — and the revealed form shows only
- * name, email, and the privacy line ("The next space should ONLY BE
- * name and email."); the helpers' reminder info lives in the Door's
- * first-wish line. Begin reveals the signup form in place; "the story
- * behind this" opens the letter overlay.
+ * link, and the first-wish line. Combined page (Allie, Dec 20, supersedes
+ * the PR #78 Begin-reveals-form pass): the signup form renders INLINE on
+ * the same screen — no Begin step, no second reveal — with the deck's
+ * helper text re-placed as small copy under the name and email fields;
+ * the form shows only name, email, and the privacy line ("the next
+ * space should ONLY BE name and email"). "the story behind this" opens
+ * the letter overlay.
  *
  * The pre-fade beat must never read as loading (the audit's flagged
  * risk): the timer is short, the first tap/scroll/key skips it, reduced
@@ -51,7 +51,6 @@ export default function WelcomeScreen({
     doorReducer,
     pinned ?? { kind: "first-impression" as const },
   );
-  const [formRevealed, setFormRevealed] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const storyLinkRef = useRef<HTMLButtonElement>(null);
@@ -124,51 +123,51 @@ export default function WelcomeScreen({
             {error}
           </p>
         ) : null}
-        {formRevealed ? (
-          <form
-            className={styles.form}
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmit(firstName.trim(), email.trim());
-            }}
-          >
-            <label className={styles.label}>
-              {SIGNUP.firstNameLabel}
-              <input
-                className={styles.input}
-                type="text"
-                name="firstName"
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-            </label>
-            <label className={styles.label}>
-              {SIGNUP.emailLabel}
-              <input
-                className={styles.input}
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <button type="submit" className="btn-gold">
-              {SIGNUP.submit}
-            </button>
-            <p className={styles.privacy}>{SIGNUP.privacyLine}</p>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="btn-gold"
-            onClick={() => setFormRevealed(true)}
-          >
-            {WELCOME.beginButton}
+        {/* Combined page (Allie, Dec 20): the form is the invitation's
+            last element — no Begin step in front of it. */}
+        <form
+          className={styles.form}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit(firstName.trim(), email.trim());
+          }}
+        >
+          <label className={styles.label}>
+            {SIGNUP.firstNameLabel}
+            <input
+              className={styles.input}
+              type="text"
+              name="firstName"
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+            {/* Helper re-placed into the capture (Allie, Dec 20): small
+                copy under the field, deck surface 3 verbatim. */}
+            <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
+          </label>
+          <label className={styles.label}>
+            {SIGNUP.emailLabel}
+            <input
+              className={styles.input}
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {/* Verbatim deck copy, overlap and all: its second sentence
+                ("Your first reminder will arrive December 21 at 8pm")
+                repeats the first-wish line above — Allie owns the words;
+                the overlap is flagged in the PR, not trimmed. */}
+            <span className={styles.helper}>{SIGNUP.emailHelper}</span>
+          </label>
+          <button type="submit" className="btn-gold">
+            {SIGNUP.submit}
           </button>
-        )}
+          <p className={styles.privacy}>{SIGNUP.privacyLine}</p>
+        </form>
       </div>
       {overlayOpen ? (
         <StoryOverlay

@@ -102,7 +102,7 @@ export const WALKTHROUGH_STAGES: readonly WalkthroughStage[] = [
   {
     id: "welcome",
     title: "Welcome — the Door (invitation + signup)",
-    note: "The invitation after the fade: door line, first-fire line, Begin, story link. Begin reveals the signup form; submitting does nothing.",
+    note: "The invitation after the fade, the combined page (Allie, Dec 20): door line, story link, first-fire line, and the inline signup form — no Begin step; submitting does nothing.",
     available: true,
   },
   {

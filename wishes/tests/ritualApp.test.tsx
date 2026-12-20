@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
 import { BURN_ORDER } from "@/lib/ritual";
-import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
+import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine } from "@/lib/copy";
 
 beforeAll(() => {
   // jsdom does not implement matchMedia; the Door's fade reads reduced-motion.
@@ -60,7 +60,7 @@ function stubStore(state: RitualState | null): void {
 }
 
 describe("the signup path through the Door (OD-4, seam unchanged)", () => {
-  it("a first interaction skips the sky, Begin reveals the form, and submit still POSTs the signup", async () => {
+  it("a first interaction skips the sky, and the inline form still POSTs the signup", async () => {
     const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
       const url = String(args[0]);
       if (url.includes("/api/city")) {
@@ -77,13 +77,14 @@ describe("the signup path through the Door (OD-4, seam unchanged)", () => {
 
     // Sky-first: the welcome mounts once the store load resolves, the
     // invitation waits for the first interaction (or its short timer).
-    // A tap skips the beat without touching the clock.
+    // A tap skips the beat without touching the clock. Combined page
+    // (Allie, Dec 20): no Begin step — the inline form is already on
+    // the invitation when it fades in.
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
-    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    expect(
+      await screen.findByRole("button", { name: SIGNUP.submit }),
+    ).toBeTruthy();
 
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
@@ -123,9 +124,8 @@ describe("punch list item 3: a server failure is never a logged-out participant"
 
     await screen.findByText(ERRORS.serverStuck);
     // The 5xx path must not read as "logged out": no welcome screen, no
-    // begin button, no signup form to re-run.
-    expect(screen.queryByText(WELCOME.beginButton)).toBeNull();
-    expect(screen.queryByRole("button", { name: WELCOME.beginButton })).toBeNull();
+    // signup form to re-run.
+    expect(screen.queryByText(SIGNUP.submit)).toBeNull();
     expect(screen.queryByRole("button", { name: SIGNUP.submit })).toBeNull();
     // And the retry control is on the screen.
     expect(screen.getByRole("button", { name: ERRORS.retry })).toBeTruthy();
@@ -184,12 +184,11 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     const user = userEvent.setup();
     render(<RitualApp previewEnabled={false} />);
 
-    // The Door's beat runs first: a tap skips it and reveals the form.
+    // The Door's beat runs first: a tap skips it, and the combined
+    // invitation already carries the inline form (no Begin step).
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
+    await screen.findByRole("button", { name: SIGNUP.submit });
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
       "allie@example.com",
@@ -221,12 +220,11 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     const user = userEvent.setup();
     render(<RitualApp previewEnabled={false} />);
 
-    // The Door's beat runs first: a tap skips it and reveals the form.
+    // The Door's beat runs first: a tap skips it, and the combined
+    // invitation already carries the inline form (no Begin step).
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
+    await screen.findByRole("button", { name: SIGNUP.submit });
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
       "allie@example.com",

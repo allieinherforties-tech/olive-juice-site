@@ -6,7 +6,8 @@ import { createDeepLinkToken, createUnsubscribeToken } from "@/lib/email/tokens"
 import { transportFromEnv } from "@/lib/email/transport";
 
 /**
- * The signup endpoint (spec D3): the welcome screen's "Light the candle".
+ * The signup endpoint (spec D3): the welcome screen's "Begin the ritual"
+ * submit (combined page, Dec 20).
  * Creates the auth identity and participant (keyed by the auth id — the
  * D2 seam), then sends the signup key: a night-0 magic-link token, D6's
  * template, D6's transport. Like every send path it is gated behind
