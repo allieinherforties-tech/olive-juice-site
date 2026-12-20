@@ -157,10 +157,14 @@ function MagicLinkSent() {
 export default function WalkthroughScreen({
   stage,
   night = null,
+  sequenceCount = null,
 }: {
   stage: RenderableStage;
   /** The ?night=N override (0–13), or null for the pin's default night. */
   night?: number | null;
+  /** The catch-up pins' ?nights=K override (1–11): how many missed
+   *  wishes the condensed sequence walks. Null keeps the pin's default. */
+  sequenceCount?: number | null;
 }) {
   switch (stage.id) {
     case "welcome-first-impression":
@@ -262,15 +266,16 @@ export default function WalkthroughScreen({
       );
     case "catch-up-several":
       // The condensed sequence pin (Allie, Dec 20): "a few nights" walks
-      // one continuous burn — one pick, three compressed moments, three
-      // stars landing one per wish, exactly the live app's mechanic.
+      // one continuous burn — one pick, k compressed moments, k stars
+      // landing one per wish, exactly the live app's mechanic. ?nights=K
+      // re-dresses the pin for any k a tester needs to see.
       return (
         <BurnStage
           burnedCount={2}
           foldedCount={11}
           headline={CATCH_UP.severalMissedHeadline}
           followUp={CATCH_UP.severalMissed}
-          sequenceCount={3}
+          sequenceCount={sequenceCount ?? 3}
         />
       );
     case "magic-link-request":

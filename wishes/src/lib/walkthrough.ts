@@ -272,6 +272,21 @@ export function parseWalkthroughNight(
 }
 
 /**
+ * The catch-up pins' sequence size (?nights=K, 1–11): how many missed
+ * wishes the condensed catch-up walks in one continuous session. Staging
+ * walkthrough only; an absent or malformed param falls back to the pin's
+ * own default.
+ */
+export function parseWalkthroughSequence(
+  value: string | string[] | undefined,
+): number | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === undefined || raw.trim() === "") return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 11 ? n : null;
+}
+
+/**
  * The nightly opener on night N (1–12): N−1 fires already lit, the pick
  * armed, the candle unlit until the strike earns one. Night 0 has no
  * opener (nothing burns before the first fire) and night 13's action is

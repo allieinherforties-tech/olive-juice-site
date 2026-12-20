@@ -5,6 +5,7 @@ import chromeStyles from "@/components/walkthrough/WalkthroughChrome.module.css"
 import {
   findWalkthroughStage,
   parseWalkthroughNight,
+  parseWalkthroughSequence,
   walkthroughEnabled,
 } from "@/lib/walkthrough";
 
@@ -36,12 +37,15 @@ export default async function WalkthroughStagePage({
   // screen behind it, so it must 404 before WalkthroughScreen mounts.
   if (!stage || !stage.available) notFound();
 
-  const { night: nightParam } = await searchParams;
+  const { night: nightParam, nights: nightsParam } = await searchParams;
   const night = parseWalkthroughNight(nightParam);
+  // The catch-up pins accept ?nights=K: how many missed wishes the
+  // condensed sequence walks — a tester can see the mechanic at any k.
+  const sequenceCount = parseWalkthroughSequence(nightsParam);
 
   return (
     <div className={chromeStyles.page}>
-      <WalkthroughScreen stage={stage} night={night} />
+      <WalkthroughScreen stage={stage} night={night} sequenceCount={sequenceCount} />
       <WalkthroughChrome
         stageTitle={
           night === null ? stage.title : `${stage.title} · night ${night}`
