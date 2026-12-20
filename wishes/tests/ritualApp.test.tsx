@@ -254,8 +254,12 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     await screen.findByText(CATCH_UP.severalMissedHeadline);
     expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
 
-    // ONE pick opens the whole session — not one per wish.
-    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
+    // ONE pick opens the whole session — not one per wish. Option B:
+    // every slip is tappable and the choice is blind, so the test taps
+    // the pile head (the old fixed-order wish).
+    fireEvent.click(
+      screen.getAllByRole("button", { name: TAP_BURN_LABEL })[0],
+    );
 
     // Wish 1 completes on its bound: its burn lands, its star is IN the
     // sky (the persistence mechanic is per-wish), and the machine beats
@@ -288,8 +292,8 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       screen.getByRole("img", { name: /with 2 stars/ }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: TAP_BURN_LABEL }),
-    ).toBeTruthy();
+      screen.getAllByRole("button", { name: TAP_BURN_LABEL }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("k=1 keeps the nightly shape: the single burn re-arms tonight's ritual with no hold", async () => {
@@ -306,11 +310,15 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     await screen.findByText(CATCH_UP.oneMissed);
     expect(screen.getByText(CATCH_UP.oneMissedFollowUp)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: TAP_BURN_LABEL }));
+    // Option B: tap the pile head — the choice is blind, and the skip
+    // fallback burns the same wish the fixed order would have.
+    fireEvent.click(
+      screen.getAllByRole("button", { name: TAP_BURN_LABEL })[0],
+    );
+
     await act(async () => {
       await vi.advanceTimersByTimeAsync(14_200);
     });
-
     // One missed night = one burn, then tonight's own wish is next —
     // exactly the pre-sequence behavior (the folded count leaves the
     // nightly opener — her tab-6 rule).
@@ -321,8 +329,11 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       screen.getByRole("img", { name: /with 1 stars/ }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: TAP_BURN_LABEL }),
-    ).toBeTruthy();
+      screen.getAllByRole("button", { name: TAP_BURN_LABEL }).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe("Option B: the participant picks which wish burns", () => {
   /** Sealed jar at night 1: the burn is on the table and the jar is
    *  armed. The waiting pile runs in BURN_ORDER, so slip i is wish
