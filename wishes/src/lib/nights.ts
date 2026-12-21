@@ -12,6 +12,25 @@ export const LIGHTING_HOUR_LOCAL = 20;
 
 const MS_PER_DAY = 86_400_000;
 
+/**
+ * Night N's local calendar date, YYYY-MM-DD: night 1 lights on
+ * FIRST_BURN_LOCAL_DATE and each later night one local day after the
+ * last — night 12 is Jan 1's burn, night 13 the Jan 2 reveal. The same
+ * mapping the calendar invite rides, so the .ics and the app can never
+ * disagree about when a night lights. Throws outside nights 1–13.
+ */
+export function ritualNightLocalDate(night: number): string {
+  if (night < 1 || night > NIGHT_COUNT) {
+    throw new Error(`ritualNightLocalDate: night ${night} out of range 1–${NIGHT_COUNT}`);
+  }
+  const dayNumber =
+    dayNumberFromLocalDate(FIRST_BURN_LOCAL_DATE) + (night - 1);
+  const utc = new Date(dayNumber * MS_PER_DAY);
+  const month = String(utc.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(utc.getUTCDate()).padStart(2, "0");
+  return `${utc.getUTCFullYear()}-${month}-${day}`;
+}
+
 /** Whole-day index for a local YYYY-MM-DD date. */
 export function dayNumberFromLocalDate(date: string): number {
   const [y, m, d] = date.split("-").map(Number);

@@ -1,0 +1,30 @@
+/* The optional calendar add's two controls: the quiet button matches
+   .btn-quiet, and the subtle link mirrors WelcomeScreen's .storyLink —
+   a quiet text affordance under the main control. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 0.25rem;
+}
+
+/* Same quiet-link treatment as the Door's "the story behind this":
+   small, moon-colored, underlined, touch-sized. */
+.subtle {
+  background: none;
+  border: none;
+  color: var(--moon);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.subtle:hover {
+  color: var(--text);
+}

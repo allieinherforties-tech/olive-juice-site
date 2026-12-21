@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducer } from "react";
+import CalendarAdd from "@/components/CalendarAdd";
 import { NIGHT_COUNT } from "@/lib/nights";
 import type { DeskInitialView } from "@/lib/writingDesk";
 import {
@@ -202,6 +203,10 @@ export default function ReviewDesk({
       <button type="button" className="btn-quiet" onClick={onBack}>
         {BACK_TO_JAR_CONTROL}
       </button>
+      {/* The optional calendar add (Allie's approved upgrade): the same
+          download pair the jar screens show, here beside the review's own
+          back control — optional by construction, no state change. */}
+      <CalendarAdd />
     </main>
   );
 }
