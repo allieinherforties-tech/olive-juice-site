@@ -101,12 +101,8 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 9, 'Reveal screen' — Allie's vision doc opens the reveal screen with this greeting (the last outstanding vision-doc item). Not yet a deck row; flagged in the PR",
   ],
   [
-    "The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
-    "Surface 9, 'Invitation for 2027' — Allie's vision doc extends the invitation with these closing lines (her stray double period after 'far away..' normalized to one). The deck note already anticipates the sentence; deck cell not yet updated; flagged in the PR",
-  ],
-  [
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
-    "Surface 9, 'Invitation for 2027' — the full extended invitation as rendered (deck cell holds the first two sentences; the closing lines come from Allie's vision doc). Deck cell not yet updated; flagged in the PR",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.\nAlthough you’ve surrendered much of your wish list to the universe, be diligent with this one. The difference taking action will make in your life is hard to comprehend. Which is also true of inaction.",
+    "Surface 9, 'Invitation for 2027' — Allie's Dec 21 revision (reveal-surface review, verbatim): the surrendered-to-the-universe sentence restored, the closing lines softened to 'hard to comprehend', and a hard break after 'far away.' — her explicit override of the natural-wrap convention (renders via pre-line). Deck cell not yet updated; flagged in the PR",
   ],
   [
     "Check your email. Your personalized link will set you up.",
