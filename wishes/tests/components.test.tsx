@@ -180,10 +180,14 @@ describe("WindowsillScene", () => {
   });
 
   it("names each slip button with its pile position, never its content (PR #74 follow-up)", () => {
+    // The corrected jar: 13 folded (the keeper's slip visible), 12
+    // tappable — the pile's last slip never burns, so it is never a
+    // tap target (Allie's QA rule: a tap that would be refused is
+    // never offered).
     const { container } = render(
       <WindowsillScene
         burnedCount={0}
-        foldedCount={12}
+        foldedCount={13}
         skyline={BIG_SKY}
         canTapWish
         onTapWish={() => {}}
@@ -200,6 +204,9 @@ describe("WindowsillScene", () => {
     container.querySelectorAll("button[aria-label]").forEach((el, i) => {
       expect(el.getAttribute("aria-label")).toBe(slipTapLabel(i, 12));
     });
+    // Twelve tap targets, one plain slip: the keeper stays folded and
+    // untappable.
+    expect(container.querySelectorAll("button[aria-label^=\"Burn tonight's wish\"]")).toHaveLength(12);
   });
 
   it("renders the landmark SVG layer for a landmark city and bars for a bar city (OD-3)", () => {

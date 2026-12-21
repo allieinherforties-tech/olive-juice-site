@@ -5,10 +5,12 @@ import {
   BURN_NIGHTS,
   BURN_ORDER,
   catchUpCount,
+  catchUpSessionSize,
   editedWishesWhileSealed,
   emptyState,
   keptWish,
   nextAction,
+  rejectedBurns,
   waitingWishes,
   type RitualState,
 } from "@/lib/ritual";
@@ -84,6 +86,96 @@ describe("nextAction", () => {
     expect(nextAction(allBurned, 13)).toBe("reveal");
     const eleven = burned(sealedState(), BURN_NIGHTS - 1);
     expect(nextAction(eleven, 13)).toBe("catch-up"); // date arrived, burns outstanding
+  });
+});
+
+describe("catchUpSessionSize (the condensed catch-up's frozen k)", () => {
+  // Allie's rule: if the screen asks for taps, it says how many, and the
+  // number is the taps the flow actually offers. The session size is read
+  // from the state the session OPENS on — k = nights closed without their
+  // fire, never tonight's own wish, bounded by the burnable pile.
+  it("is 1 when one night closed unburned", () => {
+    expect(catchUpSessionSize(sealedState(), 2)).toBe(1);
+  });
+
+  it("is k for k missed nights — the taps promised are the taps offered", () => {
+    for (const k of [2, 3, 4]) {
+      // Night k+1 with zero burns: nights 1..k all closed without a fire.
+      expect(catchUpSessionSize(sealedState(), k + 1)).toBe(k);
+    }
+    // Mid-catch-up: two burns landed, night 5 still lit — two owed.
+    const twoBurns = burned(sealedState(), 2);
+    expect(catchUpSessionSize(twoBurns, 5)).toBe(2);
+  });
+
+  it("never counts tonight's own wish in the sequence", () => {
+    // On pace (night 5, four burns): nothing is owed — the nightly owns
+    // tonight, and a catch-up session never opens.
+    const onPace = burned(sealedState(), 4);
+    expect(catchUpCount(onPace, 5)).toBe(0);
+    expect(nextAction(onPace, 5)).toBe("burn");
+  });
+
+  it("is bounded by the burnable pile when the jar is nearly empty", () => {
+    // Eleven burns done, night 13 arrived: one wish owed, one left.
+    const eleven = burned(sealedState(), BURN_NIGHTS - 1);
+    expect(catchUpSessionSize(eleven, 13)).toBe(1);
+  });
+});
+
+describe("rejectedBurns (the server-side over-burn guard)", () => {
+  // The server must refuse what the UI never offers: a crafted PUT cannot
+  // burn ahead of the calendar, past the twelve burnable wishes, or the
+  // keeper (ordinal 13) at all. maxTotalBurns is the nights that have
+  // closed (night − 1) in production; the staging time machine passes
+  // BURN_NIGHTS to stand the calendar clause down (the range and cap
+  // clauses still hold there).
+  it("accepts exactly the k owed burns for k missed nights", () => {
+    for (const k of [2, 3, 4]) {
+      const ordinals = waitingWishes(sealedState())
+        .slice(0, k)
+        .map((w) => w.ordinal);
+      expect(rejectedBurns(sealedState(), ordinals, k)).toBe(false);
+    }
+  });
+
+  it("refuses to burn more wishes than nights have closed", () => {
+    // Night 2 owes one burn; a PUT claiming three is refused.
+    expect(rejectedBurns(sealedState(), [7, 3, 11], 1)).toBe(true);
+    // Night 5 owes four; five is refused.
+    const five = waitingWishes(sealedState()).slice(0, 5).map((w) => w.ordinal);
+    expect(rejectedBurns(sealedState(), five, 4)).toBe(true);
+  });
+
+  it("refuses the keeper (ordinal 13) even in a crafted PUT", () => {
+    expect(rejectedBurns(sealedState(), [13], BURN_NIGHTS)).toBe(true);
+    // Mixed with legitimate burns, still refused.
+    expect(rejectedBurns(sealedState(), [7, 13], BURN_NIGHTS)).toBe(true);
+  });
+
+  it("refuses burns past the twelve burnable wishes", () => {
+    const twelve = waitingWishes(sealedState()).map((w) => w.ordinal);
+    expect(twelve).toHaveLength(BURN_NIGHTS);
+    expect(rejectedBurns(sealedState(), twelve, BURN_NIGHTS)).toBe(false);
+    // A thirteenth ordinal (the keeper again, or any junk) over the cap.
+    expect(rejectedBurns(sealedState(), [...twelve, 13], BURN_NIGHTS)).toBe(true);
+  });
+
+  it("ignores already-burned ordinals (idempotent replay) without refusing the new ones", () => {
+    const oneBurn = burned(sealedState(), 1);
+    // Night 3, one burn done: one more owed (total 2 = night − 1). The
+    // replayed ordinal is not a new burn, so the PUT is accepted.
+    const replay = [
+      oneBurn.burnedOrdinals[0],
+      ...waitingWishes(oneBurn).slice(0, 1).map((w) => w.ordinal),
+    ];
+    expect(rejectedBurns(oneBurn, replay, 2)).toBe(false);
+    // One more than owed is refused even with the replay mixed in.
+    const overByOne = [
+      oneBurn.burnedOrdinals[0],
+      ...waitingWishes(oneBurn).slice(0, 2).map((w) => w.ordinal),
+    ];
+    expect(rejectedBurns(oneBurn, overByOne, 2)).toBe(true);
   });
 });
 

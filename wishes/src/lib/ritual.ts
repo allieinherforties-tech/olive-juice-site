@@ -95,6 +95,51 @@ export function catchUpCount(state: RitualState, night: number): number {
 }
 
 /**
+ * The condensed catch-up session's size, read from the state the session
+ * OPENS on: every wish the missed nights owe (never tonight's own), bounded
+ * by the burnable pile. The caller must freeze this for the session's
+ * length — the live owed count shrinks with every landed burn, so
+ * recomputing it mid-session settles a k-night sequence one wish early.
+ * Pure so the k arithmetic is testable apart from the component.
+ */
+export function catchUpSessionSize(
+  state: RitualState,
+  night: number,
+): number {
+  return Math.max(
+    1,
+    Math.min(catchUpCount(state, night), waitingWishes(state).length),
+  );
+}
+
+/**
+ * The server-side burn guard (api/ritual/route.ts), as a pure function so
+ * the rule is testable apart from the route. Allie's QA rule: the UI must
+ * not offer an extra tap, and the server must refuse one. A sealed-state
+ * PUT's new burns are rejected when any of these holds:
+ *
+ *   - an ordinal is outside the burnable range 1–BURN_NIGHTS (the 13th
+ *     wish is the keeper and can never burn — not even by a crafted PUT),
+ *   - the burns would exceed the twelve burnable wishes, or
+ *   - the burns would exceed `maxTotalBurns` — the nights that have
+ *     actually closed (night − 1) in production; the staging time machine
+ *     (BURN_PREVIEW=1) passes BURN_NIGHTS, standing the calendar clause
+ *     down while the other two still hold.
+ */
+export function rejectedBurns(
+  current: RitualState,
+  incomingBurnedOrdinals: number[],
+  maxTotalBurns: number,
+): boolean {
+  const fresh = incomingBurnedOrdinals.filter(
+    (b) => Number.isInteger(b) && !current.burnedOrdinals.includes(b),
+  );
+  if (fresh.some((b) => b < 1 || b > BURN_NIGHTS)) return true;
+  const total = current.burnedOrdinals.length + fresh.length;
+  return total > BURN_NIGHTS || total > maxTotalBurns;
+}
+
+/**
  * Record a burn. The wish's content is dropped in the same step — the client
  * never keeps text the server has already nulled. Pure: returns a new state.
  */

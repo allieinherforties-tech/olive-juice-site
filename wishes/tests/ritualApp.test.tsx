@@ -5,7 +5,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
 import { BURN_ORDER } from "@/lib/ritual";
-import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine } from "@/lib/copy";
+import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine, severalMissedLine } from "@/lib/copy";
+import { CATCH_UP_SEQUENCE } from "@/lib/burnMachine";
+
+// The k-loop's beat advance: the landing beat's clock plus a tick of headroom.
+const CATCH_UP_BEAT_MS = CATCH_UP_SEQUENCE.beatMs;
 
 beforeAll(() => {
   // jsdom does not implement matchMedia; the Door's fade reads reduced-motion.
@@ -158,7 +162,7 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     failing = false;
     await user.click(screen.getByRole("button", { name: ERRORS.retry }));
     await waitFor(() =>
-      expect(screen.getByText(remainingLine(12))).toBeTruthy(),
+      expect(screen.getByText(remainingLine(13))).toBeTruthy(),
     );
     // Retry only ever hit the state endpoint: no signup POST in the path.
     const calls = fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit?]>;
@@ -251,10 +255,12 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
     });
     render(<RitualApp previewEnabled={true} />);
 
-    // Two missed nights (night 3, zero burns): the several-missed seed
-    // line, no guilt.
+    // Two missed nights (night 3, zero burns): the follow-up names the
+    // real count — Allie's QA rule (Dec 21): the participant must be able
+    // to tell how many wishes they should have, and "a few" hides a
+    // number that is knowable at k=2.
     await screen.findByText(CATCH_UP.severalMissedHeadline);
-    expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
+    expect(screen.getByText(severalMissedLine(2))).toBeTruthy();
 
     // ONE pick opens the whole session — not one per wish. Option B:
     // every slip is tappable and the choice is blind, so the test taps
@@ -297,6 +303,63 @@ describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
       screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
     ).toBeGreaterThan(0);
   });
+
+
+  // Allie's rule, pinned for the counts the deck's own copy never names:
+  // a k-night catch-up offers exactly k taps (one pick, k moments, k
+  // stars) — never k−1 (the old live-recompute bug settled a k=4 session
+  // after three), and never a refused tap. The k=2 case is the test above;
+  // these pin k=3 and k=4 end to end.
+  for (const k of [3, 4]) {
+    it(`k=${k}: one pick, ${k} moments, ${k} stars — the taps offered are the taps needed`, async () => {
+      window.history.replaceState(null, "", `/?night=${k + 1}`);
+      stubStore(sealedState());
+      vi.useRealTimers();
+      vi.useFakeTimers({
+        shouldAdvanceTime: true,
+        now: new Date("2026-12-19T21:30:00Z"),
+        toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+      });
+      render(<RitualApp previewEnabled={true} />);
+
+      await screen.findByText(CATCH_UP.severalMissedHeadline);
+      // The follow-up names the real count for k > 2 (never a vague
+      // "a few" when the number is known).
+      expect(screen.getByText(severalMissedLine(k))).toBeTruthy();
+
+      // ONE pick opens the whole session.
+      fireEvent.click(
+        screen.getAllByRole("button", { name: /^Burn tonight's wish/ })[0],
+      );
+
+      // Each wish: the moment's sanity bound lands its burn, the beat
+      // passes, the next moment mounts. After k wishes the sequence
+      // settles — k stars in the sky, tonight's ritual re-armed, and
+      // NO extra pick was ever demanded between wishes.
+      for (let wish = 1; wish <= k; wish += 1) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(14_200);
+        });
+        if (wish < k) {
+          await act(async () => {
+            await vi.advanceTimersByTimeAsync(CATCH_UP_BEAT_MS + 100);
+          });
+        }
+      }
+
+      await waitFor(() =>
+        expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
+      );
+      expect(
+        screen.getByRole("img", { name: new RegExp(`with ${k} stars`) }),
+      ).toBeTruthy();
+      // The jar re-armed for tonight's own wish: the pile is tappable
+      // again (13 − k folded, the keeper's slip never a target).
+      expect(
+        screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
+      ).toBe(12 - k);
+    });
+  }
 
   it("k=1 keeps the nightly shape: the single burn re-arms tonight's ritual with no hold", async () => {
     window.history.replaceState(null, "", "/?night=2");
@@ -405,12 +468,13 @@ describe("Option B: the participant picks which wish burns", () => {
 
   it("the jar's count diminishes after the chosen burn", async () => {
     await burnThroughPick(2);
-    // Twelve slips before, eleven after: the diminishing-wishes
-    // progression is visible in the pile itself.
+    // Thirteen slips before, twelve after: the diminishing-wishes
+    // progression is visible in the pile itself (the keeper's slip stays
+    // folded in the jar — 13 − burned, the deck's own sentence).
     const slips = [
       ...document.querySelectorAll("span[class*=slip]")
     ].filter((el) => !/slipTap/.test(el.className));
-    expect(slips).toHaveLength(11);
+    expect(slips).toHaveLength(12);
   });
 
   it("a skip with no pick falls back to the head of the waiting pile", async () => {
@@ -429,7 +493,7 @@ describe("RitualApp burn preview gate", () => {
     // holds — no burn button, no invitation — and never night 13's
     // catch-up state, and never the preview bar.
     await waitFor(() =>
-      expect(screen.getByText(remainingLine(12))).toBeTruthy(),
+      expect(screen.getByText(remainingLine(13))).toBeTruthy(),
     );
     expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
     expect(screen.queryByText(/Night \d+ of 13/)).toBeNull();
@@ -443,8 +507,11 @@ describe("RitualApp burn preview gate", () => {
     await waitFor(() =>
       expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy(),
     );
-    expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
-    expect(screen.getByText(/Night 13 of 13 · 12 folded · 0 stars/)).toBeTruthy();
+    // Night 13 with zero burns owes twelve catch-up wishes — the
+    // follow-up names the real count (Allie's rule: the taps promised
+    // are the taps offered), not the deck's vague "a few".
+    expect(screen.getByText(severalMissedLine(12))).toBeTruthy();
+    expect(screen.getByText(/Night 13 of 13 · 13 folded · 0 stars/)).toBeTruthy();
   });
 
   it("the machine steps the nights, persists the anchor, and 'now' returns to the real clock", async () => {
@@ -457,7 +524,7 @@ describe("RitualApp burn preview gate", () => {
     // The pinned clock sits before the first fire (night 0); one step
     // reaches night 1.
     await user.click(later);
-    expect(screen.getByText(/Night 1 of 13 · 12 folded · 0 stars/)).toBeTruthy();
+    expect(screen.getByText(/Night 1 of 13 · 13 folded · 0 stars/)).toBeTruthy();
     // The override mirrors into the URL so a refresh keeps the night,
     // and the anchor persists on the device so a plain load keeps it.
     expect(window.location.search).toContain("night=1");
@@ -480,7 +547,7 @@ describe("RitualApp burn preview gate", () => {
     // Night 5 with zero burns is a multi-missed catch-up — the machine
     // rides the anchor the real clock knows nothing about.
     expect(
-      await screen.findByText(/Night 5 of 13 · 12 folded · 0 stars/),
+      await screen.findByText(/Night 5 of 13 · 13 folded · 0 stars/),
     ).toBeTruthy();
     expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy();
     window.localStorage.removeItem("wishes.nightAnchor");
