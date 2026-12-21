@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
+import CalendarAdd from "@/components/CalendarAdd";
 import RevealScreen from "@/components/RevealScreen";
 import ReviewDesk from "@/components/ReviewDesk";
 import WelcomeScreen from "@/components/WelcomeScreen";
@@ -569,13 +570,21 @@ export default function RitualApp({
           // over the post-burn hold (that beat stays imagery and one
           // line, her tab-6 rule). Before the Night 1 burn the view opens
           // editable; after it, read-only.
-          <button
-            type="button"
-            className="btn-quiet"
-            onClick={() => setReviewOpen(true)}
-          >
-            {REVIEW_CONTROL}
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => setReviewOpen(true)}
+            >
+              {REVIEW_CONTROL}
+            </button>
+            {/* The optional calendar add (Allie's approved upgrade): two
+                quiet download links beside the review control — same
+                quiet-control pattern, never automatic, no state change.
+                It rides the same hold rule: the post-burn beat above
+                keeps its silence. */}
+            <CalendarAdd />
+          </>
         ) : null}
       </WindowsillScene>
       {saveFailed ? (

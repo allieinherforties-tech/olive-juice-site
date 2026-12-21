@@ -118,3 +118,36 @@ export function verifyUnsubscribeToken(
   const participantId = body.slice("unsub.".length);
   return participantId ? { participantId } : null;
 }
+
+/**
+ * The calendar-add token (spec D3, the optional .ics download): same
+ * signing scheme, but NO expiry and NO redemption row — the calendar
+ * download is re-offered for the ritual's whole life (a Dec 30 calendar
+ * link must still work), so the token carries just the participant id
+ * under the `cal.` body prefix, disjoint from the deep-link and
+ * unsubscribe namespaces.
+ */
+export function createCalendarToken(participantId: string): string {
+  const body = `cal.${participantId}`;
+  return `${Buffer.from(body).toString("base64url")}.${sign(body)}`;
+}
+
+/** Verify a calendar token; null when tampered or malformed. */
+export function verifyCalendarToken(
+  token: string,
+): { participantId: string } | null {
+  const dot = token.lastIndexOf(".");
+  if (dot === -1) return null;
+  let body: string;
+  try {
+    body = Buffer.from(token.slice(0, dot), "base64url").toString("utf8");
+  } catch {
+    return null;
+  }
+  const a = Buffer.from(token.slice(dot + 1));
+  const b = Buffer.from(sign(body));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  if (!body.startsWith("cal.")) return null;
+  const participantId = body.slice("cal.".length);
+  return participantId ? { participantId } : null;
+}

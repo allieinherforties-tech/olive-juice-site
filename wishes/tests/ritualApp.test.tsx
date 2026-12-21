@@ -663,3 +663,56 @@ describe("the post-seal review (Allie's Dec 21 rules 1 and 2)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("the optional calendar add (Allie's approved upgrade)", () => {
+  it("rides the sealed jar screens beside 'Review my wishes' — never automatic", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={false} />);
+
+    // The review is the landing for a caught-up sealed jar; Back returns
+    // to the jar screens where both controls sit together — the review
+    // control and the calendar pair, each optional, each a plain link.
+    await screen.findByText("Your thirteen wishes.");
+    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await screen.findByText(remainingLine(13));
+    const calendar = await screen.findByRole("link", {
+      name: "Add the ritual to your calendar",
+    });
+    expect((calendar as HTMLAnchorElement).getAttribute("href")).toBe(
+      "/api/calendar",
+    );
+    const subtle = screen.getByRole("link", {
+      name: "or download the .ics file",
+    });
+    expect((subtle as HTMLAnchorElement).getAttribute("href")).toBe(
+      "/api/calendar",
+    );
+    expect(
+      screen.getByRole("button", { name: "Review my wishes" }),
+    ).toBeTruthy();
+  });
+
+  it("shows in the review view beside its back control", async () => {
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    expect(
+      screen.getByRole("link", { name: "Add the ritual to your calendar" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "or download the .ics file" }),
+    ).toBeTruthy();
+  });
+
+  it("stands down over the post-burn hold — the beat keeps its silence", async () => {
+    stubStore(sealedState([BURN_ORDER[0]]));
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText(remainingLine(12));
+    expect(
+      screen.getByRole("link", { name: "Add the ritual to your calendar" }),
+    ).toBeTruthy();
+  });
+});
