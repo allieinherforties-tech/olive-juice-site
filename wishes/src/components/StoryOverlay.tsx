@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { WELCOME } from "@/lib/copy";
+import StorySketch from "./StorySketch";
 import styles from "./StoryOverlay.module.css";
 
 interface StoryOverlayProps {
@@ -39,6 +40,7 @@ export default function StoryOverlay({ onClose, returnFocusRef }: StoryOverlayPr
         if (e.key === "Escape") onClose();
       }}
     >
+      <StorySketch className={styles.sketch} />
       <div className={styles.letter}>
         <p className={styles.narrative}>{WELCOME.explanation}</p>
         <button
