@@ -289,7 +289,7 @@ export const ERRORS = {
 } as const;
 
 export const SKYLINE = {
-  notMyView: "Not my view",
+  notMyView: "Update my window scene",
   pickerTitle: "Pick the view from your window",
   bigSkyLabel: "Big Sky, Montana",
 } as const;

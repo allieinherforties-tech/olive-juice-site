@@ -210,10 +210,10 @@ describe("walkthrough burn stage (review finding 4)", () => {
     render(<WalkthroughScreen stage={nightlyBurn} />);
 
     // The bug Allie hit at 375px: with the burn scene mounted, the
-    // "Not my view" trigger was unreachable behind the tap-to-burn hit
+    // "Update my window scene" trigger was unreachable behind the tap-to-burn hit
     // area and the overlay sheet. The trigger must be clickable with the
     // scene mounted, and the open dialog must reach its options.
-    fireEvent.click(screen.getByRole("button", { name: "Not my view" }));
+    fireEvent.click(screen.getByRole("button", { name: "Update my window scene" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeTruthy();
 

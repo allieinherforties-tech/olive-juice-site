@@ -8,7 +8,7 @@ import { emptyState } from "@/lib/ritual";
 import { ApiRitualStore } from "@/lib/store";
 
 /**
- * The correction flow (spec D5): the surface-13 "Not my view" control opens
+ * The correction flow (spec D5): the surface-13 "Update my window scene" control opens
  * the one-tap picker; a pick persists through the store and re-keys the view.
  */
 
@@ -56,7 +56,7 @@ describe("WindowsillScene skyline", () => {
   });
 });
 
-describe("Not my view correction flow", () => {
+describe("Update my window scene correction flow", () => {
   afterEach(cleanup);
 
   it("opens the picker and applies a one-tap pick", async () => {
@@ -71,7 +71,7 @@ describe("Not my view correction flow", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Not my view" }));
+    await user.click(screen.getByRole("button", { name: "Update my window scene" }));
     const dialog = screen.getByRole("dialog", {
       name: "Pick the view from your window",
     });
@@ -96,7 +96,7 @@ describe("Not my view correction flow", () => {
         onCityPick={onCityPick}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Not my view" }));
+    await user.click(screen.getByRole("button", { name: "Update my window scene" }));
     const dialog = screen.getByRole("dialog");
     expect(
       within(dialog)

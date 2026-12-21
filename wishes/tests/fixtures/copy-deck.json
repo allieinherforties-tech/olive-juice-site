@@ -598,10 +598,10 @@
   },
   {
     "surface": "13. Skyline control",
-    "element": "'Not my view' control",
-    "copy": "Not my view",
+    "element": "'Update my window scene' control",
+    "copy": "Update my window scene",
     "withName": "Same either way.",
-    "notes": "Tiny link near the window, per the blueprint. Opens a small skyline picker."
+    "notes": "Tiny link near the window, per the blueprint. Opens a small skyline picker. Resolved (Allie's Dec 21 chat decision): 'Not my view' -> 'Update my window scene'; deck updated Dec 21."
   },
   {
     "surface": "13. Skyline control",
