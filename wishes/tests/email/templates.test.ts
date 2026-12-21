@@ -90,7 +90,7 @@ describe("nightly email rendering", () => {
       "https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
     );
     expect(email.text).toContain(
-      "Stop the nightly emails: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
+      "You can also opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
     );
   });
 
@@ -126,13 +126,29 @@ describe("reveal email rendering", () => {
 });
 
 describe("magic-link fallback email", () => {
-  it("renders the deck's sent confirmation", () => {
+  it("renders the sent confirmation with the new button label", () => {
     const email = renderMagicLinkEmail({ links: LINKS });
     expect(email.subject).toBe("Your key to tonight's ritual");
     expect(email.text).toContain(
-      "A key is on its way. The link opens tonight's ritual.",
+      "Your first step is to write out your 13 wishes for the year.",
     );
+    expect(email.html).toContain("Let’s goooo!");
+    // Allie's Dec 21 feedback: link target unchanged — same deep-link URL.
     expect(email.html).toContain("/ritual?token=test-token");
+  });
+
+  it("keeps the opt-out URL working under the new link text", () => {
+    const email = renderMagicLinkEmail({ links: LINKS });
+    // Text changed (Dec 21 feedback); the href and token seam must not move.
+    expect(email.html).toContain(
+      '<a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub"',
+    );
+    expect(email.text).toContain(
+      "You can also opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
+    );
+    // Round-1's quiet credit line is gone entirely.
+    expect(email.html).not.toContain("Made by Olive Juice Digital");
+    expect(email.text).not.toContain("Made by Olive Juice Digital");
   });
 });
 

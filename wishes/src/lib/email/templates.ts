@@ -76,8 +76,6 @@ function renderLayout(opts: {
 ${buttonRow}          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
             <p style="margin:0 0 8px;">${escapeHtml(EMAIL_FOOTER.why)}</p>
             <p style="margin:0 0 8px;"><a href="${opts.unsubscribeUrl}" style="color:#8b93b8;">${escapeHtml(EMAIL_FOOTER.unsubscribe)}</a></p>
-            <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
-            <p style="margin:0;font-size:10px;color:#5d6589;">${escapeHtml(EMAIL_FOOTER.credit)}</p>
           </td></tr>
         </table>
       </td></tr>
@@ -162,7 +160,7 @@ export function renderMagicLinkEmail(opts: {
       buttonUrl,
       unsubscribeUrl,
     }),
-    text: `${body}\n\n${MAGIC_LINK_COPY.button}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+    text: `${body}\n\n${MAGIC_LINK_COPY.button}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}`,
   };
 }
 
@@ -188,7 +186,7 @@ function renderWithButtons(opts: {
       buttonUrl,
       unsubscribeUrl,
     }),
-    text: `${body}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+    text: `${body}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}`,
   };
 }
 
@@ -235,6 +233,6 @@ export function renderBeginningEmail(opts: {
   return {
     subject: BEGINNING_EMAIL_COPY.subject,
     html: renderLayout({ bodyHtml, button: null, unsubscribeUrl: opts.unsubscribeUrl }),
-    text: `${text}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${opts.unsubscribeUrl}\n${EMAIL_FOOTER.credit}`,
+    text: `${text}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${opts.unsubscribeUrl}`,
   };
 }
