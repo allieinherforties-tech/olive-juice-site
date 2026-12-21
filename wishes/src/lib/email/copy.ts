@@ -132,22 +132,20 @@ export const MAGIC_LINK_COPY = {
 /**
  * The beginning email, deck surface 7a: one email at the seal holding all
  * thirteen wishes exactly as she wrote them — the deck's single exception
- * to its "no wish content" rule (nightly emails keep the rule). Body
- * copy rides Riley's approved draft (art_lEmlw0iK) with the two flagged
- * timing edits the fold-time seal forces; the wish list itself is not
- * copy — it is the participant's own words, inserted by the template at
- * the deck's list row (the placeholder seam between opening and closing).
+ * to its "no wish content" rule (nightly emails keep the rule). Body copy
+ * rides Allie's Dec 21 rewrite, verbatim (her comma placement in "in case,
+ * you like me, have" is hers); the wish list itself is not copy — it is
+ * the participant's own words, rendered one bullet per wish at the deck's
+ * list row (the seam between opening and ritual paragraph).
  */
 export const BEGINNING_EMAIL_COPY = {
   subject: "Your thirteen, to keep",
   greeting: "Hey,",
   namedGreeting: "{first name},",
   opening:
-    "Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
+    "Your jar is sealed! Your thirteen wishes begin their journey soon. Before any of that happens, here they all are, exactly as you wrote them in case, you like me, have an ephemeral angel and a too-sentimental devil on each of your shoulders.",
   closing:
-    "The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.",
-  lastLine:
-    "Check the list before the first flame. After that, the fire does the editing.",
+    "In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.",
 } as const;
 
 /** Deck surface 14 — the footer every app email carries. */

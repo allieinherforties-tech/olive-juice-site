@@ -190,7 +190,7 @@ describe("beginning email rendering (deck surface 7a)", () => {
   const UNSUBSCRIBE_URL =
     "https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub";
 
-  it("carries the deck subject and the timing-edited copy", () => {
+  it("carries the deck subject and Allie's Dec 21 copy", () => {
     const email = renderBeginningEmail({
       firstName: null,
       wishes: ["Wish one", "Wish two"],
@@ -199,11 +199,14 @@ describe("beginning email rendering (deck surface 7a)", () => {
     expect(email.subject).toBe("Your thirteen, to keep");
     expect(email.text).toContain("Hey,");
     expect(email.text).toContain(
-      "Your jar is sealed, and the first fire lights soon;",
+      "Your jar is sealed! Your thirteen wishes begin their journey soon.",
     );
     expect(email.text).toContain(
-      "Check the list before the first flame. After that, the fire does the editing.",
+      "In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe",
     );
+    // The retired lines are gone, not kept behind a flag.
+    expect(email.text).not.toContain("This email is yours to keep.");
+    expect(email.text).not.toContain("Check the list before the first flame.");
     expect(email.text).toContain(EMAIL_FOOTER.unsubscribe + ": " + UNSUBSCRIBE_URL);
   });
 
@@ -217,14 +220,21 @@ describe("beginning email rendering (deck surface 7a)", () => {
     expect(email.text).not.toContain("{first name}");
   });
 
-  it("lists the wishes one per line, in ordinal order, escaped", () => {
+  it("bullets the wishes, one <li> per wish, in ordinal order, escaped", () => {
     const email = renderBeginningEmail({
       firstName: null,
       wishes: ["first & foremost", "<b>second</b>"],
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
-    // Each line routed through escapeHtml, joined one per line.
-    expect(email.html).toContain("first &amp; foremost<br />&lt;b&gt;second&lt;/b&gt;");
+    // Each wish is its own bullet, in ordinal order, routed through
+    // escapeHtml before wrapping — the participant's words, never markup.
+    const bulletOne = email.html.indexOf("<li", email.html.indexOf("<ul"));
+    const bulletTwo = email.html.indexOf("<li", bulletOne + 1);
+    expect(bulletOne).toBeGreaterThan(-1);
+    expect(bulletTwo).toBeGreaterThan(bulletOne);
+    expect(email.html).toContain(
+      `<ul style="margin:0 0 24px;padding:0 0 0 22px;"><li style="margin:0 0 8px;">first &amp; foremost</li><li style="margin:0 0 8px;">&lt;b&gt;second&lt;/b&gt;</li></ul>`,
+    );
     expect(email.html).not.toContain("<b>second</b>");
     expect(email.text).toContain("first & foremost\n<b>second</b>");
   });
