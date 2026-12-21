@@ -183,6 +183,47 @@ export class PostgresWishStore implements WishStore {
     );
   }
 
+  async editSealedWish(
+    participantId: string,
+    ordinal: number,
+    content: string,
+  ): Promise<WishRecord> {
+    const client = await this.pool.connect();
+    try {
+      await client.query("begin");
+      const existing = await client.query<{ status: WishStatus }>(
+        "select status from wishes where participant_id = $1 and ordinal = $2 for update",
+        [participantId, ordinal],
+      );
+      // Only a still-sealed slip is editable: a burned slip's text no
+      // longer exists, and a kept slip belongs to the reveal. The trigger
+      // (migration 0010) additionally closes the window once ANY burn
+      // exists for the participant — this status check is the store-level
+      // seat belt, not the enforcement.
+      const status = existing.rows[0]?.status;
+      if (!status) {
+        throw new Error(`wish ${ordinal} does not exist for this participant`);
+      }
+      if (status !== "sealed") {
+        throw new SealedWishError(ordinal, status);
+      }
+      const updated = await client.query<WishRow>(
+        `update wishes
+         set content_encrypted = $3, updated_at = now()
+         where participant_id = $1 and ordinal = $2
+         returning *`,
+        [participantId, ordinal, encryptWishContent(content)],
+      );
+      await client.query("commit");
+      return toWish(updated.rows[0]);
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async burnWish(participantId: string, ordinal: number): Promise<WishRecord> {
     const client = await this.pool.connect();
     try {

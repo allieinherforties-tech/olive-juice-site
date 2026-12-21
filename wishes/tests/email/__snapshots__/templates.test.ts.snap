@@ -29,6 +29,7 @@ exports[`beginning email rendering (deck surface 7a) > snapshots the beginning e
 <p style="margin:0 0 24px;">Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.</p>
 <p style="margin:0 0 24px;">Before any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.</p>
 <ul style="margin:0 0 24px;padding:0 0 0 22px;"><li style="margin:0 0 8px;">I am running a marathon in every season</li><li style="margin:0 0 8px;">Learn to make pasta from scratch</li></ul>
+<p style="margin:0 0 24px;">Want to change any of these? You can <a href="https://wishes.olivejuice.digital/ritual?token=test-edit" style="color:inherit;">edit every wish</a> right up until your first one burns tonight at 8.</p>
 <p style="margin:0;">In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.</p>
           </td></tr>
           <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
@@ -49,6 +50,9 @@ Before any of that happens, here they all are. For memories. For reference. For 
 
 I am running a marathon in every season
 Learn to make pasta from scratch
+
+Want to change any of these? You can edit every wish right up until your first one burns tonight at 8.
+https://wishes.olivejuice.digital/ritual?token=test-edit
 
 In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.
 

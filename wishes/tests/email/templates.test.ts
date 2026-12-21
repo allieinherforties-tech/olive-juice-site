@@ -333,6 +333,7 @@ describe("personalization sweep — no unreplaced name token on any surface", ()
         renderBeginningEmail({
           firstName: "Sam",
           wishes: ["Wish one", "Wish two"],
+          editUrl: "https://wishes.olivejuice.digital/ritual?token=edit-sweep",
           unsubscribeUrl: UNSUB,
         }),
       ],
@@ -365,6 +366,7 @@ describe("personalization sweep — no unreplaced name token on any surface", ()
           renderBeginningEmail({
             firstName,
             wishes: ["Wish one"],
+            editUrl: "https://wishes.olivejuice.digital/ritual?token=edit-sweep",
             unsubscribeUrl: UNSUB,
           }),
         ],
@@ -463,11 +465,13 @@ describe("no wish content in any rendered email", () => {
 describe("beginning email rendering (deck surface 7a)", () => {
   const UNSUBSCRIBE_URL =
     "https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub";
+  const EDIT_URL = "https://wishes.olivejuice.digital/ritual?token=test-edit";
 
   it("carries the deck subject and Allie's Dec 21 copy", () => {
     const email = renderBeginningEmail({
       firstName: null,
       wishes: ["Wish one", "Wish two"],
+      editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
     expect(email.subject).toBe("Your thirteen wishes");
@@ -486,12 +490,21 @@ describe("beginning email rendering (deck surface 7a)", () => {
     expect(email.text).not.toContain("This email is yours to keep.");
     expect(email.text).not.toContain("Check the list before the first flame.");
     expect(email.text).toContain(EMAIL_FOOTER.unsubscribe + ": " + UNSUBSCRIBE_URL);
+    // The edit invitation (Allie's Dec 21 review, approved verbatim): her
+    // sentence below the wish list, "edit every wish" hyperlinked to the
+    // magic-link entry in HTML and the bare URL riding the text version.
+    expect(email.text).toContain(BEGINNING_EMAIL_COPY.editLine);
+    expect(email.text).toContain(EDIT_URL);
+    expect(email.html).toContain(
+      `<a href="${EDIT_URL}" style="color:inherit;">edit every wish</a>`,
+    );
   });
 
   it("renders the with-name greeting variant", () => {
     const email = renderBeginningEmail({
       firstName: "Robin",
       wishes: ["Wish one"],
+      editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
     expect(email.text).toContain("Robin,");
@@ -502,6 +515,7 @@ describe("beginning email rendering (deck surface 7a)", () => {
     const email = renderBeginningEmail({
       firstName: null,
       wishes: ["first & foremost", "<b>second</b>"],
+      editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
     // Each wish is its own bullet, in ordinal order, routed through
@@ -521,6 +535,7 @@ describe("beginning email rendering (deck surface 7a)", () => {
     const email = renderBeginningEmail({
       firstName: null,
       wishes: [],
+      editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
     expect(email.text).toContain(BEGINNING_EMAIL_COPY.opening);
@@ -534,6 +549,7 @@ describe("beginning email rendering (deck surface 7a)", () => {
           "I am running a marathon in every season",
           "Learn to make pasta from scratch",
         ],
+        editUrl: EDIT_URL,
         unsubscribeUrl: UNSUBSCRIBE_URL,
       }),
     ).toMatchSnapshot();

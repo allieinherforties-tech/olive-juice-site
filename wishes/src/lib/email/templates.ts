@@ -294,6 +294,8 @@ export function renderBeginningEmail(opts: {
    * function is the single escape point for wish content.
    */
   wishes: readonly string[];
+  /** The magic-link entry to the review/edit view (night-0 deep link). */
+  editUrl: string;
   unsubscribeUrl: string;
 }): RenderedEmail {
   const greeting = opts.firstName
@@ -308,6 +310,14 @@ export function renderBeginningEmail(opts: {
         .map((w) => `<li style="margin:0 0 8px;">${escapeHtml(w)}</li>`)
         .join("")}</ul>`
     : "";
+  // The edit invitation (Allie's Dec 21 review): "edit every wish" rides
+  // the magic-link entry; the rest of her sentence stays plain. The link
+  // text is spliced in after escaping so a wish can never carry markup,
+  // and the URL is app-minted (base64url token) — no quoting hazards.
+  const editLineHtml = escapeHtml(BEGINNING_EMAIL_COPY.editLine).replace(
+    "edit every wish",
+    `<a href="${opts.editUrl}" style="color:inherit;">edit every wish</a>`,
+  );
   const bodyHtml = [
     beginningParagraph(greeting),
     // Her rewrite is two paragraphs; the break lands exactly where she
@@ -317,12 +327,14 @@ export function renderBeginningEmail(opts: {
       .split("\n\n")
       .map(beginningParagraph),
     wishListHtml,
+    `<p style="margin:0 0 24px;">${editLineHtml}</p>`,
     `<p style="margin:0;">${escapeHtml(BEGINNING_EMAIL_COPY.closing)}</p>`,
   ].join("\n");
   const text = [
     greeting,
     BEGINNING_EMAIL_COPY.opening,
     opts.wishes.join("\n"),
+    `${BEGINNING_EMAIL_COPY.editLine}\n${opts.editUrl}`,
     BEGINNING_EMAIL_COPY.closing,
   ].join("\n\n");
   return {

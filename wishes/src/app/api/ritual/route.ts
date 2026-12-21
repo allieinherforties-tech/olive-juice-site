@@ -8,8 +8,9 @@ import {
 import type { RitualState } from "@/lib/ritual";
 import {
   BURN_NIGHTS,
-  editedWishesWhileSealed,
+  editWindowOpen,
   rejectedBurns,
+  rejectedSealedEdits,
 } from "@/lib/ritual";
 import { litNight } from "@/lib/nights";
 
@@ -104,11 +105,18 @@ export async function PUT(request: Request): Promise<NextResponse> {
     const wasSealed = current.sealedAt !== null;
     const nowSealed = typeof incoming.sealedAt === "string";
 
-    // Server-side immutability (spec invariant): once sealed, no edit path
-    // exists client- or server-side. The burn is not an edit: its PUT
-    // carries the emptied content and the burned ordinal together.
+    // Server-side guard (Allie's Dec 21 edit window): while the window is
+    // open — sealed, zero burns — content edits are legal and persist
+    // below through the same encrypted save path as the Writing Desk's
+    // fold. Once it closes (the first burn's ceremony), the original
+    // spec invariant returns in full: no edit path exists client- or
+    // server-side. A slip the server already burned is never editable —
+    // within the window nothing is burned yet, so this fires only for
+    // crafted requests (belt and suspenders). The burn is not an edit:
+    // its PUT carries the emptied content and the burned ordinal
+    // together.
     if (wasSealed) {
-      const edited = editedWishesWhileSealed(current, {
+      const edited = rejectedSealedEdits(current, {
         wishes: incoming.wishes,
         burnedOrdinals: incoming.burnedOrdinals ?? [],
       });
@@ -161,8 +169,35 @@ export async function PUT(request: Request): Promise<NextResponse> {
         });
       }
     } else {
-      // Sealed: only burns and the reveal can land, validated against the
-      // server's own view — never the client's.
+      // Sealed: content edits (while the edit window is open), burns, and
+      // the reveal — validated against the server's own view, never the
+      // client's.
+      //
+      // The edit window (Allie's Dec 21 review): a sealed jar with zero
+      // burns persists content edits through the same encrypted store
+      // path the Writing Desk's fold used. editSealedWish only writes
+      // still-sealed rows, and the migration 0010 trigger closes the
+      // window for any path once a burn exists.
+      if (editWindowOpen(current)) {
+        for (const wish of incoming.wishes) {
+          if (
+            !Number.isInteger(wish.ordinal) ||
+            wish.ordinal < 1 ||
+            wish.ordinal > 13 ||
+            typeof wish.content !== "string"
+          ) {
+            return NextResponse.json(
+              { error: "invalid wish payload" },
+              { status: 400 },
+            );
+          }
+          const before = current.wishes.find(
+            (c) => c.ordinal === wish.ordinal,
+          );
+          if (!before || before.content === wish.content) continue;
+          await store.editSealedWish(participantId, wish.ordinal, wish.content);
+        }
+      }
       //
       // Over-burn rejection (Allie's QA rule: the UI must not offer an
       // extra tap, and the server must refuse one): the burnable wishes
