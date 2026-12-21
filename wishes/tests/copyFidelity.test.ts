@@ -64,6 +64,21 @@ const sanctionedInDeckProse: [string, string][] = [
     "Keep my bowl",
     "Surface 15, 'Confirm button' — Notes: \"Paired with a 'Keep my bowl' cancel button\"",
   ],
+  // ——— Dec 21 support line (Allie approved verbatim in the fallback task):
+  // rendered split around the mailto link, sanctioned here with her
+  // provenance until the workbook adds the row. ———
+  [
+    "Something still wrong? Write to Allie: ",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval, verbatim; split around the mailto link",
+  ],
+  [
+    "allie@olivejuice.digital",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval; rendered as the mailto link",
+  ],
+  [
+    " or, better yet, shoot her a text!",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval, verbatim; plain text by her no-number decision (no phone on a public screen)",
+  ],
   // Dec 20 copy pass: strings the deck carries inside a cell/note or in
   // the doc itself, split for the screen — each traced to its source.
   [
