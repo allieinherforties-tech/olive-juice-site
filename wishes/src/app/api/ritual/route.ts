@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { WishRecord, WishStore } from "@/lib/db/store";
+import { deletionEnabled } from "@/lib/db/store";
 import { getSessionUser, newStore } from "@/lib/auth/service";
 import {
   buildBeginningEmail,
@@ -21,7 +22,8 @@ import { litNight } from "@/lib/nights";
  * PUT    — apply a client transition, with server-side guards: edits are
  *          rejected once the jar has sealed (the spec's immutability),
  *          burns are idempotent per ordinal, the reveal is recorded once.
- * DELETE — the one-tap deletion: every trace, one transaction.
+ * DELETE — the one-tap deletion: every trace, one transaction. Walled
+ *          behind DELETE_ENABLED (OD-7 D1): fail-closed 404 without it.
  *
  * Auth rides the session cookie D3 issues on link consumption. No session,
  * no data: 401 and the page shows the magic-link fallback.
@@ -220,9 +222,14 @@ export async function PUT(request: Request): Promise<NextResponse> {
       // Production: the nights that have closed cap the burns. Staging
       // preview: the cap is the full burnable pile (the ?night override
       // is client-side; the server's real clock is not the ritual's).
-      const maxTotalBurns = previewMode
-        ? BURN_NIGHTS
-        : Math.max(0, nightNow - 1);
+      // OD-7 D1: the lift is destructive the same way Start fresh is —
+      // it exists to serve staging QA, so it inherits the same wall.
+      // Fail closed: without DELETE_ENABLED the calendar cap stands even
+      // if BURN_PREVIEW ever leaks onto a production config.
+      const maxTotalBurns =
+        previewMode && deletionEnabled()
+          ? BURN_NIGHTS
+          : Math.max(0, nightNow - 1);
       if (rejectedBurns(current, incomingBurns, maxTotalBurns)) {
         return NextResponse.json(
           { error: "that burn is not owed tonight" },
@@ -310,15 +317,37 @@ function baseUrl(request: Request): string {
   );
 }
 
-/** One-tap deletion (spec promise): every trace, one action. */
-export async function DELETE(): Promise<NextResponse> {
+/** The host that served the request — the audit record's provenance. */
+function hostOf(request: Request): string {
+  return request.headers.get("host") ?? new URL(request.url).host;
+}
+
+/**
+ * One-tap deletion (spec promise): every trace, one action — behind the
+ * OD-7 wall. DELETE_ENABLED is deliberately set on the staging project
+ * only; production has no deletion path at all until a participant-facing
+ * flow turns one on. 404, not 403: the endpoint does not advertise
+ * itself, with or without a valid session.
+ */
+export async function DELETE(request: Request): Promise<NextResponse> {
+  // The wall (OD-7 D1) stands before the store even opens: no flag, no
+  // database round trip, no session check, no trace of the route's power.
+  if (!deletionEnabled()) {
+    return NextResponse.json({ error: "not found" }, { status: 404 });
+  }
   const store = newStore();
   try {
     const session = await getSessionUser(store);
     if (!session) {
       return NextResponse.json({ error: "no session" }, { status: 401 });
     }
-    await store.deleteParticipant(session.participantId);
+    // The audit record (OD-7 D4) rides the same transaction as the delete
+    // — the store writes it first and the cascade cannot touch it — so
+    // no commit exists in which a jar vanished unrecorded.
+    await store.deleteParticipant(session.participantId, {
+      sessionParticipantId: session.participantId,
+      host: hostOf(request),
+    });
     return NextResponse.json({ deleted: true });
   } finally {
     await store.close();

@@ -121,8 +121,11 @@ export interface WishStore {
   /**
    * Delete everything about a participant — wishes, send-log entries, the
    * participant row — in one transaction. Resolves true if any row existed.
+   * With an OD-7 audit entry, the record of the deletion is written in the
+   * SAME transaction (to a table outside the cascade), so no commit exists
+   * in which a jar vanished unrecorded.
    */
-  deleteParticipant(id: string): Promise<boolean>;
+  deleteParticipant(id: string, audit?: DeletionAudit): Promise<boolean>;
 
   /**
    * Ritual meta beyond the wishes themselves: when the jar sealed, which
@@ -154,4 +157,26 @@ export interface WishStore {
 /** The SENDING_ENABLED gate (spec invariant): defaults false. Nothing sends while it is false. */
 export function sendingEnabled(): boolean {
   return process.env.SENDING_ENABLED === "true";
+}
+
+/**
+ * The OD-7 deletion wall (D1): the one-tap delete and the destructive
+ * preview burn-cap lift exist only where the flag is deliberately set —
+ * the staging project only. Fail closed: production has no deletion path
+ * at all until a participant-facing flow turns one on.
+ */
+export function deletionEnabled(): boolean {
+  return process.env.DELETE_ENABLED === "1";
+}
+
+/**
+ * OD-7 D4: the deletion audit, written in the same transaction as the
+ * delete it records — the table has no FK to participants (migration
+ * 0011), so the record survives the cascade that removes the jar.
+ */
+export interface DeletionAudit {
+  /** Who held the session that fired the delete (equals the deleted id today; kept separate so the next incident is answerable). */
+  sessionParticipantId: string;
+  /** The host that served the request. */
+  host: string;
 }
