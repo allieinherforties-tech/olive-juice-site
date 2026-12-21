@@ -249,37 +249,44 @@
   {
     "surface": "7. Nightly email, night 1",
     "element": "Subject",
-    "copy": "Night 1 of 12: the first fire",
+    "copy": "Night 1 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 1",
     "element": "Body",
-    "copy": "The jar is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "withName": "{first name}, the jar is sealed, and in it waits a wish folded by your own hand.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
+    "copy": "Your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+    "withName": "{first name}, your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired. Dec 21 Night-1 review: opening replaced with Allie's line ('Your jar is sealed and waiting for you to light your first wish.'), name leading the variant. Deck cell pending update; flagged in the PR."
+  },
+  {
+    "surface": "7. Nightly email, nights 1–12",
+    "element": "Button",
+    "copy": "“Night N”, matching the email’s night number — nights 1 through 13, the reveal included.",
+    "withName": "Same either way.",
+    "notes": "Allie's rules (Dec 21): 'All button copy should simply say [Night [x]]' — supersedes both 'Set it alight' and the interim 'Let’s begin' for Night 1, and answers the open reveal question ('Night 13'). Subjects ride the uniform 'Night N Reminder' rule. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 2",
     "element": "Subject",
-    "copy": "Night 2 of 12",
+    "copy": "Night 2 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 2",
     "element": "Body",
-    "copy": "One slip already rides the night sky. Tonight another joins it. Fold, flame, done.",
-    "withName": "{first name}, one slip already rides the night sky.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant reads better with 'night sky' trimmed to 'sky', since the email is read away from the window."
+    "copy": "One night closer to New Year’s. Tonight another joins it. Fold, flame, done.",
+    "withName": "{first name}, one night closer to New Year’s.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant reads better with 'night sky' trimmed to 'sky', since the email is read away from the window. Dec 21 Night-2 review: opening replaced with Allie's line ('one night closer to New Year's'), base variant reworded to match. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 3",
     "element": "Subject",
-    "copy": "A wish is ready for the fire",
+    "copy": "Night 3 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 3",
@@ -291,23 +298,23 @@
   {
     "surface": "7. Nightly email, night 4",
     "element": "Subject",
-    "copy": "Night 4 of 12",
+    "copy": "Night 4 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 4",
     "element": "Body",
-    "copy": "Four nights in, the ritual knows itself. Sit, breathe once, let it burn.",
-    "withName": "{first name}, by now the ritual knows itself. Sit, breathe once, let it burn.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "Four nights in, you’re in the flow. Sit, breathe once, let it burn.",
+    "withName": "{first name}, by now you’re in the flow. Sit, breathe once, let it burn.",
+    "notes": "Night count lives in the subject for this email. No wish content, ever. Dec 21 Night-4 review: 'the ritual knows itself' → 'you're in the flow' (named variant verbatim; base clause aligned). Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 5",
     "element": "Subject",
-    "copy": "Five stars over the sill",
+    "copy": "Night 5 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 5",
@@ -319,9 +326,9 @@
   {
     "surface": "7. Nightly email, night 6",
     "element": "Subject",
-    "copy": "Night 6 of 12: halfway",
+    "copy": "Night 6 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 6",
@@ -333,9 +340,9 @@
   {
     "surface": "7. Nightly email, night 7",
     "element": "Subject",
-    "copy": "The seventh night",
+    "copy": "Night 7 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 7",
@@ -347,9 +354,9 @@
   {
     "surface": "7. Nightly email, night 8",
     "element": "Subject",
-    "copy": "Eight up in smoke",
+    "copy": "Night 8 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 8",
@@ -361,9 +368,9 @@
   {
     "surface": "7. Nightly email, night 9",
     "element": "Subject",
-    "copy": "Night 9 of 12",
+    "copy": "Night 9 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 9",
@@ -375,9 +382,9 @@
   {
     "surface": "7. Nightly email, night 10",
     "element": "Subject",
-    "copy": "Ten down",
+    "copy": "Night 10 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 10",
@@ -389,9 +396,9 @@
   {
     "surface": "7. Nightly email, night 11",
     "element": "Subject",
-    "copy": "Almost there",
+    "copy": "Night 11 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 11",
@@ -403,9 +410,9 @@
   {
     "surface": "7. Nightly email, night 12",
     "element": "Subject",
-    "copy": "The last fire",
+    "copy": "Night 12 Reminder",
     "withName": null,
-    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call."
+    "notes": "All twelve subjects have no-name base versions; adding the name to subjects is Allie's call. Dec 21 rule (supersedes the varied subjects): uniform 'Night N Reminder'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7. Nightly email, night 12",
@@ -417,9 +424,9 @@
   {
     "surface": "7a. Beginning email",
     "element": "Subject",
-    "copy": "Your thirteen, to keep",
+    "copy": "Your thirteen wishes",
     "withName": null,
-    "notes": "Send timing: within minutes of the fold, whenever the bowl seals — the seal lands when she finishes writing, not at 8pm, so the email is not tied to the first fire's hour. Allie picked this subject from two offered; her voice wins."
+    "notes": "Send timing: within minutes of the fold, whenever the bowl seals — the seal lands when she finishes writing, not at 8pm, so the email is not tied to the first fire's hour. Allie picked this subject from two offered; her voice wins. Dec 21 onboarding review: subject replaced with Allie's 'Your thirteen wishes'. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7a. Beginning email",
@@ -431,9 +438,9 @@
   {
     "surface": "7a. Beginning email",
     "element": "Body, opening",
-    "copy": "Your jar is sealed! Your thirteen wishes begin their journey soon. Before any of that happens, here they all are, exactly as you wrote them in case, you like me, have an ephemeral angel and a too-sentimental devil on each of your shoulders.",
+    "copy": "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.\n\nBefore any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.",
     "withName": null,
-    "notes": "Dec 21 rewrite (Allie): verbatim new opening, including her comma placement in 'in case, you like me, have'. Deck cell pending update."
+    "notes": "Dec 21 onboarding review: Allie's verbatim rewrite, TWO paragraphs with the break exactly where she put it (after 'begin their journey soon.'); her fragments 'For memories. For reference.' are intentional. The deck cell holds both paragraphs; the code renders them as two paragraphs around the wish list. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "7a. Beginning email",
@@ -459,9 +466,9 @@
   {
     "surface": "8. Night 13 email",
     "element": "Subject",
-    "copy": "One wish is left. This one's yours.",
+    "copy": "Night 13 Reminder",
     "withName": "{first name}, one wish is left. This one's yours.",
-    "notes": "Seed line from the brief, kept as the subject. Flag: two sentences in a subject reads unusual in the best way."
+    "notes": "Seed line from the brief, kept as the subject. Flag: two sentences in a subject reads unusual in the best way. Dec 21 rule: the reveal rides the uniform 'Night N Reminder' subjects as night 13. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "8. Night 13 email",
@@ -473,9 +480,9 @@
   {
     "surface": "8. Night 13 email",
     "element": "Button",
-    "copy": "Open the last wish",
+    "copy": "Night 13",
     "withName": "Same either way.",
-    "notes": null
+    "notes": "Dec 21 rule: the reveal button reads 'Night 13' like every night (supersedes 'Open the last wish'). Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "9. Reveal screen",
@@ -607,23 +614,23 @@
   {
     "surface": "14. Email footer",
     "element": "Why-you're-getting-this line",
-    "copy": "You're getting this because Allie built you a solstice ritual and gave your email the nightly shift. Reply to say hi. A person reads it.",
+    "copy": "You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
     "withName": "Same either way.",
-    "notes": "'A person reads it' is a promise; confirm Allie will actually read replies."
+    "notes": "'A person reads it' is a promise; confirm Allie will actually read replies. Dec 21 Night-1 review: approved footer verbatim ('definitely' is hers). Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "14. Email footer",
     "element": "Stop-the-nightly-emails link",
-    "copy": "Stop the nightly emails",
+    "copy": "Or you can opt out. No hard feelings.",
     "withName": "Same either way.",
-    "notes": "Unsubscribe keeps the ritual page reachable by magic link but ends the 8pm bell. Confirm that behavior with the builder."
+    "notes": "Unsubscribe keeps the ritual page reachable by magic link but ends the 8pm bell. Confirm that behavior with the builder. Dec 21 Night-1 review: the opt-out line IS the unsubscribe link. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "14. Email footer",
     "element": "Credit",
-    "copy": "Made by Olive Juice Digital",
-    "withName": "Same either way.",
-    "notes": null
+    "copy": null,
+    "withName": null,
+    "notes": "Dec 21 Night-1 review: the 'Made by Olive Juice Digital' credit is removed from every email. Deck cell pending update; flagged in the PR."
   },
   {
     "surface": "15. Delete-everything flow",
