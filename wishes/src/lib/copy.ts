@@ -79,12 +79,11 @@ export const SIGNUP = {
 
 export const WRITING = {
   title: "Write your thirteen wishes.",
-  // Deck row 'Desk whisper', split by punch list item 9 (Moreno 9, Dec 20
-  // sweep): one 40-word sentence carrying three instructions made tired
-  // eyes parse instead of scan. Three short lines, same three instructions,
-  // same register.
+  // Deck row 'Desk whisper' — Allie's Dec 20 rewrite (walkthrough review):
+  // present-tense framing made explicit, the self-focus and specificity
+  // instructions kept. Wraps naturally; no hard breaks.
   guidance:
-    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
+    "Write your wishes as if they’re already true. (Use the present tense, like I am or I have to embody the reality that you want.) Focus on yourself, not what you want others to do or change. And be specific enough that you’ll recognize when they come true.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the jar",
   editNotice:
