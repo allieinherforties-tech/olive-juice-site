@@ -124,8 +124,8 @@ export function catchUpEmail(nightsBehind: number): string {
 export const MAGIC_LINK_COPY = {
   subject: "Your key to tonight's ritual",
   prompt: "Where should we send your key?",
-  button: "Send my key",
-  sent: "A key is on its way. The link opens tonight's ritual.",
+  button: "Let’s goooo!",
+  sent: "Your first step is to write out your 13 wishes for the year.",
   expired: "That key went stale. Keys last 48 hours, and this one sat past its welcome.",
 } as const;
 
@@ -153,9 +153,8 @@ export const BEGINNING_EMAIL_COPY = {
 /** Deck surface 14 — the footer every app email carries. */
 export const EMAIL_FOOTER = {
   senderName: "13 Wishes, a gift from Allie",
-  why: "You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
-  unsubscribe: "Stop the nightly emails",
-  credit: "Made by Olive Juice Digital",
+  why: "You’re getting this because Allie built you a solstice ritual that you definitely did not ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
+  unsubscribe: "You can also opt out. No hard feelings.",
 } as const;
 
 /** Fill the deck's {first name} placeholder; no name means the base copy. */
