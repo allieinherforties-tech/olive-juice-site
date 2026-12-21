@@ -1,18 +1,27 @@
 /**
- * Email copy, sourced verbatim from the Copy Deck (workbook wb_pDW9VH6S,
- * sheet sh_uNhlflEW — read fresh at build time; this file was written from
- * the deck as of Dec 18, 2026). The content-fidelity principle: the deck is
- * the source of truth, and the snapshot tests diff this module against it,
- * so a copyedit that lands mid-build shows up as a loud test failure, not
- * silent drift.
+ * Email copy. The nightly series rides Allie's Dec 21 body rewrite (her
+ * review of the full series): every night's body is hers verbatim, curly
+ * apostrophes per this file's style, and each body carries EXACTLY ONE
+ * hyperlinked phrase, wrapped in «guillemets» in the source strings. The
+ * markers are copy metadata, never rendered — the renderer swaps the
+ * wrapped phrase for a real <a> (html) and appends the URL in
+ * parentheses (text). Each night's href rides the copy itself (linkUrl)
+ * so the anchor and the body can never drift apart; the URLs are hers,
+ * recorded in the copy-deck fixture's link fields.
  *
- * Rows the deck flags as Allie's open calls are honored as written and
- * listed in the PR; none block the engine.
+ * The content-fidelity principle stands: the Copy Deck (workbook
+ * wb_pDW9VH6S, sheet sh_uNhlflEW) is the source of truth, and the
+ * snapshot tests diff this module against the deck fixture, so a
+ * copyedit that lands mid-build shows up as a loud test failure, not
+ * silent drift. Rows the deck flags as Allie's open calls are honored as
+ * written and listed in the PR; none block the engine.
  */
 
 export interface EmailCopy {
   subject: string;
   body: string;
+  /** Href for the body's «»-wrapped phrase; null when the body links nothing. */
+  linkUrl: string | null;
 }
 
 /** The with-name variant, when the deck provides one; null means base only. */
@@ -36,36 +45,61 @@ export function nightlySubject(night: number): string {
   return `Night ${night} Reminder`;
 }
 
-const nightlyBodies: readonly string[] = [
-  "Your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-  "One night closer to New Year’s. Tonight another joins it. Fold, flame, done.",
-  "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
-  "Four nights in, you’re in the flow. Sit, breathe once, let it burn.",
-  "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
-  "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-  "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
-  "In the good way. Four slips stand between you and the one you keep.",
-  "Nine stars now. The window looks borrowed from a planetarium.",
-  "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
-  "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-  "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
+/** Each night's linked-phrase href, Allie's picks. Index 0 is night 1. */
+const nightlyLinkUrls: readonly string[] = [
+  "https://www.youtube.com/watch?v=faG8RiaANek",
+  "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2FlZ2w4cXd3N2h5ZXVlbXBmbjZibGZ1ZHR0ZDEzbHpmYWllOWdvcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RrkDSwBlrkGYU118oJ/giphy.gif",
+  "https://www.youtube.com/watch?v=hJlwFvVrW50",
+  "https://philadelphiaprintworks.com/cdn/shop/collections/Yoga_24.jpg?v=1715794064&width=1070",
+  "https://getyarn.io/yarn-clip/f46eb52c-6d71-4ce7-9567-e7c54056f817",
+  "https://www.youtube.com/watch?v=2ATpP9lgseM",
+  "https://www.youtube.com/watch?v=TJU_HGZFjgo",
+  "https://www.youtube.com/watch?v=kle2xHhRHg4",
+  "https://qph.fs.quoracdn.net/main-qimg-751fff4c8841d04c082bc9e63fa852b3",
+  // Her paste carried search-referral tracking params; kept verbatim,
+  // percent-encoding intact (the href attribute escapes the ampersands).
+  "https://www.youtube.com/watch?v=trTyxHm4H5w&time_continue=22&source_ve_path=MTM5MTE3LDIxNDI4Mw&embeds_referring_euri=https%3A%2F%2Fwww.google.com%2Fsearch%3Fq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2Bepisode%26oq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2B%26gs_l",
+  "https://www.youtube.com/watch?v=PZidLxbMa54",
+  "https://i.etsystatic.com/47372266/r/il/b535be/7025306893/il_fullxfull.7025306893_7ie8.jpg",
 ];
 
-// The deck's with-name variants for nights 1–12. A null means the deck
-// gives no variant and the base body is used for both.
+// Allie's Dec 21 series rewrite, verbatim — the «»-wrapped phrase is the
+// one that becomes the night's link. Her capitals after the name clause
+// (nights 6, 7, 8, 13) are intentional style; night 6 carries no comma
+// after the name because she wrote none; night 8's '{Name]' typo is
+// normalized to the name clause.
+const nightlyBodies: readonly string[] = [
+  "Your jar is «sealed and waiting for you» to light your first wish.",
+  "«One night closer» to New Year’s.",
+  "Another wish is ready for the fire. Tonight makes «three».",
+  "By now you’re in the «flow». Sit, breathe once, let it burn.",
+  "«Five stars». For your night & your year ahead.",
+  "Happy Boxing Day! Keep up the «good work».",
+  "A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+  "Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+  "Nine stars already! Your window looks borrowed from a «planetarium».",
+  "Ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+  "11 nights already. On your way to your own celestial milestone. «Bravo».",
+  "Tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
+];
+
+// The deck's with-name variants for nights 1–12. A null means the line
+// has no name greeting and the base body is used for both.
 const nightlyNamedBodies: readonly (string | null)[] = [
-  "{first name}, your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-  "{first name}, one night closer to New Year’s.",
-  "{first name}, a wish is ready for the fire.",
-  "{first name}, by now you’re in the flow. Sit, breathe once, let it burn.",
-  "{first name}, five down, seven to go.",
-  "{first name}, halfway through the burn.",
-  "{first name}, what tonight's slip says, only you ever knew.",
-  "{first name}, in the good way. Four slips stand between you and the one you keep.",
-  "{first name}, nine stars now. The window looks borrowed from a planetarium.",
-  "{first name}, ten wishes in the wind.",
-  "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
-  "{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.",
+  "{first name}, your jar is «sealed and waiting for you» to light your first wish.",
+  "{first name}, «one night closer» to New Year’s.",
+  "{first name}, another wish is ready for the fire. Tonight makes «three».",
+  "{first name}, by now you’re in the «flow». Sit, breathe once, let it burn.",
+  // Night 5's approved line carries no name greeting — Allie's copy, kept
+  // as written; the base line serves both variants.
+  null,
+  "{first name} Happy Boxing Day! Keep up the «good work».",
+  "{first name}, A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+  "{first name}, Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+  "{first name}, nine stars already! Your window looks borrowed from a «planetarium».",
+  "{first name}, ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+  "{first name}, 11 nights already. On your way to your own celestial milestone. «Bravo».",
+  "{first name}, tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
 ];
 
 /** Nights 1–12, deck surface 7. Index 0 is night 1. */
@@ -76,24 +110,29 @@ export function nightlyEmail(night: number): NamedCopy {
   const i = night - 1;
   const namedBody = nightlyNamedBodies[i];
   const subject = nightlySubject(night);
+  const linkUrl = nightlyLinkUrls[i];
   return {
-    base: { subject, body: nightlyBodies[i] },
-    named: namedBody ? { subject, body: namedBody } : null,
+    base: { subject, body: nightlyBodies[i], linkUrl },
+    named: namedBody ? { subject, body: namedBody, linkUrl } : null,
   };
 }
 
 /** Night 13, deck surface 8. Subject rides the uniform nightly rule. */
 export function revealEmail(): NamedCopy {
+  const revealBody =
+    "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has «all been worthwhile».";
   return {
     base: {
       subject: nightlySubject(13),
-      body: "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
+      body: revealBody,
+      linkUrl: "https://www.youtube.com/watch?v=t365MuktYQs",
     },
     named: {
       // Subjects never carry the name (see pick in templates.ts) — the
       // named variant changes the body only.
       subject: nightlySubject(13),
-      body: "{first name}, twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
+      body: `{first name}, ${revealBody}`,
+      linkUrl: "https://www.youtube.com/watch?v=t365MuktYQs",
     },
   };
 }

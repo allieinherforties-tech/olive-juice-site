@@ -60,52 +60,52 @@ Or you can opt out. No hard feelings.: https://wishes.olivejuice.digital/api/uns
 exports[`nightly email rendering > snapshots all twelve nightly bodies (base and named variants) 1`] = `
 [
   {
-    "base": "Your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "named": "{first name}, your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
+    "base": "Your jar is «sealed and waiting for you» to light your first wish.",
+    "named": "{first name}, your jar is «sealed and waiting for you» to light your first wish.",
   },
   {
-    "base": "One night closer to New Year’s. Tonight another joins it. Fold, flame, done.",
-    "named": "{first name}, one night closer to New Year’s.",
+    "base": "«One night closer» to New Year’s.",
+    "named": "{first name}, «one night closer» to New Year’s.",
   },
   {
-    "base": "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
-    "named": "{first name}, a wish is ready for the fire.",
+    "base": "Another wish is ready for the fire. Tonight makes «three».",
+    "named": "{first name}, another wish is ready for the fire. Tonight makes «three».",
   },
   {
-    "base": "Four nights in, you’re in the flow. Sit, breathe once, let it burn.",
-    "named": "{first name}, by now you’re in the flow. Sit, breathe once, let it burn.",
+    "base": "By now you’re in the «flow». Sit, breathe once, let it burn.",
+    "named": "{first name}, by now you’re in the «flow». Sit, breathe once, let it burn.",
   },
   {
-    "base": "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
-    "named": "{first name}, five down, seven to go.",
+    "base": "«Five stars». For your night & your year ahead.",
+    "named": null,
   },
   {
-    "base": "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-    "named": "{first name}, halfway through the burn.",
+    "base": "Happy Boxing Day! Keep up the «good work».",
+    "named": "{first name} Happy Boxing Day! Keep up the «good work».",
   },
   {
-    "base": "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
-    "named": "{first name}, what tonight's slip says, only you ever knew.",
+    "base": "A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+    "named": "{first name}, A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
   },
   {
-    "base": "In the good way. Four slips stand between you and the one you keep.",
-    "named": "{first name}, in the good way. Four slips stand between you and the one you keep.",
+    "base": "Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+    "named": "{first name}, Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
   },
   {
-    "base": "Nine stars now. The window looks borrowed from a planetarium.",
-    "named": "{first name}, nine stars now. The window looks borrowed from a planetarium.",
+    "base": "Nine stars already! Your window looks borrowed from a «planetarium».",
+    "named": "{first name}, nine stars already! Your window looks borrowed from a «planetarium».",
   },
   {
-    "base": "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
-    "named": "{first name}, ten wishes in the wind.",
+    "base": "Ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+    "named": "{first name}, ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
   },
   {
-    "base": "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-    "named": "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
+    "base": "11 nights already. On your way to your own celestial milestone. «Bravo».",
+    "named": "{first name}, 11 nights already. On your way to your own celestial milestone. «Bravo».",
   },
   {
-    "base": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
-    "named": "{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.",
+    "base": "Tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
+    "named": "{first name}, tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
   },
 ]
 `;
@@ -152,7 +152,7 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
         </table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#111a3a;background-image:linear-gradient(180deg,#17204a 0%,#111a3a 42%);border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
+            Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has <a href="https://www.youtube.com/watch?v=t365MuktYQs" target="_blank" rel="noopener" style="color:#e8c46b;text-decoration:underline;">all been worthwhile</a>.
           </td></tr>
           <tr><td style="padding-top:24px;" align="center">
             <a href="https://wishes.olivejuice.digital/ritual?token=test-token" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">Night 13</a>
@@ -167,7 +167,7 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
   </body>
 </html>",
   "subject": "Night 13 Reminder",
-  "text": "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
+  "text": "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has all been worthwhile (https://www.youtube.com/watch?v=t365MuktYQs).
 
 Night 13: https://wishes.olivejuice.digital/ritual?token=test-token
 
