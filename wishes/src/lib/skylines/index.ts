@@ -1,6 +1,7 @@
 import type { Landmarks } from "./types";
 import { NEW_YORK } from "./new-york";
 import { BROOKLYN_FLATBUSH } from "./brooklyn-flatbush";
+import { BROOKLYN_BROWNSTONE } from "./brooklyn";
 import { LOS_ANGELES } from "./los-angeles";
 import { STOCKHOLM } from "./stockholm";
 import { ATLANTA } from "./atlanta";
@@ -27,6 +28,7 @@ export { LANDMARK_VIEWBOX } from "./types";
 export const LANDMARKS: Record<string, Landmarks> = {
   "us-new-york": NEW_YORK,
   "us-new-york-brooklyn": BROOKLYN_FLATBUSH,
+  "us-new-york-brownstone": BROOKLYN_BROWNSTONE,
   "us-los-angeles": LOS_ANGELES,
   "se-stockholm": STOCKHOLM,
   "us-atlanta": ATLANTA,

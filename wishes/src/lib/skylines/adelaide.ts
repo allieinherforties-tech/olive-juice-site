@@ -21,9 +21,10 @@ export const ADELAIDE: Landmarks = {
     // The General Post Office's clock tower.
     { d: "M268 100 V40 H282 V100 Z" },
     { d: "M264 40 H286 L285 34 H265 Z" },
-    // The remaining terrace row to the parklands.
-    {
-      d: "M300 100 V78 H340 V74 H390 V80 H440 V76 H492 V82 H560 V100 Z",
-    },
+    // The remaining terrace row to the parklands — broken by one visibly
+    // empty stretch, the green gap around Victoria Square (the emptiness
+    // is part of Adelaide's read).
+    { d: "M300 100 V78 H356 V74 H412 V100 Z" },
+    { d: "M452 100 V80 H502 V76 H560 V100 Z" },
   ],
 };

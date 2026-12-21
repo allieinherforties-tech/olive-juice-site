@@ -65,6 +65,16 @@ export const SKYLINES: readonly Skyline[] = [
     silhouette: [],
     landmarks: LANDMARKS["us-new-york-brooklyn"],
   },
+  // Brownstone Brooklyn (Allie, Dec 21 design pass): the rowhouse street
+  // wall — cornices, stoops and water towers — with Downtown Brooklyn
+  // small on the horizon. Deliberately rowhouse-dominant so the two
+  // Brooklyn views cannot be confused (Skyline Reference Book).
+  {
+    id: "us-new-york-brownstone",
+    label: "Brownstone Brooklyn",
+    silhouette: [],
+    landmarks: LANDMARKS["us-new-york-brownstone"],
+  },
   {
     id: "us-los-angeles",
     label: "Los Angeles",

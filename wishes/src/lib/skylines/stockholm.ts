@@ -18,9 +18,12 @@ export const STOCKHOLM: Landmarks = {
     {
       d: "M300 100 V30 H312 V22 H330 V30 H342 V100 H322 V38 H320 V100 Z",
     },
-    // The lantern top with its three tiny crown points.
+    // The lantern top, and the three crowns fanning from its tip — tiny
+    // ticks, each a spike apart: at 200px the fan IS the identifier.
     { d: "M316 22 V16 L321 10 L326 16 V22 Z" },
-    { d: "M319.5 10 V4 H322.5 V10 Z" },
+    { d: "M321 10 L312.5 3.5 L313.5 2.5 L321.5 9 Z" },
+    { d: "M320 10 V2 H322 V10 Z" },
+    { d: "M320.5 9 L328.5 2.5 L329.5 3.5 L321.5 10 Z" },
     // Kungsholmen's low shore toward the right.
     { d: "M360 100 V82 H420 V76 H480 V80 H560 V100 Z" },
   ],
