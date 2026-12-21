@@ -353,6 +353,23 @@ describe("BurnOverlay", () => {
     expect(moment.getAttribute("autoplay")).not.toBeNull();
   });
 
+  it("the moment's player contains, never covers — the whole jar stays in frame", () => {
+    // Regression pin (Dec 21 walkthrough): a stale deploy resurrected
+    // `object-fit: cover` on .moment, and the 720x1280 clip scaled to a
+    // desktop viewport's width — a full-bleed zoomed jar body, lid out of
+    // frame. `contain` letterboxes instead (invisible on the clip's own
+    // night black) so the video jar reads as the scene's jar at every
+    // viewport shape, phone takeover included. Read from the file itself:
+    // jsdom computes no layout, so the CSS source is the honest surface.
+    const css = readFileSync(
+      resolve(__dirname, "../src/components/BurnOverlay.module.css"),
+      "utf8",
+    );
+    const momentRule = css.slice(css.indexOf(".moment {"), css.indexOf("@keyframes moment-in"));
+    expect(momentRule).toContain("object-fit: contain");
+    expect(momentRule).not.toContain("object-fit: cover");
+  });
+
   it("reduced motion never shows the player — the glow frame carries the beat", async () => {
     // The videos mount (they are decorative and muted); the reduced-motion
     // media query hides the player entirely (display: none) — the glow
