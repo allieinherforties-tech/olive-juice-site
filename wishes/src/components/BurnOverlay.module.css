@@ -15,18 +15,23 @@
 
 /* — The moment: Allie's cut, full-frame — */
 
-/* The player covers the viewport: her footage IS the screen. `cover`
-   keeps the gesture immersive on any phone shape; the element background
-   is the clip's own night black, so an extreme aspect ratio letterboxes
-   invisibly rather than flashing the page behind. The baked Safari bar
-   was cropped out at encode time (see BURN_MOMENT.cropTop in
-   burnMachine.ts) — no live chrome needs to hide it. */
+/* The player shows the whole frame: `contain`, never `cover`. The clip is
+   720×1280 (9:16) and its internal framing is already the scene's — full
+   jar, neck, candle, matchbox (moment-poster.jpg is its first frame).
+   `cover` scaled that to the viewport's width: on a desktop walkthrough
+   (~1024×636) the player rendered the clip ~1820px tall and cropped two
+   thirds of the frame — the jar neck cut off, match and candle enormous
+   (Allie's fl_dM0fWfTH). `contain` letterboxes instead, and the element
+   background is the clip's own night black, so the bars are invisible at
+   every viewport shape. The baked Safari bar was cropped out at encode
+   time (see BURN_MOMENT.cropTop in burnMachine.ts) — no live chrome needs
+   to hide it. */
 .moment {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   background: #0a0c12;
   z-index: 1;

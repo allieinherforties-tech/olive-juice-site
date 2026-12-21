@@ -155,20 +155,21 @@
   position: relative;
 }
 
-/* Tap-to-pick (Allie's Option B, Dec 20): every slip in the jar is its
-   own tappable button — the participant chooses WHICH wish burns. The
-   button is the gesture AND the assistive-tech path (the armed jar is no
-   longer aria-hidden); the 6px padding grows each 34×24px slip to a
-   46×36px target, clearing WCAG 2.5.8's 24×24 minimum where the bare
-   slip cannot. The button is transparent: the visual slip span inside
-   carries the look, so the pile's flex layout is untouched. */
+/* The tap target rides its slip's pile slot: the slot vars name the
+   slip's 34×24px box, and the button's 6px padding hangs outside it
+   (left/bottom shifted back by the pad), so the armed and unarmed piles
+   render pixel-identical while the hit area grows to 46×36px — WCAG
+   2.5.8-clearing where the bare slip is not. */
 .slipTap {
+  position: absolute;
+  left: calc(var(--pile-x, 75px) - 6px);
+  bottom: calc(var(--pile-y, 14px) - 6px);
+  z-index: var(--pile-z, 1);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   border: none;
   padding: 6px;
-  margin: -3px 0;
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -313,11 +314,6 @@
 }
 
 .jar {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-end;
-  align-items: flex-end;
-  gap: 4px;
   position: relative;
   /* The approved jar (art_3lO8fouR), lightened per Allie (rework round 1:
      "too pronounced but much better"): the same tall Ball-style mason
@@ -435,16 +431,27 @@
     0 1px 3px rgba(0, 0, 0, 0.3);
   /* The tumbled pile of the mock (Allie, rework round 3: "mixed up and
      naturally in there"): each slip tilts wide (±24°), sinks (±10px),
-     and scales (0.8–1.15×) on its own — and a negative vertical margin
-     tucks them into each other, a pile not a grid. */
+     and scales (0.8–1.15×) on its own. */
   transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px))
     scale(var(--slip-scale, 1));
-  margin: -3px 0;
   font-size: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
   font-style: italic;
+}
+
+/* The settled pile (Allie, Dec 20 walkthrough): every bare slip settles
+   into its own deterministic slot on the jar's floor (slipPileSlot) —
+   absolute, resting on the glass and the rows beneath it, overlapping —
+   a pile, never a grid. The old flex-wrap spread the slips into loose
+   mid-jar columns. Direct-children only: inside an armed tap button the
+   visual slip is static, and the button carries the slot instead. */
+.jar > .slip {
+  position: absolute;
+  left: var(--pile-x, 75px);
+  bottom: var(--pile-y, 14px);
+  z-index: var(--pile-z, 1);
 }
 
 @media (prefers-color-scheme: light) {

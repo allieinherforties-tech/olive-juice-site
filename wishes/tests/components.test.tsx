@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
 import WindowsillScene, {
   slipTapLabel,
+  slipPileSlot,
   slipVariation,
 } from "@/components/WindowsillScene";
 import FallbackScreen from "@/components/FallbackScreen";
@@ -154,6 +155,90 @@ describe("WindowsillScene", () => {
       // Warm paper, not pure white.
       expect(tone.toLowerCase()).not.toBe("#ffffff");
     });
+  });
+
+  it("settles the slips into a deterministic floor pile (Dec 20 walkthrough)", () => {
+    // The flex-wrap pile read as two arranged mid-jar columns; each slip
+    // now owns a fixed slot on the jar's floor. Slot i is a pure function
+    // of i: burning the top slip never moves the rest, and server and
+    // client render the same pile (hydration must not drift).
+    expect(slipPileSlot(4)).toEqual(slipPileSlot(4));
+    for (let i = 0; i < 13; i++) {
+      const { left, bottom, z } = slipPileSlot(i);
+      // Inside the glass (184px wide jar, 34px slip) with room for the
+      // widest tilt, and resting on the floor — never floating mid-jar.
+      expect(left).toBeGreaterThanOrEqual(10);
+      expect(left).toBeLessThanOrEqual(184 - 34 - 10);
+      expect(bottom).toBeGreaterThanOrEqual(10);
+      expect(bottom).toBeLessThanOrEqual(80);
+      // Floor slips underneath, the crown on top.
+      expect(z).toBe(i + 1);
+    }
+    // Rows rise with the index: the pile grows from the floor up.
+    expect(slipPileSlot(12).bottom).toBeGreaterThan(slipPileSlot(0).bottom);
+    expect(slipPileSlot(11).bottom).toBeGreaterThan(slipPileSlot(4).bottom);
+  });
+
+  it("arms the pick pile onto the same floor slots as the unarmed pile (Dec 21 regression)", () => {
+    // Regression (Dec 21): the armed jar wrapped each slip in a
+    // button.slipTap, which re-entered the flex-wrap flow as a 46px-wide
+    // item — the pile spread into loose mid-jar columns again, exactly
+    // the pre-#89 arrangement, while the unarmed jar piled correctly.
+    // The armed buttons must carry the SAME slot vars as the unarmed
+    // slips: same floor pile, tap targets unchanged in position.
+    const unarmed = render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const armed = render(
+      <WindowsillScene
+        burnedCount={0}
+        foldedCount={13}
+        skyline={BIG_SKY}
+        canTapWish
+        onTapWish={() => {}}
+      >
+        <></>
+      </WindowsillScene>,
+    );
+    // CSS-module class names are hashed in the test env — match by
+    // substring, as the other tests here do. The armed jar's only
+    // buttons are the slip taps; the unarmed jar's only spans with a
+    // slip class are the pile slips.
+    const armedButtons = armed.container.querySelectorAll(
+      "button[class*='slipTap']",
+    ) as NodeListOf<HTMLElement>;
+    expect(armedButtons.length).toBe(13);
+    armedButtons.forEach((btn, i) => {
+      const slot = slipPileSlot(i);
+      // The button carries the slot its slip settled into — the same
+      // geometry the unarmed pile renders at index i.
+      expect(btn.style.getPropertyValue("--pile-x")).toBe(`${slot.left}px`);
+      expect(btn.style.getPropertyValue("--pile-y")).toBe(`${slot.bottom}px`);
+      expect(btn.style.getPropertyValue("--pile-z")).toBe(`${slot.z}`);
+      // And the visual slip inside keeps its varied pose (the slot
+      // lives on the button; the inner span is static, per the fix).
+      const inner = btn.querySelector("span");
+      expect(inner).not.toBeNull();
+      expect(inner!.style.getPropertyValue("--tilt")).not.toBe("");
+    });
+    // The unarmed pile renders the identical slots — one pile, two paths.
+    const unarmedSlips = unarmed.container.querySelectorAll(
+      "span[class*='slip']",
+    ) as NodeListOf<HTMLElement>;
+    expect(unarmedSlips.length).toBe(13);
+    for (let i = 0; i < 13; i++) {
+      const slot = slipPileSlot(i);
+      expect(unarmedSlips[i].style.getPropertyValue("--pile-x")).toBe(
+        armedButtons[i].style.getPropertyValue("--pile-x"),
+      );
+      expect(unarmedSlips[i].style.getPropertyValue("--pile-y")).toBe(
+        armedButtons[i].style.getPropertyValue("--pile-y"),
+      );
+      expect(`${slot.left}px`).toBe(armedButtons[i].style.getPropertyValue("--pile-x"));
+    }
+    cleanup();
   });
 
   it("names each slip button with its pile position, never its content (PR #74 follow-up)", () => {
