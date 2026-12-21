@@ -384,3 +384,47 @@ describe("protoStarPositions — the rest-state dot field", () => {
     }
   });
 });
+
+describe("protoStarPositions — the rest-state dot field", () => {
+  // The same seed spread the star tests use: every skyline's arrangement.
+  const seeds = SKYLINES.map((s) => starSeed(s.id)).slice(0, 6);
+  const SAFE_TOP = 30;
+  const SAFE_LEFT = 12.5;
+  const SAFE_RIGHT = 82;
+  const pct = (s: string): number => Number.parseFloat(s);
+
+  it("carries a sky's worth of dots", () => {
+    expect(protoStarPositions(seeds[0])).toHaveLength(44);
+  });
+
+  it("is deterministic — same seed, same field (no hydration drift)", () => {
+    for (const seed of seeds) {
+      expect(protoStarPositions(seed)).toEqual(protoStarPositions(seed));
+    }
+  });
+
+  it("stays clear of the jar — the #71 keep-out holds for dots too", () => {
+    for (const seed of seeds) {
+      for (const dot of protoStarPositions(seed)) {
+        const clearOfJar =
+          pct(dot.top) < SAFE_TOP ||
+          pct(dot.left) <= SAFE_LEFT ||
+          pct(dot.left) >= SAFE_RIGHT;
+        expect(clearOfJar, `dot at ${dot.left}/${dot.top} lands on the jar`).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it("stays faint and small — proto-stars, never formed stars", () => {
+    for (const seed of seeds) {
+      for (const dot of protoStarPositions(seed)) {
+        expect(dot.opacity).toBeGreaterThanOrEqual(0.2);
+        expect(dot.opacity).toBeLessThan(0.6);
+        expect(dot.size).toBeGreaterThanOrEqual(1);
+        expect(dot.size).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+});

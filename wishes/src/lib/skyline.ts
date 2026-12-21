@@ -13,6 +13,9 @@
 import { LANDMARKS, type Landmarks } from "./skylines";
 import { CATSKILLS } from "./skylines/catskills";
 import { SAN_FRANCISCO } from "./skylines/san-francisco";
+import { CINCINNATI } from "./skylines/cincinnati";
+import { PITTSBURGH } from "./skylines/pittsburgh";
+import { HUNTSVILLE } from "./skylines/huntsville";
 
 export interface Skyline {
   id: string;
@@ -134,6 +137,27 @@ export const SKYLINES: readonly Skyline[] = [
     label: "San Francisco",
     silhouette: [],
     landmarks: SAN_FRANCISCO,
+  },
+  // Cincinnati, Pittsburgh, and Huntsville (Allie, Dec 21): the hometown
+  // icons — the Roebling Bridge's towers and catenary, PPG Place's spiky
+  // gothic crowns with US Steel's drum, and Rocket City's standing Saturn V.
+  {
+    id: "us-cincinnati",
+    label: "Cincinnati",
+    silhouette: [],
+    landmarks: CINCINNATI,
+  },
+  {
+    id: "us-pittsburgh",
+    label: "Pittsburgh",
+    silhouette: [],
+    landmarks: PITTSBURGH,
+  },
+  {
+    id: "us-huntsville",
+    label: "Huntsville, Alabama",
+    silhouette: [],
+    landmarks: HUNTSVILLE,
   },
   // The bar cities: unchanged catalog rows, plain-bar treatment. Boston,
   // Seattle, Denver and Austin left the picker (Allie's Dec 20 copy pass);
@@ -508,6 +532,51 @@ export function protoStarPositions(
     return {
       left: `${safeLeft.toFixed(2)}%`,
       top: `${top.toFixed(2)}%`,
+      // Half-pixel steps keep the sizes honest as inline px strings.
+      size: 1 + Math.round(next() * 2) / 2, // 1, 1.5 or 2 px
+      // Faint by construction: a proto-star is a hint of light, never a
+      // formed star — capped well below the formed stars' full gold.
+      opacity: 0.2 + next() * 0.35,
+    };
+  });
+}
+
+/** How many proto-stars the rest-state field carries. Enough to read as a
+ *  night sky, never so many it reads as a star chart. */
+export const PROTO_STAR_COUNT = 44;
+
+/**
+ * The rest-state sky's proto-stars (Allie, Dec 20: "there should be dots
+ * in the sky but not fully-formed stars. it should be clear that it's a
+ * sky"): a faint dot field behind the formed stars, so a night with no
+ * stars lived yet still reads as a night sky. Each dot carries its own
+ * size and opacity — proto-stars, never formed glyphs.
+ *
+ * The same Lehmer stream discipline as starPositions: seeded by the city
+ * key, no randomness, no hydration drift — and the same jar keep-out,
+ * applied per dot after its draw (PR #71's rule holds for dots too: the
+ * field never dusts the jar's glass).
+ */
+export function protoStarPositions(
+  seed: number,
+  count: number = PROTO_STAR_COUNT,
+): { left: string; top: string; size: number; opacity: number }[] {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: count }, (_, i) => {
+    const left = 8 + next() * 84;
+    const top = 10 + next() * 62;
+    const clearOfJar =
+      top < JAR_SAFE_TOP_PCT ||
+      left <= JAR_CLEAR_LEFT_PCT ||
+      left >= JAR_CLEAR_RIGHT_PCT;
+    const safeTop = clearOfJar
+      ? top
+      : 10 + frac((i + 0.5) * RESCUE_SPREAD) * (JAR_SAFE_TOP_PCT - 10 - 1);
+    return {
+      left: `${left.toFixed(2)}%`,
+      top: `${safeTop.toFixed(2)}%`,
       // Half-pixel steps keep the sizes honest as inline px strings.
       size: 1 + Math.round(next() * 2) / 2, // 1, 1.5 or 2 px
       // Faint by construction: a proto-star is a hint of light, never a
