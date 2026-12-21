@@ -31,14 +31,25 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Atmosphere only — Iris's recommendation, approved verbatim. The same
-     hint-level strength on phone and desktop (spec: 5% on BOTH). */
+  /* Atmosphere only — Iris's recommendation, approved verbatim. Desktop
+     keeps the approved 5%; on phones 5% disappears entirely (390x844
+     renders show nothing), so the mobile override below lifts it to 12%.
+     (Allie's decision, Dec 21.) */
   opacity: 0.05;
   color: #6b5d4a; /* warm graphite, pulled toward the paper world */
   pointer-events: none;
   user-select: none;
   -webkit-mask-image: radial-gradient(ellipse 78% 72% at 62% 55%, #000 30%, transparent 78%);
   mask-image: radial-gradient(ellipse 78% 72% at 62% 55%, #000 30%, transparent 78%);
+}
+
+/* Phones only: 12% so the room's lines read below the letter (the repo's
+   established max-width breakpoint — the WelcomeScreen one). Desktop is
+   untouched at the approved 5%. */
+@media (max-width: 420px) {
+  .sketch {
+    opacity: 0.12;
+  }
 }
 
 .sketch svg {

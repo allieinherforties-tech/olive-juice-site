@@ -64,17 +64,19 @@ describe("the story sketch underlay", () => {
 });
 
 describe("the sketch treatment fidelity (Iris's spec, art_xO9A9Fmy)", () => {
-  it("pins the approved 5% opacity and the warm-graphite ink", () => {
+  it("pins the approved 5% desktop opacity, 12% on phones, and the warm-graphite ink", () => {
     const css = overlayCss();
     const sketchRule = css.slice(css.indexOf(".sketch {"), css.indexOf(".sketch svg"));
-    // Allie approved 5% verbatim — on BOTH desktop and phone (no override
-    // media query may weaken or strengthen it).
+    // Allie approved 5% verbatim for desktop (art_xO9A9Fmy). On phones 5%
+    // disappears entirely (390x844 renders show nothing), so her Dec 21
+    // decision lifts the sketch to 12% there — mobile only, desktop untouched.
     expect(sketchRule).toContain("opacity: 0.05");
     expect(sketchRule).toContain("#6b5d4a");
-    // The whole file stays at 5%: a phone/desktop media query that changed
-    // the opacity would break the approved treatment.
+    // The only opacity override is the 12% phone media query: no other
+    // strength may creep in, and desktop stays at the approved 5%.
+    expect(css).toMatch(/@media \(max-width: 420px\) \{\s*\.sketch \{\s*opacity: 0\.12;/);
     expect(css).not.toMatch(/opacity:\s*0\.0(?!5)/);
-    expect(css).not.toMatch(/opacity:\s*0\.[1-9]/);
+    expect(css).not.toMatch(/opacity:\s*0\.(?!05\b|12\b)\d+/);
   });
 
   it("feathers the edges into the paper — no hard rectangle against the cream", () => {
