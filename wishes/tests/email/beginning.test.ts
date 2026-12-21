@@ -222,10 +222,10 @@ describe("fidelity: the list is hers, exactly as written", () => {
       );
       expect(rendered.text).toContain("Robin,");
       expect(rendered.text).toContain(
-        "Your jar is sealed, and the first fire lights soon;",
+        "Your jar is sealed! Your thirteen wishes begin their journey soon.",
       );
       expect(rendered.text).toContain(
-        "Check the list before the first flame.",
+        "In the nights ahead, you’ll tap a wish in your jar",
       );
     });
   });
@@ -271,7 +271,6 @@ describe("copy fidelity against the Copy Deck (surface 7a)", () => {
       BEGINNING_EMAIL_COPY.namedGreeting,
       BEGINNING_EMAIL_COPY.opening,
       BEGINNING_EMAIL_COPY.closing,
-      BEGINNING_EMAIL_COPY.lastLine,
     ];
     const missing = strings.filter((s) => !deckValues.has(s));
     expect(missing, `strings not found in the deck: ${missing.join(" | ")}`).toEqual([]);

@@ -47,11 +47,17 @@ function renderHtml(opts: {
     unsubscribeUrl: opts.unsubscribeUrl,
   });
 }
-
 /**
- * The shared dark-table layout. `bodyHtml` arrives PRE-ESCAPED — the
- * caller owns escaping, which is how the beginning email can escape its
- * wish lines individually without this layer double-escaping them.
+ * The shared night-sky shell. `bodyHtml` arrives PRE-ESCAPED — the caller
+ * owns escaping, which is how the beginning email can escape its wish
+ * lines individually without this layer double-escaping them.
+ *
+ * Allie's Dec 21 request: every email sits on the app's night sky — the
+ * deep navy (#0b1026 family) with a subtle star field. The stack degrades
+ * gracefully: background-color carries the navy into every client (Gmail
+ * strips background-image and the gradients simply vanish there), and the
+ * stars are aria-hidden glyph characters in plain table cells above the
+ * card — the safe top region — never absolutely positioned.
  */
 function renderLayout(opts: {
   bodyHtml: string;
@@ -66,10 +72,13 @@ function renderLayout(opts: {
     : "";
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1026;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:#0b1026;background-image:radial-gradient(ellipse at 50% 0%,#1c2755 0%,rgba(11,16,38,0) 62%);font-family:Georgia,serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1026;padding:32px 16px;">
       <tr><td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+${starField()}
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#111a3a;background-image:linear-gradient(180deg,#17204a 0%,#111a3a 42%);border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
             ${opts.bodyHtml}
           </td></tr>
@@ -82,6 +91,28 @@ ${buttonRow}          <tr><td style="padding-top:32px;border-top:1px solid #2a35
     </table>
   </body>
 </html>`;
+}
+
+/**
+ * Two sparse rows of star glyphs between the sky and the card. Table
+ * cells only, so every client keeps them above the card in the safe top
+ * region; aria-hidden, they are decoration, never content.
+ */
+function starField(): string {
+  return `          <tr aria-hidden="true">
+            <td style="padding:0 0 10px 5%;color:#e8c46b;font-size:14px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 10px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="right" style="padding:0 5% 10px 0;color:#e8c46b;font-size:12px;line-height:1;">✦</td>
+          </tr>
+          <tr aria-hidden="true">
+            <td style="padding:0 0 14px 22%;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#e8c46b;font-size:11px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 14px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="right" style="padding:0 22% 14px 0;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+          </tr>`;
 }
 
 function escapeHtml(text: string): string {
@@ -194,10 +225,10 @@ function renderWithButtons(opts: {
  * The beginning email (deck surface 7a) — the one template whose body
  * carries participant content: her own wishes, sent back to her once, at
  * the seal. Each wish line is routed through escapeHtml individually and
- * joined one per line, in ordinal order (the order she wrote them —
- * never the burn order); the copy blocks are constants and the greeting
- * rides the deck's with-name variant. No button: Riley's draft makes the
- * email a keepsake, not a call to action, so only the footer rides.
+ * wrapped one bullet (<li>) per wish, in ordinal order (the order she
+ * wrote them — never the burn order); the copy blocks are constants and
+ * the greeting rides the deck's with-name variant. No button: the email
+ * is a keepsake, not a call to action, so only the footer rides.
  */
 export function renderBeginningEmail(opts: {
   firstName: string | null;
@@ -214,21 +245,23 @@ export function renderBeginningEmail(opts: {
         opts.firstName,
       )
     : BEGINNING_EMAIL_COPY.greeting;
-  // Escape each wish line first, then join: the list is participant input.
-  const wishListHtml = opts.wishes.map((w) => escapeHtml(w)).join("<br />");
+  // Escape each wish line first, then wrap: the list is participant input.
+  const wishListHtml = opts.wishes.length
+    ? `<ul style="margin:0 0 24px;padding:0 0 0 22px;">${opts.wishes
+        .map((w) => `<li style="margin:0 0 8px;">${escapeHtml(w)}</li>`)
+        .join("")}</ul>`
+    : "";
   const bodyHtml = [
-    escapeHtml(greeting),
-    escapeHtml(BEGINNING_EMAIL_COPY.opening),
+    beginningParagraph(greeting),
+    beginningParagraph(BEGINNING_EMAIL_COPY.opening),
     wishListHtml,
-    escapeHtml(BEGINNING_EMAIL_COPY.closing),
-    escapeHtml(BEGINNING_EMAIL_COPY.lastLine),
-  ].join("<br /><br />");
+    `<p style="margin:0;">${escapeHtml(BEGINNING_EMAIL_COPY.closing)}</p>`,
+  ].join("\n");
   const text = [
     greeting,
     BEGINNING_EMAIL_COPY.opening,
     opts.wishes.join("\n"),
     BEGINNING_EMAIL_COPY.closing,
-    BEGINNING_EMAIL_COPY.lastLine,
   ].join("\n\n");
   return {
     subject: BEGINNING_EMAIL_COPY.subject,
@@ -236,3 +269,9 @@ export function renderBeginningEmail(opts: {
     text: `${text}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${opts.unsubscribeUrl}`,
   };
 }
+
+/** A beginning-email paragraph: escaped once, spaced for the next block. */
+function beginningParagraph(text: string): string {
+  return `<p style="margin:0 0 24px;">${escapeHtml(text)}</p>`;
+}
+
