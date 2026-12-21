@@ -16,6 +16,11 @@ export interface SentEmail extends EmailPayload {
   /** Resend message id, or a synthetic id in dry-run mode. */
   id: string;
   transport: "resend" | "dry-run";
+  /**
+   * Central Reply-To, stamped by the transport — never supplied by a
+   * send site, so no surface can forget it (todo_7wDSF9XR).
+   */
+  replyTo: string;
 }
 
 export interface EmailTransport {
@@ -29,18 +34,24 @@ export interface EmailTransport {
 export class DryRunTransport implements EmailTransport {
   readonly transport = "dry-run" as const;
 
-  private readonly log: EmailPayload[] = [];
+  private readonly log: SentEmail[] = [];
 
   async send(payload: EmailPayload): Promise<SentEmail> {
-    this.log.push(payload);
+    const sent: SentEmail = {
+      ...payload,
+      replyTo: EMAIL_REPLY_TO,
+      id: `dry-${this.log.length + 1}`,
+      transport: "dry-run",
+    };
+    this.log.push(sent);
     console.info(
       `[email:dry-run] to=${payload.to} subject="${payload.subject}"`,
     );
-    return { ...payload, id: `dry-${this.log.length}`, transport: "dry-run" };
+    return sent;
   }
 
   /** Everything sent this process lifetime — test assertions read this. */
-  sent(): readonly EmailPayload[] {
+  sent(): readonly SentEmail[] {
     return this.log;
   }
 }
@@ -74,6 +85,7 @@ export class ResendTransport implements EmailTransport {
           subject: payload.subject,
           html: payload.html,
           text: payload.text,
+          reply_to: EMAIL_REPLY_TO,
         }),
       },
     );
@@ -84,12 +96,25 @@ export class ResendTransport implements EmailTransport {
       );
     }
     const body = (await response.json()) as { id?: string };
-    return { ...payload, id: body.id ?? "unknown", transport: "resend" };
+    return {
+      ...payload,
+      replyTo: EMAIL_REPLY_TO,
+      id: body.id ?? "unknown",
+      transport: "resend",
+    };
   }
 }
 
 /** Deck surface 14: the from-name Allie chose for the nightly emails. */
 export const EMAIL_FROM = "13 Wishes, a gift from Allie <wishes@send.olivejuice.digital>";
+
+/**
+ * Replies must reach Allie's real inbox (todo_7wDSF9XR): the sending
+ * subdomain has no MX records yet, so without a Reply-To every
+ * participant reply bounces silently. Stamped by both transports in
+ * send() — the single chokepoint every send path shares.
+ */
+export const EMAIL_REPLY_TO = "Allie Esslinger <allie.esslinger@gmail.com>";
 
 /**
  * The one transport factory. RESEND_API_KEY present → Resend; absent →
