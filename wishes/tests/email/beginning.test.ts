@@ -38,13 +38,16 @@ const WISHES = Array.from({ length: 13 }, (_, i) =>
 );
 
 /** A participant whose jar has sealed with all thirteen wishes stored. */
-async function sealedParticipant(store: FakeWishStore): Promise<void> {
-  await store.upsertParticipant(fakeParticipant({ id: "p-1" }));
+async function sealedParticipant(
+  store: FakeWishStore,
+  participant: ReturnType<typeof fakeParticipant> = fakeParticipant({ id: "p-1" }),
+): Promise<void> {
+  await store.upsertParticipant(participant);
   for (const [i, wish] of WISHES.entries()) {
-    await store.saveWish("p-1", i + 1, wish);
+    await store.saveWish(participant.id, i + 1, wish);
   }
-  await store.sealWishes("p-1");
-  await store.saveRitualMeta("p-1", { sealedAt: "2026-12-19T22:10:00.000Z" });
+  await store.sealWishes(participant.id);
+  await store.saveRitualMeta(participant.id, { sealedAt: "2026-12-19T22:10:00.000Z" });
 }
 
 /** Narrow buildBeginningEmail's null (no participant) out of the tests. */
@@ -95,16 +98,18 @@ describe("the seal-time send", () => {
       // The edit invitation (Allie's Dec 21 review): her sentence rides the
       // send, linked to the magic-link entry — a night-0 deep-link token,
       // not single-use — in both the HTML anchor and the text version. The
-      // anchor interrupts the sentence in HTML, so the full verbatim line
-      // is asserted on the text version.
+      // anchor interrupts the sentence in HTML, so the full line is
+      // asserted on the text version. This seal lands Dec 19 — before the
+      // ritual — so the computed phrase names the Night-1 date (the
+      // evergreen-date fix), never "tonight".
       const sent = transport.sent()[0];
       expect(sent.html).toMatch(
         new RegExp(
-          `Want to change any of these\\? You can <a href="${BASE_URL}/ritual\\?token=[A-Za-z0-9_.-]+" style="color:inherit;">edit every wish</a> right up until your first one burns tonight at 8\\.`,
+          `Want to change any of these\\? You can <a href="${BASE_URL}/ritual\\?token=[A-Za-z0-9_.-]+" style="color:inherit;">edit every wish</a> right up until your first one burns on December 21 at 8\\.`,
         ),
       );
       expect(sent.text).toContain(
-        `${BEGINNING_EMAIL_COPY.editLine}\n${BASE_URL}/ritual?token=`,
+        `Want to change any of these? You can edit every wish right up until your first one burns on December 21 at 8.\n${BASE_URL}/ritual?token=`,
       );
       const meta = await store.getRitualMeta("p-1");
       expect(meta.beginningEmailSentAt?.toISOString()).toBe(
@@ -113,6 +118,88 @@ describe("the seal-time send", () => {
       // The marker lives on ritual_state: no send_log row exists to
       // distort decideCatchUp.
       expect(store.sendLog).toHaveLength(0);
+    });
+  });
+
+  it("a seal on the Night-1 date before 8pm keeps Allie's approved sentence verbatim", async () => {
+    await withFlag("true", async () => {
+      const store = new FakeWishStore();
+      const transport = new DryRunTransport();
+      await sealedParticipant(store);
+      // 7:11pm Dec 21 in the participant's zone (America/New_York): the
+      // Night-1 boundary is tonight at 8pm — her approved line, untouched.
+      await sendBeginningEmail({
+        store,
+        participantId: "p-1",
+        baseUrl: BASE_URL,
+        transport,
+        now: new Date("2026-12-22T00:11:00.000Z"),
+      });
+      expect(transport.sent()[0].text).toContain(
+        `${BEGINNING_EMAIL_COPY.editLine}\n${BASE_URL}/ritual?token=`,
+      );
+    });
+  });
+
+  it("a Dec 23 late joiner reads their own first fire, from their stored timezone", async () => {
+    await withFlag("true", async () => {
+      // 7:11pm Dec 23 in New York: night 3 is lit, the next boundary is
+      // tonight at 8pm — the participant's own next local 8pm, never the
+      // ritual-wide December 21.
+      const eastern = new FakeWishStore();
+      const easternTransport = new DryRunTransport();
+      await sealedParticipant(
+        eastern,
+        fakeParticipant({ id: "p-late", timezone: "America/New_York" }),
+      );
+      await sendBeginningEmail({
+        store: eastern,
+        participantId: "p-late",
+        baseUrl: BASE_URL,
+        transport: easternTransport,
+        now: new Date("2026-12-24T00:11:00.000Z"),
+      });
+      expect(easternTransport.sent()[0].text).toContain(
+        "right up until your first one burns tonight at 8.",
+      );
+
+      // The same participant sealing two hours later (9:11pm Dec 23 in New
+      // York) reads tomorrow — while the same instant in Los Angeles
+      // (6:11pm, still before 8pm) still reads tonight. The stored zone
+      // decides, never the server's clock.
+      const sealedLater = new FakeWishStore();
+      const laterTransport = new DryRunTransport();
+      await sealedParticipant(
+        sealedLater,
+        fakeParticipant({ id: "p-late-2", timezone: "America/New_York" }),
+      );
+      await sendBeginningEmail({
+        store: sealedLater,
+        participantId: "p-late-2",
+        baseUrl: BASE_URL,
+        transport: laterTransport,
+        now: new Date("2026-12-24T02:11:00.000Z"),
+      });
+      expect(laterTransport.sent()[0].text).toContain(
+        "right up until your first one burns tomorrow at 8.",
+      );
+
+      const pacific = new FakeWishStore();
+      const pacificTransport = new DryRunTransport();
+      await sealedParticipant(
+        pacific,
+        fakeParticipant({ id: "p-late-3", timezone: "America/Los_Angeles" }),
+      );
+      await sendBeginningEmail({
+        store: pacific,
+        participantId: "p-late-3",
+        baseUrl: BASE_URL,
+        transport: pacificTransport,
+        now: new Date("2026-12-24T02:11:00.000Z"),
+      });
+      expect(pacificTransport.sent()[0].text).toContain(
+        "right up until your first one burns tonight at 8.",
+      );
     });
   });
 

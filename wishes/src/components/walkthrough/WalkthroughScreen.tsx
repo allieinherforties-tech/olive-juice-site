@@ -7,8 +7,10 @@ import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
-import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, severalMissedLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, MAGIC_LINK, NIGHTLY, WELCOME, nextNightEmailLine, remainingLine, severalMissedLine, welcomeFirstFireLine, WRITING } from "@/lib/copy";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
+import { litNight } from "@/lib/nights";
+import { useClientNow } from "@/lib/useClientNow";
 import { BURN_NIGHTS } from "@/lib/ritual";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import {
@@ -164,12 +166,26 @@ export default function WalkthroughScreen({
    *  wishes the condensed sequence walks. Null keeps the pin's default. */
   sequenceCount?: number | null;
 }) {
+  // The Door pins show the visitor-true first-fire line (the
+  // evergreen-date fix) — the same expression RitualApp computes, but
+  // useClientNow is null until mounted: this route SSRs (force-dynamic),
+  // so the server's UTC zone must never bake a phrase into the HTML.
+  // Until the client clock arrives, the deck's December sentence stands
+  // (a sub-second beat on a staging-only page), then the visitor's own.
+  const now = useClientNow();
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const doorFirstFireLine =
+    now === null
+      ? WELCOME.firstFireLine
+      : litNight(now, timeZone) >= 1
+        ? WELCOME.firstFireLineLateJoiner
+        : welcomeFirstFireLine(now, timeZone);
   switch (stage.id) {
     case "welcome-first-impression":
       // Pinned pre-fade: the sky stands alone on purpose, no timer.
       return (
         <WelcomeScreen
-          lateJoiner={false}
+          firstFireLine={doorFirstFireLine}
           error={null}
           onSubmit={noop}
           initialDoorView={{ kind: "first-impression" }}
@@ -180,7 +196,7 @@ export default function WalkthroughScreen({
       // inline signup form (no Begin step; Allie, Dec 20).
       return (
         <WelcomeScreen
-          lateJoiner={false}
+          firstFireLine={doorFirstFireLine}
           error={null}
           onSubmit={noop}
           initialDoorView={{ kind: "invitation" }}
@@ -189,7 +205,7 @@ export default function WalkthroughScreen({
     case "story-overlay":
       return (
         <WelcomeScreen
-          lateJoiner={false}
+          firstFireLine={doorFirstFireLine}
           error={null}
           onSubmit={noop}
           initialDoorView={{ kind: "story-overlay" }}

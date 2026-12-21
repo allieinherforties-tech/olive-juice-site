@@ -14,7 +14,7 @@ import SkylinePicker from "@/components/SkylinePicker";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
-import { SIGNUP } from "@/lib/copy";
+import { SIGNUP, WELCOME } from "@/lib/copy";
 import { BIG_SKY } from "@/lib/skyline";
 
 beforeAll(() => {
@@ -44,7 +44,7 @@ describe("WCAG AA structure (axe-core)", () => {
   it("welcome — first impression (the wordless sky is still a landmark)", async () => {
     const { container } = render(
       <WelcomeScreen
-        lateJoiner={false}
+        firstFireLine={WELCOME.firstFireLine}
         error={null}
         onSubmit={() => {}}
         initialDoorView={{ kind: "first-impression" }}
@@ -56,7 +56,7 @@ describe("WCAG AA structure (axe-core)", () => {
   it("welcome — invitation copy with the inline signup form", async () => {
     const { container } = render(
       <WelcomeScreen
-        lateJoiner={false}
+        firstFireLine={WELCOME.firstFireLine}
         error={null}
         onSubmit={() => {}}
         initialDoorView={{ kind: "invitation" }}
@@ -71,7 +71,7 @@ describe("WCAG AA structure (axe-core)", () => {
   it("welcome — signup error is announced content", async () => {
     const { container } = render(
       <WelcomeScreen
-        lateJoiner={false}
+        firstFireLine={WELCOME.firstFireLine}
         error="That didn't send."
         onSubmit={() => {}}
         initialDoorView={{ kind: "invitation" }}
@@ -84,7 +84,7 @@ describe("WCAG AA structure (axe-core)", () => {
     const user = userEvent.setup();
     const { container } = render(
       <WelcomeScreen
-        lateJoiner={false}
+        firstFireLine={WELCOME.firstFireLine}
         error={null}
         onSubmit={() => {}}
         initialDoorView={{ kind: "story-overlay" }}

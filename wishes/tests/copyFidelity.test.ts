@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { remainingLine, keepsakeCreditLine, nextNightEmailLine } from "@/lib/copy";
+import { remainingLine, keepsakeCreditLine, nextNightEmailLine, editNoticeLine, welcomeFirstFireLine } from "@/lib/copy";
+import { BEGINNING_EMAIL_COPY, beginningEditLine } from "@/lib/email/copy";
 import {
   WELCOME,
   NIGHTLY,
@@ -252,5 +253,80 @@ describe("content fidelity against the Copy Deck", () => {
     // No name on file: the made-for segment drops (never the placeholder).
     expect(keepsakeCreditLine(null)).toBe("13 Wishes · a Rauhnächte ritual");
     expect(keepsakeCreditLine("")).toBe("13 Wishes · a Rauhnächte ritual");
+  });
+});
+
+describe("the first-fire phrasing rides the participant's clock", () => {
+  // The evergreen-date fix (Allie approved verbatim: "You can change
+  // this!"): every surface that used to hardcode December 21 computes its
+  // phrase from the participant's own clock and stored timezone. Her
+  // sentence shapes stand — the deck cells remain the "date" case, and the
+  // near phrasings ("tonight at 8" / "tomorrow at 8") ride the shape of her
+  // approved beginning-email line. Deck cells pending update; these pins
+  // are the provenance until the workbook carries the dynamic rule.
+
+  // Fixed clocks: each UTC instant chosen so New York reads the wall time
+  // named in the comment.
+  const NY = "America/New_York";
+  const dec19Noon = new Date("2026-12-19T17:11:00.000Z"); // 12:11pm Dec 19 — before the ritual
+  const dec20Noon = new Date("2026-12-20T17:11:00.000Z"); // 12:11pm Dec 20 — the day before
+  const dec21_7pm = new Date("2026-12-22T00:11:00.000Z"); // 7:11pm Dec 21 — before night 1 lights
+  const dec21_9pm = new Date("2026-12-22T02:11:00.000Z"); // 9:11pm Dec 21 — night 1 lit
+  const dec23_7pm = new Date("2026-12-24T00:11:00.000Z"); // 7:11pm Dec 23 — late joiner, before tonight's lighting
+  const dec23_9pm = new Date("2026-12-24T02:11:00.000Z"); // 9:11pm Dec 23 — late joiner, after tonight's lighting
+
+  it("pins the beginning-email line before 8pm on the Night-1 date (Allie's sentence, verbatim)", () => {
+    expect(beginningEditLine(dec21_7pm, NY)).toBe(BEGINNING_EMAIL_COPY.editLine);
+  });
+
+  it("swaps the beginning-email line to tomorrow once night 1 has lit", () => {
+    expect(beginningEditLine(dec21_9pm, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+  });
+
+  it("keeps her December sentence before the ritual begins", () => {
+    expect(beginningEditLine(dec19Noon, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns on December 21 at 8.",
+    );
+    expect(editNoticeLine(dec19Noon, NY)).toBe(WRITING.editNotice);
+    expect(welcomeFirstFireLine(dec19Noon, NY)).toBe(
+      "The first wish sparks December 21st at 8pm.",
+    );
+  });
+
+  it("computes the desk notice and the Door line on the boundary days", () => {
+    expect(editNoticeLine(dec21_7pm, NY)).toBe(
+      "You can continue to edit until the first fire tonight at 8. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
+    );
+    expect(editNoticeLine(dec21_9pm, NY)).toBe(
+      "You can continue to edit until the first fire tomorrow at 8. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
+    );
+    expect(welcomeFirstFireLine(dec21_7pm, NY)).toBe(
+      "The first wish sparks tonight at 8pm.",
+    );
+    expect(welcomeFirstFireLine(dec20Noon, NY)).toBe(
+      "The first wish sparks tomorrow at 8pm.",
+    );
+  });
+
+  it("a Dec 23 late joiner reads their own next 8pm, never a stale date", () => {
+    expect(beginningEditLine(dec23_7pm, NY)).toBe(BEGINNING_EMAIL_COPY.editLine);
+    expect(beginningEditLine(dec23_9pm, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+  });
+
+  it("the participant's stored timezone decides, not the server's clock", () => {
+    // 2026-12-22T03:00:00Z is 10:00pm Dec 21 in New York (night 1 lit,
+    // tomorrow at 8) but 7:00pm Dec 21 in Los Angeles (before the
+    // lighting, tonight at 8).
+    const instant = new Date("2026-12-22T03:00:00.000Z");
+    expect(beginningEditLine(instant, "America/New_York")).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+    expect(beginningEditLine(instant, "America/Los_Angeles")).toBe(
+      BEGINNING_EMAIL_COPY.editLine,
+    );
   });
 });

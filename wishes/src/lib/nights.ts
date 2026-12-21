@@ -65,3 +65,57 @@ export function litNight(now: Date, timeZone: string): number {
 export function isRevealOpen(night: number, burnedCount: number): boolean {
   return night >= NIGHT_COUNT && burnedCount >= NIGHT_COUNT - 1;
 }
+
+/** How the first fire names itself in copy, in the participant's own clock. */
+export type FirstFireTiming = "tonight" | "tomorrow" | "date";
+
+/**
+ * Which Night-1 boundary is next for this participant, in their local
+ * time — the phrase every "first fire" sentence substitutes at render
+ * (Allie approved making the date dynamic: "You can change this!").
+ *
+ * Before night 1 has lit, the boundary is FIRST_BURN_LOCAL_DATE at 8pm:
+ * "tonight" on the day itself, "tomorrow" the day before, the spoken
+ * date further out. Once night 1 has lit anywhere, a late joiner's
+ * first fire is their own next local 8pm — today before 8pm, otherwise
+ * tomorrow (never further than a day out once the ritual has begun).
+ */
+export function firstFireTiming(now: Date, timeZone: string): FirstFireTiming {
+  if (litNight(now, timeZone) === 0) {
+    const dayDelta =
+      dayNumberFromLocalDate(localDate(now, timeZone)) -
+      dayNumberFromLocalDate(FIRST_BURN_LOCAL_DATE);
+    if (dayDelta === 0) return "tonight";
+    if (dayDelta === -1) return "tomorrow";
+    return "date";
+  }
+  return localHour(now, timeZone) < LIGHTING_HOUR_LOCAL ? "tonight" : "tomorrow";
+}
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
+function ordinalSuffix(day: number): string {
+  if (day % 100 >= 11 && day % 100 <= 13) return "th";
+  switch (day % 10) {
+    case 1: return "st";
+    case 2: return "nd";
+    case 3: return "rd";
+    default: return "th";
+  }
+}
+
+/**
+ * The Night-1 calendar date spoken, derived from FIRST_BURN_LOCAL_DATE so
+ * no copy string hardcodes it: "December 21", or ordinal style for the
+ * Door's own phrasing ("December 21st").
+ */
+export function firstFireDateLabel(
+  style: "plain" | "ordinal" = "plain",
+): string {
+  const [, month, day] = FIRST_BURN_LOCAL_DATE.split("-").map(Number);
+  const label = `${MONTHS[month - 1]} ${day}`;
+  return style === "ordinal" ? `${label}${ordinalSuffix(day)}` : label;
+}
