@@ -53,6 +53,70 @@ export function slipVariation(i: number): {
   };
 }
 
+/** The pile's fixed slot plan: rows across the jar's floor, bottom to
+ *  top — five resting on the glass, then four, then three, and the
+ *  thirteenth crowned on top. Slips render in slot order, so the pile
+ *  always grows from the floor up and shrinks from the crown down
+ *  (foldedCount = NIGHT_COUNT − burned: a burn takes the top slip).
+ *  Allie's Dec 20 walkthrough note: the old flex-wrap layout read as two
+ *  arranged columns; the pile must read as dropped-in, hand-settled. */
+const PILE_ROWS = [5, 4, 3, 1] as const;
+
+/** Slot geometry inside the 184×300px jar (px): the pile spans the floor
+ *  between the glass curves (28..146 leaves room for the widest scaled
+ *  slip's tilt), rows rise 12px — past the 24px slip height, so each row
+ *  rests on the one below — and the floor row sits on the glass's bottom
+ *  curve. */
+const PILE_LEFT = 28;
+const PILE_SPAN = 118;
+const PILE_ROW_BASE = 14;
+const PILE_ROW_STEP = 12;
+
+/** The Lehmer seed for the pile's jitter — a fixed constant, not the city
+ *  key: the same pile everywhere, unlike the sky (the jar's contents don't
+ *  depend on the view). */
+const PILE_SEED = 20261221;
+
+/**
+ * Deterministic pile slot for slip i — where in the jar the slip settles
+ * (left edge of its 34×24px box, bottom above the jar floor, stacking
+ * order). Same Lehmer discipline as the star field (lib/skyline.ts): no
+ * Math.random — server and client render the same pile, hydration never
+ * drifts — and slot i is a pure function of i, so burning the top slip
+ * never moves the rest: each slip's home is independent of how many slips
+ * came after it. The jitter (±5px horizontal, 0–5px rise within a row) is
+ * the hand-settled irregularity; rows offset half a cell so courses bond
+ * like bricks instead of stacking into columns.
+ */
+export function slipPileSlot(i: number): {
+  left: number;
+  bottom: number;
+  z: number;
+} {
+  let row = 0;
+  let rowStart = 0;
+  while (row < PILE_ROWS.length - 1 && rowStart + PILE_ROWS[row] <= i) {
+    rowStart += PILE_ROWS[row];
+    row += 1;
+  }
+  const col = i - rowStart;
+  const inRow = PILE_ROWS[row];
+  // Advance the Lehmer stream to this slot's pair of draws — slot i's
+  // jitter never depends on the rendered count.
+  let s = PILE_SEED % 2147483647;
+  for (let d = 0; d < 2 * i; d++) s = (s * 16807) % 2147483647;
+  const jx = ((s = (s * 16807) % 2147483647) / 2147483647) * 10 - 5;
+  const jy = ((s = (s * 16807) % 2147483647) / 2147483647) * 5;
+  const cell = PILE_SPAN / inRow;
+  const centerX =
+    PILE_LEFT + cell * (col + 0.5) + (row % 2 === 1 ? cell / 2 : 0) + jx;
+  return {
+    left: Math.round(centerX - 17), // anchor the slip's 34px box
+    bottom: PILE_ROW_BASE + row * PILE_ROW_STEP + Math.round(jy),
+    z: i + 1, // floor slips underneath, the crown on top
+  };
+}
+
 interface WindowsillSceneProps {
   burnedCount: number;
   foldedCount: number;
@@ -207,25 +271,37 @@ export default function WindowsillScene({
             // pile of the approved mock — a wide tilt, a sink, a size,
             // one of four warm paper tones. Allie rework round 3.
             const { tilt, sink, scale, tone } = slipVariation(i);
+            // Where the slip settled: the deterministic floor slot (the
+            // fixed pile of the Dec 20 walkthrough fix) — position and
+            // stacking live on the rendered element itself.
+            const slot = slipPileSlot(i);
+            const slotStyle = {
+              "--pile-x": `${slot.left}px`,
+              "--pile-y": `${slot.bottom}px`,
+              "--pile-z": slot.z,
+            } as React.CSSProperties;
             const slipStyle = {
-              ...(settling ? { "--i": i } : null),
               "--tilt": `${tilt}deg`,
               "--sink": `${sink}px`,
               "--slip-scale": scale,
               "--paper-tone": tone,
+              // The settle animation staggers per slip as it drops in.
+              ...(settling ? { "--i": i } : null),
             } as React.CSSProperties;
             const slipClass = `${styles.slip} ${
               revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""
             }`;
             // Option B (Allie, Dec 20): each slip is its own tap target —
-            // she chooses which wish burns. The button wraps the visual
-            // span so the pile's flex layout is untouched.
+            // she chooses which wish burns. The button carries the slot's
+            // placement (its 6px padding rides outside the slip's box);
+            // the visual slip span inside carries the look.
             if (canTapWish && onTapWish) {
               return (
                 <button
                   key={i}
                   type="button"
                   className={styles.slipTap}
+                  style={slotStyle}
                   aria-label={slipTapLabel(i, foldedCount)}
                   onClick={() => onTapWish(i)}
                 >
@@ -233,7 +309,9 @@ export default function WindowsillScene({
                 </button>
               );
             }
-            return <span key={i} className={slipClass} style={slipStyle} />;
+            return (
+              <span key={i} className={slipClass} style={{ ...slotStyle, ...slipStyle }} />
+            );
           })}
         </div>
         <div className={styles.content}>{children}</div>

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
 import WindowsillScene, {
   slipTapLabel,
+  slipPileSlot,
   slipVariation,
 } from "@/components/WindowsillScene";
 import FallbackScreen from "@/components/FallbackScreen";
@@ -154,6 +155,28 @@ describe("WindowsillScene", () => {
       // Warm paper, not pure white.
       expect(tone.toLowerCase()).not.toBe("#ffffff");
     });
+  });
+
+  it("settles the slips into a deterministic floor pile (Dec 20 walkthrough)", () => {
+    // The flex-wrap pile read as two arranged mid-jar columns; each slip
+    // now owns a fixed slot on the jar's floor. Slot i is a pure function
+    // of i: burning the top slip never moves the rest, and server and
+    // client render the same pile (hydration must not drift).
+    expect(slipPileSlot(4)).toEqual(slipPileSlot(4));
+    for (let i = 0; i < 13; i++) {
+      const { left, bottom, z } = slipPileSlot(i);
+      // Inside the glass (184px wide jar, 34px slip) with room for the
+      // widest tilt, and resting on the floor — never floating mid-jar.
+      expect(left).toBeGreaterThanOrEqual(10);
+      expect(left).toBeLessThanOrEqual(184 - 34 - 10);
+      expect(bottom).toBeGreaterThanOrEqual(10);
+      expect(bottom).toBeLessThanOrEqual(80);
+      // Floor slips underneath, the crown on top.
+      expect(z).toBe(i + 1);
+    }
+    // Rows rise with the index: the pile grows from the floor up.
+    expect(slipPileSlot(12).bottom).toBeGreaterThan(slipPileSlot(0).bottom);
+    expect(slipPileSlot(11).bottom).toBeGreaterThan(slipPileSlot(4).bottom);
   });
 
   it("names each slip button with its pile position, never its content (PR #74 follow-up)", () => {
