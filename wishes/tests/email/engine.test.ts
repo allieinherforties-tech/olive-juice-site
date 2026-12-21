@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runNightlySends, decideCatchUp } from "@/lib/email/engine";
 import { sendMagicLinkEmail } from "@/lib/email/magic-link";
 import type { EmailPayload, EmailTransport, SentEmail } from "@/lib/email/transport";
-import { DryRunTransport } from "@/lib/email/transport";
+import { DryRunTransport, EMAIL_REPLY_TO } from "@/lib/email/transport";
 import { FakeWishStore, fakeParticipant } from "./fake-store";
 
 /**
@@ -199,7 +199,12 @@ describe("nightly sends with the flag enabled", () => {
           if (payload.to === "bad@example.com") {
             throw new Error("resend down");
           }
-          return { ...payload, id: "x", transport: "dry-run" };
+          return {
+            ...payload,
+            replyTo: EMAIL_REPLY_TO,
+            id: "x",
+            transport: "dry-run",
+          };
         },
       };
       await store.upsertParticipant(
