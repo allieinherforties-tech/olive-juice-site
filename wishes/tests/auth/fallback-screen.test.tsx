@@ -39,8 +39,10 @@ describe("magic-link fallback screen", () => {
     await waitFor(() => {
       expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
     });
-    // The confirmation block's second line (Dec 20 deck sync).
+    // The confirmation block's second line (Dec 20 deck sync) and the
+    // spam note beneath it (Dec 21, cold-start sender reputation).
     expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.spamNote)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/consume",

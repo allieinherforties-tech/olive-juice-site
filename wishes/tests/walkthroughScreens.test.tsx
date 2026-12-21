@@ -264,6 +264,7 @@ describe("walkthrough magic-link sent screen (review finding 7)", () => {
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.spamNote)).toBeTruthy();
     expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     // Deck rule (Dec 20 copy pass): 'Get started with your wishes' exists

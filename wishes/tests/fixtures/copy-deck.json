@@ -675,5 +675,103 @@
     "copy": "North Flatbush",
     "withName": null,
     "notes": "Added Dec 20 copy pass: renamed from “New York from North Brooklyn (Barclays Center)”. Boston, Seattle, Denver and Austin removed as options; remaining cities kept. Big Sky, Montana remains the fallback."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 1",
+    "copy": "Night 1 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 2",
+    "copy": "Night 2 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 3",
+    "copy": "Night 3 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 4",
+    "copy": "Night 4 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 5",
+    "copy": "Night 5 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 6",
+    "copy": "Night 6 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 7",
+    "copy": "Night 7 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 8",
+    "copy": "Night 8 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 9",
+    "copy": "Night 9 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 10",
+    "copy": "Night 10 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 11",
+    "copy": "Night 11 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 12",
+    "copy": "Night 12 - light a wish",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "16. Calendar add",
+    "element": "Event title, Night 13",
+    "copy": "Night 13 - your reveal",
+    "withName": null,
+    "notes": "DRAFT calendar event titles (Dec 21, the optional calendar add) — Allie's to rename; titles render in calendar chrome on each night's 8pm-local floating event. Nights 1-12 are the burns; night 13 is the reveal. Ships in src/lib/calendar.ts (CALENDAR_EVENT_TITLES); rename here and the PR's follow-up regenerates."
+  },
+  {
+    "surface": "11. Magic-link fallback",
+    "element": "Spam note",
+    "copy": "Not there? Check spam and tap 'Not spam' so the next 13 nights land in your inbox.",
+    "withName": "Same either way.",
+    "notes": "Added Dec 21 (spam-folder mitigation): an onboarding email landed in Gmail spam despite verified DKIM/SPF/DMARC — cold-start sender reputation. Rendered beneath the sent confirmation on the sent screen, the fallback, and the walkthrough mirror. New row only; no existing rows edited."
   }
 ]

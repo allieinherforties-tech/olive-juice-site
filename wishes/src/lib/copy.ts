@@ -181,6 +181,11 @@ export const MAGIC_LINK = {
   // is the body line beneath it.
   sentConfirmation:
     "Check your email for a personalized link. It should arrive within a minute.",
+  // Cold-start sender reputation (Dec 21): authenticated mail from
+  // send.olivejuice.digital can still land in Gmail spam, so the wait
+  // tells the participant how to teach the filter.
+  spamNote:
+    "Not there? Check spam and tap 'Not spam' so the next 13 nights land in your inbox.",
   firstStep:
     "First step is to write out your wishes. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",

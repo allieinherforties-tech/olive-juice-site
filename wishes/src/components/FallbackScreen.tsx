@@ -31,6 +31,7 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
               Allie's two lines — confirmation, next step — and the way
               back. */}
           <p className={styles.whatNext}>{MAGIC_LINK.sentConfirmation}</p>
+          <p className={styles.whatNext}>{MAGIC_LINK.spamNote}</p>
           <p className={styles.whatNext}>{MAGIC_LINK.firstStep}</p>
           <button
             type="button"
