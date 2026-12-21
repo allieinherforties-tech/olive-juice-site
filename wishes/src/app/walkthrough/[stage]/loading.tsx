@@ -7,7 +7,7 @@ import chromeStyles from "@/components/walkthrough/WalkthroughChrome.module.css"
  * so a quick tour read the wrong caption against the wrong scene. The
  * loading state swaps the stale screen for a blank stage under the same
  * fixed chrome — the acceptance criteria's "blank under the walkthrough
- * footer". No title in the banner yet: the stage introduces itself.
+ * footer". The chrome is claim-free (no staging banner, Allie Dec 21).
  */
 export default function WalkthroughLoading() {
   return (
