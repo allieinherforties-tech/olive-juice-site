@@ -7,7 +7,7 @@ import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
-import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, severalMissedLine, WRITING } from "@/lib/copy";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { BURN_NIGHTS } from "@/lib/ritual";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
@@ -267,13 +267,16 @@ export default function WalkthroughScreen({
       // The condensed sequence pin (Allie, Dec 20): "a few nights" walks
       // one continuous burn — one pick, k compressed moments, k stars
       // landing one per wish, exactly the live app's mechanic. ?nights=K
-      // re-dresses the pin for any k a tester needs to see.
+      // re-dresses the pin for any k a tester needs to see. The follow-up
+      // names the real count for k > 2 — the same line the live app
+      // renders (severalMissedLine), so the pin never teaches a promise
+      // the ritual doesn't keep.
       return (
         <BurnStage
           burnedCount={2}
           foldedCount={11}
           headline={CATCH_UP.severalMissedHeadline}
-          followUp={CATCH_UP.severalMissed}
+          followUp={severalMissedLine(sequenceCount ?? 3)}
           sequenceCount={sequenceCount ?? 3}
         />
       );

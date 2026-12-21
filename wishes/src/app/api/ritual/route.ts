@@ -6,7 +6,12 @@ import {
   sendBeginningEmailBestEffort,
 } from "@/lib/email/beginning";
 import type { RitualState } from "@/lib/ritual";
-import { editedWishesWhileSealed } from "@/lib/ritual";
+import {
+  BURN_NIGHTS,
+  editedWishesWhileSealed,
+  rejectedBurns,
+} from "@/lib/ritual";
+import { litNight } from "@/lib/nights";
 
 /**
  * The authenticated ritual state API (spec D3's server persistence seam).
@@ -158,11 +163,44 @@ export async function PUT(request: Request): Promise<NextResponse> {
     } else {
       // Sealed: only burns and the reveal can land, validated against the
       // server's own view — never the client's.
-      for (const burned of incoming.burnedOrdinals ?? []) {
-        if (
-          Number.isInteger(burned) &&
-          !current.burnedOrdinals.includes(burned)
-        ) {
+      //
+      // Over-burn rejection (Allie's QA rule: the UI must not offer an
+      // extra tap, and the server must refuse one): the burnable wishes
+      // are the twelve of BURN_NIGHTS — the 13th is the keeper and never
+      // burns — and a PUT may not burn more of them than the nights that
+      // have actually closed. A crafted request burning all twelve on
+      // night 2 is refused here with 409, not applied.
+      const incomingBurns = (incoming.burnedOrdinals ?? []).filter(
+        (b) => Number.isInteger(b),
+      );
+      // The calendar clause reads the participant's real lit night from
+      // their stored timezone. The staging time machine (BURN_PREVIEW=1)
+      // rides a client-side ?night override the server cannot see, so
+      // under that flag alone the calendar clause stands down — the range
+      // and cap clauses below still apply. Production never sets the
+      // flag: fail closed, the calendar guard is fully active.
+      const previewMode = process.env.BURN_PREVIEW === "1";
+      const timezone = await participantTimezone(store, participantId);
+      const nightNow = litNight(new Date(), timezone);
+      // Production: the nights that have closed cap the burns. Staging
+      // preview: the cap is the full burnable pile (the ?night override
+      // is client-side; the server's real clock is not the ritual's).
+      const maxTotalBurns = previewMode
+        ? BURN_NIGHTS
+        : Math.max(0, nightNow - 1);
+      if (rejectedBurns(current, incomingBurns, maxTotalBurns)) {
+        return NextResponse.json(
+          { error: "that burn is not owed tonight" },
+          { status: 409 },
+        );
+      }
+      // Idempotent replay: a PUT may re-list ordinals the server already
+      // burned (the client's optimistic state leads the network). Only
+      // genuinely new burns reach the store — burning a burned wish is
+      // the store's BurnError, never a retry path.
+      const alreadyBurned = new Set(current.burnedOrdinals);
+      for (const burned of incomingBurns) {
+        if (!alreadyBurned.has(burned)) {
           await store.burnWish(participantId, burned);
         }
       }
@@ -211,6 +249,21 @@ export async function PUT(request: Request): Promise<NextResponse> {
   } finally {
     await store.close();
   }
+}
+
+/**
+ * The participant's stored timezone, for the server-side burn-window math:
+ * the same IANA zone the signup saved (spec D5/D6 — the ritual runs on the
+ * participant's own clock, never the server's). A missing row falls back
+ * to UTC; the guard below then simply refuses (night 0 owes nothing),
+ * fail closed.
+ */
+async function participantTimezone(
+  store: WishStore,
+  participantId: string,
+): Promise<string> {
+  const participant = await store.getParticipant(participantId);
+  return participant?.timezone ?? "UTC";
 }
 
 function baseUrl(request: Request): string {

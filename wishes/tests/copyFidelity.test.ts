@@ -170,6 +170,14 @@ const sanctionedInDeckProse: [string, string][] = [
     "Tap twice tonight and send your wishes into the world.",
     "Surface 6, 'One missed night, follow-up' — 'tap two times' → 'tap twice' (punch list item 9, Moreno 11, Dec 20 sweep). Deck cell stands until the workbook updates; flagged in the PR",
   ],
+  // The several-missed follow-up with the real count filled (k > 2): the
+  // deck's own second line with the number in front — Allie's QA rule
+  // (Dec 21): the taps the screen promises must be the taps the flow
+  // offers, so a known count is named, not "a few".
+  [
+    "wishes to catch up on. Send them up one at a time.",
+    "Surface 6, 'Several nights behind' — the deck cell's second line prefixed with the real missed count (severalMissedLine, k > 2). Deck cell not yet updated; flagged in the PR",
+  ],
 ];
 
 // The count lines are deck rows: the 11-fill stands for the per-night

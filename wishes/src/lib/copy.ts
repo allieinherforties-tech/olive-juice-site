@@ -139,6 +139,21 @@ export const CATCH_UP = {
   button: "Burn the first waiting wish",
 } as const;
 
+/**
+ * The several-missed follow-up with the real count filled: the deck's
+ * "send them up one at a time" promise, prefixed by exactly how many
+ * taps the catch-up takes — Allie's rule: if the screen asks for taps,
+ * it must say how many, and the number must be the taps the flow
+ * actually offers. Every k the several-missed screen can see (k ≥ 2)
+ * names its count — Allie's QA rule (Dec 21): the participant must be
+ * able to tell how many wishes they should have at any given time, and
+ * "a few" hides the number exactly when it is knowable.
+ */
+export function severalMissedLine(k: number): string {
+  if (k < 2) return CATCH_UP.severalMissed;
+  return `${k} wishes to catch up on. Send them up one at a time.`;
+}
+
 export const REVEAL = {
   // Allie's vision doc opens the reveal screen with this greeting; it sits
   // above the violet-ink headline, which stays per her Dec 20 decision.

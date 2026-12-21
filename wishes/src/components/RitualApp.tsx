@@ -8,14 +8,14 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
-import { CATCH_UP, ERRORS, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, ERRORS, NIGHTLY, nextNightEmailLine, remainingLine, severalMissedLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
-import { isRevealOpen, litNight } from "@/lib/nights";
+import { isRevealOpen, litNight, NIGHT_COUNT } from "@/lib/nights";
 import {
   applyBurn,
   applySeal,
-  BURN_NIGHTS,
   catchUpCount,
+  catchUpSessionSize,
   keptWish,
   nextAction,
   waitingWishes,
@@ -94,6 +94,24 @@ export default function RitualApp({
    *  The sequence itself never remounts mid-run. */
   const seqRef = useRef<SessionBurns | null>(null);
   const [session, setSession] = useState(0);
+  // The condensed catch-up's frozen session size (declared here with the
+  // other hooks; derived at its render site below): the state the session
+  // OPENS on, never recomputed as burns land.
+  const [sessionSize, setSessionSize] = useState<{
+    session: number;
+    size: number;
+  } | null>(null);
+  // The ledger belongs to ONE session: the same tap that opens the fresh
+  // overlay (setPreviewNight, onComplete's remount) must clear it, or the
+  // next session's first burn reads a stale draft — the ledger looks
+  // exhausted, the tap lands nothing, and the second tap she was promised
+  // is refused. (The pick tap clears it too; this covers the no-pick
+  // Skip path, which never runs onTapWish.)
+  const resetSession = (): void => {
+    seqRef.current = null;
+    setPickedSlip(null);
+    setSession((s) => s + 1);
+  };
   /** Staging-only time machine: which night the app believes is "tonight".
    *  A ?night=N URL param wins for the visit; otherwise the persisted
    *  anchor (NightMachine steps write it, so it survives a plain reload
@@ -205,6 +223,12 @@ export default function RitualApp({
   const skyline = resolveSkyline(state.cityKey ?? null);
   const waiting = waitingWishes(state);
   const burned = state.burnedOrdinals.length;
+  // The jar's folded count, everywhere it is told: NIGHT_COUNT minus the
+  // burned rows — the keeper's slip stays visible in the pile (it is
+  // folded until the reveal, and the deck's own sentence says so: "One of
+  // them is the one you keep"). waiting.length (the burnable pile, 12 −
+  // burned) is the pick affordance's count, not the jar's.
+  const foldedInJar = Math.max(0, NIGHT_COUNT - burned);
   // A burn is on the table: the BurnOverlay is mounted from arrival — the
   // strike is the opening act and plays on its own; the pick waits inside
   // it (Allie's order: spark first, then pick, then burn).
@@ -224,7 +248,7 @@ export default function RitualApp({
   const setPreviewNight = (next: number | null): void => {
     setNightOverride(next);
     setPostBurnHold(false);
-    setSession((s) => s + 1); // fresh overlay, fresh pick
+    resetSession(); // fresh overlay, fresh pick, fresh ledger
     storeNightAnchor(
       previewEnabled,
       typeof window === "undefined" ? null : window.localStorage,
@@ -268,7 +292,7 @@ export default function RitualApp({
   const previewBar = previewEnabled ? (
     <NightMachine
       night={night}
-      folded={waiting.length}
+      folded={foldedInJar}
       stars={burned}
       onStep={(delta) => setPreviewNight(stepNight(night, delta))}
       onNow={() => setPreviewNight(null)}
@@ -323,9 +347,21 @@ export default function RitualApp({
   // The sequence covers exactly the missed nights (never tonight's own
   // wish: that keeps its full nightly ritual). One missed night behaves
   // exactly like the nightly burn.
-  const sequenceCount = isCatchUp
-    ? Math.max(1, Math.min(catchUpCount(state, night), waiting.length))
-    : 1;
+  //
+  // The size is read ONCE per session — the state the session OPENS on —
+  // and never recomputed as burns land: both catchUpCount and the live
+  // state shrink with every completed wish, so a live recompute settles a
+  // k-night sequence one wish early AND flips the copy mid-sequence (the
+  // k=4 live QA: three stars, then the one-missed "tap twice" line with a
+  // wish still owed). The overlay's own ledger advances the count; this
+  // one stays frozen until the session ends and a fresh one opens.
+  // Render-phase state adjustment (the React-documented derived-state
+  // pattern): a new session number re-derives the size before commit.
+  if (isCatchUp && sessionSize?.session !== session) {
+    setSessionSize({ session, size: catchUpSessionSize(state, night) });
+  }
+  const sequenceCount =
+    isCatchUp && sessionSize?.session === session ? sessionSize.size : 1;
   /** Land one wish's burn per call — the overlay fires it after each
    *  moment, including the last. The ledger opens on the first call so
    *  the snapshot is the session's opening state; the draft accumulates
@@ -368,7 +404,7 @@ export default function RitualApp({
       ? WRITING.sealedConfirmationLateJoiner
       : WRITING.sealedConfirmation
     : isCatchUp
-      ? catchUpCount(state, night) > 1
+      ? sequenceCount > 1
         ? CATCH_UP.severalMissedHeadline
         : CATCH_UP.oneMissed
       : action === "burn"
@@ -383,7 +419,7 @@ export default function RitualApp({
     <div className={previewEnabled ? "preview-pad" : undefined}>
       <WindowsillScene
         burnedCount={burned}
-        foldedCount={waiting.length}
+        foldedCount={foldedInJar}
         skyline={skyline}
         settling={justSealed}
         // Allie's reorder: no steady flame until the strike has earned one
@@ -428,7 +464,7 @@ export default function RitualApp({
                 const seq = seqRef.current;
                 const endBurned = seq ? seq.startBurned + seq.applied : burned + 1;
                 if (endBurned < night) {
-                  setSession((s) => s + 1); // fresh overlay, fresh pick
+                  resetSession(); // fresh overlay, fresh pick, fresh ledger
                   return;
                 }
                 setPostBurnHold(true);
@@ -444,8 +480,8 @@ export default function RitualApp({
       >
         {headline ? <p className="invitation">{headline}</p> : null}
         {isCatchUp ? (
-          catchUpCount(state, night) > 1 ? (
-            <p className="remaining">{CATCH_UP.severalMissed}</p>
+          sequenceCount > 1 ? (
+            <p className="remaining">{severalMissedLine(sequenceCount)}</p>
           ) : (
             <p className="remaining">{CATCH_UP.oneMissedFollowUp}</p>
           )
@@ -457,7 +493,7 @@ export default function RitualApp({
         ) : null}
         {showRemaining ? (
           <p className="remaining">
-            {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
+            {remainingLine(foldedInJar)}
           </p>
         ) : null}
       </WindowsillScene>
