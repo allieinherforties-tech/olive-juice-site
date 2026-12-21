@@ -106,6 +106,39 @@ textarea::placeholder {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
+/* — The burn moment's standdown (body[data-burn-moment], set by
+   BurnOverlay while the filmed moment plays) — */
+
+/* While the film plays, the illustrated scene stands down: the jar, its
+   slips and every piece of scene chrome leave the screen to the player
+   (Allie, Dec 21 — DOM layers visible alongside the video read as jank).
+   visibility, not display, so the scene's layout — and the burn stage
+   anchored inside it — never reflows mid-ritual. The delayed flip (600ms
+   = the player's moment-in fade) hides the scene only once the film is
+   over it: the poster is the first frame of the same scene region, so
+   the handoff never flashes. The transition lives on THIS rule alone —
+   when the attribute drops (the crossfade tail starts), visibility
+   restores instantly and the scene shows through the dissolving film. */
+body[data-burn-moment] [data-burn-scene] {
+  visibility: hidden;
+  transition: visibility 0s linear 600ms;
+}
+
+/* The burn stage rides inside the scene's subtree (the jar row anchors
+   it) but answers to no scene chrome: it stays on screen — the player,
+   the skip control — while everything around it stands down. */
+body[data-burn-moment] [data-burn-scene] [data-burn-stage] {
+  visibility: visible;
+  transition: none;
+}
+
+/* The staging time machine rides above the player's z-order (40), so it
+   stands down with the scene for the moment's duration — the film plays
+   chrome-free in the preview too. */
+body[data-burn-moment] [data-burn-preview-bar] {
+  visibility: hidden;
+}
+
 .remaining {
   color: var(--moon);
   font-size: 0.9rem;

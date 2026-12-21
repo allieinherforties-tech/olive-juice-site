@@ -48,6 +48,57 @@ interface BurnOverlayProps {
 }
 
 /**
+ * The moment player's geometry on desktop: scale the clip so its
+ * illustrated jar (BURN_MOMENT.sceneJar, measured off the poster) is
+ * exactly as wide as the scene's live jar, and place it so the two jars'
+ * bases coincide — the crossfade then hands one jar back to the other
+ * with no size or position pop. Pure: unit-tested apart from the DOM.
+ * Returns null (keep the full-frame takeover) when anything is missing.
+ */
+export function momentGeometry(
+  frameW: number,
+  frameH: number,
+  jarRect: { left: number; width: number; bottom: number; height: number },
+): React.CSSProperties | null {
+  if (!frameW || !frameH || !jarRect.width || !jarRect.height) return null;
+  const { left, width, bottom } = BURN_MOMENT.sceneJar;
+  const scale = jarRect.width / width;
+  return {
+    left: jarRect.left + jarRect.width / 2 - (left + width / 2) * scale,
+    top: jarRect.bottom - bottom * scale,
+    width: frameW * scale,
+    height: frameH * scale,
+    right: "auto",
+    bottom: "auto",
+  };
+}
+
+/** The full-frame takeover is the phone composition (measured correct);
+ *  the jar-matched frame applies from tablet widths up, where the
+ *  full-frame scale drifts ~30% past the scene's jar. */
+const DESKTOP_MOMENT_QUERY = "(min-width: 768px)";
+
+/** Read the live jar and the playing clip, and derive the jar-matched
+ *  player geometry — or null wherever a piece is missing (phone widths,
+ *  no metadata yet, no live jar to match): the CSS full-frame takeover
+ *  is the fallback and is never worse than today. */
+function computeMomentStyle(
+  player: HTMLVideoElement | null,
+): React.CSSProperties | null {
+  if (!player || !player.videoWidth || !player.videoHeight) return null;
+  if (!window.matchMedia(DESKTOP_MOMENT_QUERY).matches) return null;
+  const jar = document.querySelector("[data-burn-jar]");
+  if (!(jar instanceof HTMLElement)) return null;
+  const rect = jar.getBoundingClientRect();
+  return momentGeometry(player.videoWidth, player.videoHeight, {
+    left: rect.left,
+    width: rect.width,
+    bottom: rect.bottom,
+    height: rect.height,
+  });
+}
+
+/**
  * The nightly burn, folded into Allie's filmed cut (Dec 20): the
  * participant picks a wish first, then the full-screen player runs her
  * footage — strike, burn, smoke, the rowdy star — pick → moment →
@@ -85,6 +136,16 @@ export default function BurnOverlay({
   /** Pending moment timers (fade, completion, stall bound) — cleared on
    *  skip and unmount so a finished ritual never sets state off-screen. */
   const momentTimersRef = useRef<number[]>([]);
+  /** The playing clip's element, kept for geometry recomputation on
+   *  resize (the jar-matched frame below). */
+  const playerRef = useRef<HTMLVideoElement | null>(null);
+  /** Desktop only: the jar-matched inline geometry for the player
+   *  (momentGeometry above). Null — the CSS full-frame takeover — on
+   *  phone widths, before metadata, or whenever the live jar can't be
+   *  measured: the takeover is the graceful fallback everywhere. */
+  const [momentStyle, setMomentStyle] = useState<React.CSSProperties | null>(
+    null,
+  );
 
   const clearMomentTimers = (): void => {
     for (const t of momentTimersRef.current) window.clearTimeout(t);
@@ -193,6 +254,8 @@ export default function BurnOverlay({
   // moment plays at the catch-up rate — the wall-clock beat divides by it.
   const onLoadedMetadata = (event: React.SyntheticEvent<HTMLVideoElement>): void => {
     const player = event.currentTarget;
+    playerRef.current = player;
+    setMomentStyle(computeMomentStyle(player));
     const rate = sequenceCount > 1 ? CATCH_UP_SEQUENCE.playbackRate : 1;
     if (rate !== 1) player.playbackRate = rate;
     const duration = player.duration;
@@ -216,6 +279,35 @@ export default function BurnOverlay({
   useEffect(() => {
     if (phase === "pick") onPicking();
   }, [phase, onPicking]);
+
+  // The scene stands down while the moment plays: the body attribute
+  // (read by the global stylesheet) hides the illustrated scene — the
+  // jar, its slips, every piece of chrome that could share the screen
+  // with the film — and hands the frame to the player alone. It comes
+  // OFF the instant the crossfade tail starts (`fading`), so the film
+  // dissolves over the live scene exactly as before: the star lands,
+  // the pile decrements, the scene shows through. Delayed-hide CSS
+  // (globals.css, 600ms = the player's fade-in) keeps the poster seam
+  // invisible; reduced motion never sets it — the glow frame needs the
+  // scene on screen.
+  useEffect(() => {
+    if (reducedMotion || phase !== "moment" || fading) return;
+    document.body.dataset.burnMoment = "true";
+    return () => {
+      delete document.body.dataset.burnMoment;
+    };
+  }, [phase, fading, reducedMotion]);
+
+  // Keep the jar-matched frame on the live jar: recompute when the
+  // viewport changes mid-moment. No-op on phone (geometry stays null —
+  // the full-frame takeover owns those widths untouched).
+  useEffect(() => {
+    if (phase !== "moment") return;
+    const update = (): void =>
+      setMomentStyle(computeMomentStyle(playerRef.current));
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [phase]);
 
   // The reduced-motion release: Continue (or Skip) is the only way out of
   // the final glow — the machine never advances it on a clock. The tap
@@ -248,6 +340,7 @@ export default function BurnOverlay({
       role="status"
       aria-live="polite"
       data-phase={phase}
+      data-burn-stage=""
       style={
         {
           "--star-x": nextStar?.left,
@@ -266,6 +359,7 @@ export default function BurnOverlay({
       {phase === "moment" ? (
         <video
           className={`${styles.moment} ${fading ? styles.momentFading : ""}`}
+          style={momentStyle ?? undefined}
           src={BURN_MOMENT.src}
           poster={BURN_MOMENT.poster}
           autoPlay
