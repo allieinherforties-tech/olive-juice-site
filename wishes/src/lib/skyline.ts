@@ -13,6 +13,9 @@
 import { LANDMARKS, type Landmarks } from "./skylines";
 import { CATSKILLS } from "./skylines/catskills";
 import { SAN_FRANCISCO } from "./skylines/san-francisco";
+import { CINCINNATI } from "./skylines/cincinnati";
+import { PITTSBURGH } from "./skylines/pittsburgh";
+import { HUNTSVILLE } from "./skylines/huntsville";
 
 export interface Skyline {
   id: string;
@@ -134,6 +137,27 @@ export const SKYLINES: readonly Skyline[] = [
     label: "San Francisco",
     silhouette: [],
     landmarks: SAN_FRANCISCO,
+  },
+  // Cincinnati, Pittsburgh, and Huntsville (Allie, Dec 21): the hometown
+  // icons — the Roebling Bridge's towers and catenary, PPG Place's spiky
+  // gothic crowns with US Steel's drum, and Rocket City's standing Saturn V.
+  {
+    id: "us-cincinnati",
+    label: "Cincinnati",
+    silhouette: [],
+    landmarks: CINCINNATI,
+  },
+  {
+    id: "us-pittsburgh",
+    label: "Pittsburgh",
+    silhouette: [],
+    landmarks: PITTSBURGH,
+  },
+  {
+    id: "us-huntsville",
+    label: "Huntsville, Alabama",
+    silhouette: [],
+    landmarks: HUNTSVILLE,
   },
   // The bar cities: unchanged catalog rows, plain-bar treatment. Boston,
   // Seattle, Denver and Austin left the picker (Allie's Dec 20 copy pass);
