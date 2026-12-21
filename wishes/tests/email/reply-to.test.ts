@@ -32,6 +32,11 @@ function renderEverySurface(firstName: string | null) {
     wishes: ["I am running a marathon in every season"],
     editUrl: `${LINKS.baseUrl}/ritual?token=${LINKS.deepLinkToken}`,
     unsubscribeUrl: `${LINKS.baseUrl}/api/unsubscribe?token=${LINKS.unsubscribeToken}`,
+    // The edit invitation's day word rides the participant's stored zone
+    // (the evergreen-date fix); this clock reads 7:11pm Dec 21 in New
+    // York, pinning the render for this header-focused regression guard.
+    timeZone: "America/New_York",
+    now: new Date("2026-12-22T00:11:00.000Z"),
   });
   const magicLink = renderMagicLinkEmail({ links: LINKS });
   return [...nightly, beginning, magicLink];

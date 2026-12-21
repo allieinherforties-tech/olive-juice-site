@@ -1,3 +1,6 @@
+import { firstFirePhrase } from "@/lib/copy";
+import { firstFireTiming } from "@/lib/nights";
+
 /**
  * Email copy. The nightly series rides Allie's Dec 21 body rewrite (her
  * review of the full series): every night's body is hers verbatim, curly
@@ -210,6 +213,22 @@ export const BEGINNING_EMAIL_COPY = {
   editLine:
     "Want to change any of these? You can edit every wish right up until your first one burns tonight at 8.",
 } as const;
+
+/**
+ * The beginning email's edit invitation with the true first-fire moment,
+ * computed at render from the participant's stored timezone (Allie's
+ * "You can change this!" approval — the evergreen-date fix). Sealing
+ * before 8pm on the Night-1 date keeps her approved sentence verbatim
+ * ("tonight at 8"); after, the same shape carries "tomorrow at 8"; before
+ * the ritual begins, the spoken Night-1 date. A late joiner never reads
+ * a stale date. Templates renders it with "edit every wish" hyperlinked.
+ */
+export function beginningEditLine(now: Date, timeZone: string): string {
+  return BEGINNING_EMAIL_COPY.editLine.replace(
+    "tonight at 8",
+    firstFirePhrase(firstFireTiming(now, timeZone)),
+  );
+}
 
 /** Deck surface 14 — the footer every app email carries. */
 export const EMAIL_FOOTER = {

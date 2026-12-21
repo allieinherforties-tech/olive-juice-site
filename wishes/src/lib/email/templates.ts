@@ -4,6 +4,7 @@ import {
   MAGIC_LINK_COPY,
   type EmailCopy,
   type NamedCopy,
+  beginningEditLine,
   nightlyButton,
   nightlyEmail,
   personalize,
@@ -297,6 +298,13 @@ export function renderBeginningEmail(opts: {
   /** The magic-link entry to the review/edit view (night-0 deep link). */
   editUrl: string;
   unsubscribeUrl: string;
+  /**
+   * The participant's stored IANA zone — the edit invitation's first-fire
+   * phrase rides it (the evergreen-date fix), never the server's clock.
+   */
+  timeZone: string;
+  /** Render clock; defaults to now (tests and the send path pin it). */
+  now?: Date;
 }): RenderedEmail {
   const greeting = opts.firstName
     ? BEGINNING_EMAIL_COPY.namedGreeting.replaceAll(
@@ -311,10 +319,14 @@ export function renderBeginningEmail(opts: {
         .join("")}</ul>`
     : "";
   // The edit invitation (Allie's Dec 21 review): "edit every wish" rides
-  // the magic-link entry; the rest of her sentence stays plain. The link
-  // text is spliced in after escaping so a wish can never carry markup,
-  // and the URL is app-minted (base64url token) — no quoting hazards.
-  const editLineHtml = escapeHtml(BEGINNING_EMAIL_COPY.editLine).replace(
+  // the magic-link entry; the rest of her sentence stays plain. The day
+  // word is computed from the participant's stored timezone (the
+  // evergreen-date fix): before 8pm on the Night-1 date her approved
+  // sentence stands verbatim; a late joiner reads their own true moment.
+  const editLine = beginningEditLine(opts.now ?? new Date(), opts.timeZone);
+  // The link text is spliced in after escaping so a wish can never carry
+  // markup, and the URL is app-minted (base64url token) — no quoting hazards.
+  const editLineHtml = escapeHtml(editLine).replace(
     "edit every wish",
     `<a href="${opts.editUrl}" style="color:inherit;">edit every wish</a>`,
   );
@@ -334,7 +346,7 @@ export function renderBeginningEmail(opts: {
     greeting,
     BEGINNING_EMAIL_COPY.opening,
     opts.wishes.join("\n"),
-    `${BEGINNING_EMAIL_COPY.editLine}\n${opts.editUrl}`,
+    `${editLine}\n${opts.editUrl}`,
     BEGINNING_EMAIL_COPY.closing,
   ].join("\n\n");
   return {

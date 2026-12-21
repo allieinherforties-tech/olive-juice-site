@@ -1,4 +1,5 @@
 // Copy Deck strings, verbatim from workbook wb_pDW9VH6S sheet sh_uNhlflEW.
+import { firstFireDateLabel, firstFireTiming, type FirstFireTiming } from "./nights";
 // Round 3 of Allie's copyedit (Dec 19, 2026, her Google Doc welcome tab) is
 // integrated: the welcome and writing-desk surfaces follow that tab verbatim
 // (one doc typo — a stray space before 'unread' — normalized). The
@@ -113,6 +114,55 @@ export const NIGHTLY = {
   /** Deck row: Moreno's final-night variant for a count of one. */
   remainingFinalNight: "One wish left in the jar — the one you keep.",
 } as const;
+
+// ——— The first fire names itself (Allie's "You can change this!" approval,
+// the evergreen-date fix): no surface hardcodes December 21 — each sentence
+// substitutes the phrase computed from the participant's own clock
+// (firstFireTiming in lib/nights). The deck-verbatim constants above remain
+// the "date" case — her approved sentences before the ritual begins — and
+// the near phrasings ride the same shape as her approved beginning-email
+// line ("tonight at 8" / "tomorrow at 8"). Deck cells pending update;
+// copyFidelity pins both phrasings at fixed clocks.
+
+/** The first-fire moment as a sentence fragment, time included. */
+export function firstFirePhrase(timing: FirstFireTiming): string {
+  switch (timing) {
+    case "tonight":
+      return "tonight at 8";
+    case "tomorrow":
+      return "tomorrow at 8";
+    case "date":
+      return `on ${firstFireDateLabel()} at 8`;
+  }
+}
+
+/**
+ * The Door's first-wish line for the visitor's own clock. The deck cell
+ * stands before the ritual ("date"); on the Night-1 date itself and the
+ * day before, the same sentence carries the near phrase instead of the
+ * calendar date. After night 1 lights, the deck's late-joiner swap takes
+ * over (the caller keys that on litNight) — this function never sees it.
+ */
+export function welcomeFirstFireLine(now: Date, timeZone: string): string {
+  const timing = firstFireTiming(now, timeZone);
+  if (timing === "date") return WELCOME.firstFireLine;
+  return `The first wish sparks ${firstFirePhrase(timing)}pm.`;
+}
+
+/**
+ * The Writing Desk's edit notice with the true first-fire moment: her
+ * sentence before the ritual (the deck cell, verbatim), the near phrase
+ * inside her sentence shape once night 1 has lit — a late joiner's jar
+ * stays editable only until their own next 8pm, never December 21.
+ */
+export function editNoticeLine(now: Date, timeZone: string): string {
+  const timing = firstFireTiming(now, timeZone);
+  if (timing === "date") return WRITING.editNotice;
+  return WRITING.editNotice.replace(
+    "until the first fire on December 21.",
+    `until the first fire ${firstFirePhrase(timing)}.`,
+  );
+}
 
 /** The next-night line with [N] filled: the night after the one just burned. */
 export function nextNightEmailLine(nextNight: number): string {

@@ -62,6 +62,9 @@ export async function buildBeginningEmail(deps: {
     wishes: texts,
     editUrl: editUrl(deps.baseUrl, deps.participantId),
     unsubscribeUrl: `${deps.baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(deps.participantId)}`,
+    // The first-fire phrase rides the participant's stored zone (the
+    // evergreen-date fix), never the server's clock zone.
+    timeZone: participant.timezone,
   });
 }
 
@@ -126,6 +129,11 @@ export async function sendBeginningEmail(deps: {
     wishes: texts,
     editUrl: editUrl(deps.baseUrl, deps.participantId),
     unsubscribeUrl: `${deps.baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(deps.participantId)}`,
+    // The first-fire phrase rides the participant's stored zone (the
+    // evergreen-date fix), never the server's clock zone; the send's own
+    // clock (deps.now) pins the render for the safety-net retry.
+    timeZone: participant.timezone,
+    now: deps.now,
   });
   await (deps.transport ?? transportFromEnv()).send({
     to: participant.email,

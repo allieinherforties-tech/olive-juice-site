@@ -15,6 +15,13 @@ import {
   type TemplateLinks,
 } from "@/lib/email/templates";
 
+// Fixed render clock for the beginning email's first-fire phrase (the
+// evergreen-date fix): this UTC instant reads 7:11pm Dec 21 in New York —
+// before night 1 lights, so the phrase is Allie's approved "tonight at 8"
+// verbatim. Module scope: the sweep tests render the beginning email too.
+const NY = "America/New_York";
+const NIGHT1_EVE_NY = new Date("2026-12-22T00:11:00.000Z");
+
 /**
  * Rendered-email tests (spec D6): snapshot tests for name/no-name
  * variants, and the no-wish-content sweep — the assertion that no
@@ -335,6 +342,8 @@ describe("personalization sweep — no unreplaced name token on any surface", ()
           wishes: ["Wish one", "Wish two"],
           editUrl: "https://wishes.olivejuice.digital/ritual?token=edit-sweep",
           unsubscribeUrl: UNSUB,
+          timeZone: NY,
+          now: NIGHT1_EVE_NY,
         }),
       ],
       // The onboarding/magic-link fallback takes no name parameter — its
@@ -368,6 +377,8 @@ describe("personalization sweep — no unreplaced name token on any surface", ()
             wishes: ["Wish one"],
             editUrl: "https://wishes.olivejuice.digital/ritual?token=edit-sweep",
             unsubscribeUrl: UNSUB,
+            timeZone: NY,
+            now: NIGHT1_EVE_NY,
           }),
         ],
       ];
@@ -473,6 +484,8 @@ describe("beginning email rendering (deck surface 7a)", () => {
       wishes: ["Wish one", "Wish two"],
       editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
+      timeZone: NY,
+      now: NIGHT1_EVE_NY,
     });
     expect(email.subject).toBe("Your thirteen wishes");
     expect(email.text).toContain("Hey,");
@@ -506,6 +519,8 @@ describe("beginning email rendering (deck surface 7a)", () => {
       wishes: ["Wish one"],
       editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
+      timeZone: NY,
+      now: NIGHT1_EVE_NY,
     });
     expect(email.text).toContain("Robin,");
     expect(email.text).not.toContain("{first name}");
@@ -517,6 +532,8 @@ describe("beginning email rendering (deck surface 7a)", () => {
       wishes: ["first & foremost", "<b>second</b>"],
       editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
+      timeZone: NY,
+      now: NIGHT1_EVE_NY,
     });
     // Each wish is its own bullet, in ordinal order, routed through
     // escapeHtml before wrapping — the participant's words, never markup.
@@ -537,6 +554,8 @@ describe("beginning email rendering (deck surface 7a)", () => {
       wishes: [],
       editUrl: EDIT_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
+      timeZone: NY,
+      now: NIGHT1_EVE_NY,
     });
     expect(email.text).toContain(BEGINNING_EMAIL_COPY.opening);
   });
@@ -551,6 +570,8 @@ describe("beginning email rendering (deck surface 7a)", () => {
         ],
         editUrl: EDIT_URL,
         unsubscribeUrl: UNSUBSCRIBE_URL,
+        timeZone: NY,
+        now: NIGHT1_EVE_NY,
       }),
     ).toMatchSnapshot();
   });

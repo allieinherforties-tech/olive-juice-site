@@ -9,7 +9,7 @@ import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
-import { CATCH_UP, ERRORS, NIGHTLY, nextNightEmailLine, remainingLine, severalMissedLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, ERRORS, NIGHTLY, WELCOME, nextNightEmailLine, remainingLine, severalMissedLine, welcomeFirstFireLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
 import { isRevealOpen, litNight, NIGHT_COUNT } from "@/lib/nights";
 import {
@@ -197,7 +197,15 @@ export default function RitualApp({
     }
     return (
       <WelcomeScreen
-        lateJoiner={litNight(new Date(), timeZone) >= 1}
+        // The Door's first-wish line for this visitor's own clock (the
+        // evergreen-date fix): the deck's late-joiner swap once night 1
+        // has lit, otherwise the computed spark line — tonight, tomorrow,
+        // or the spoken Night-1 date, never a stale one.
+        firstFireLine={
+          litNight(new Date(), timeZone) >= 1
+            ? WELCOME.firstFireLineLateJoiner
+            : welcomeFirstFireLine(new Date(), timeZone)
+        }
         error={signupError}
         onSubmit={(firstName, email) => {
           void (async () => {

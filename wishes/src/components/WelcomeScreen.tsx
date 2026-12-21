@@ -11,8 +11,12 @@ import StoryOverlay from "./StoryOverlay";
 import styles from "./WelcomeScreen.module.css";
 
 interface WelcomeScreenProps {
-  /** After night 1 has lit, the Door swaps the first-fire line's wording. */
-  lateJoiner: boolean;
+  /**
+   * The Door's first-wish line, computed by the caller from the visitor's
+   * own clock (the evergreen-date fix): the deck's late-joiner swap once
+   * night 1 has lit, otherwise welcomeFirstFireLine — never a stale date.
+   */
+  firstFireLine: string;
   /** Signup failure, announced inline (SC 3.3.1) instead of an alert dialog. */
   error?: string | null;
   onSubmit: (firstName: string, email: string) => void;
@@ -42,7 +46,7 @@ interface WelcomeScreenProps {
  * as a reviewable stage.
  */
 export default function WelcomeScreen({
-  lateJoiner,
+  firstFireLine,
   error,
   onSubmit,
   initialDoorView: pinned,
@@ -115,9 +119,7 @@ export default function WelcomeScreen({
         >
           {WELCOME.storyLink}
         </button>
-        <p className={styles.firstFire}>
-          {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
-        </p>
+        <p className={styles.firstFire}>{firstFireLine}</p>
         {error ? (
           <p className={styles.error} role="alert">
             {error}

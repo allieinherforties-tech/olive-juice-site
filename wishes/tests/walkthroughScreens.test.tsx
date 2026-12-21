@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
-import { MAGIC_LINK, NIGHTLY, nextNightEmailLine, WRITING, WELCOME, SIGNUP } from "@/lib/copy";
+import { MAGIC_LINK, NIGHTLY, nextNightEmailLine, WRITING, WELCOME, SIGNUP, welcomeFirstFireLine } from "@/lib/copy";
+import { litNight } from "@/lib/nights";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
 beforeAll(() => {
@@ -44,14 +45,22 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
     // One screen of copy (Allie, Dec 20): the explainer sub is gone from
-    // the Door — the story overlay carries that information — and the
-    // first-wish line is the deck's original line, verbatim (her final
-    // call after two rewordings). The exports stand.
+    // the Door — the story overlay carries that information. The deck's
+    // original line remains the export's "date" case (her final call after
+    // two rewordings); the rendered line is computed from the clock below.
     expect(screen.queryByText(WELCOME.headline)).toBeNull();
-    expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
-    // Trimmed on mobile (Allie, Dec 20, PR #85): the second sentence
-    // wrapped as a second yellow line on phone — one sentence only.
-    expect(WELCOME.firstFireLine).toBe("The first wish sparks December 21st at 8pm.");
+    // The Door's first-wish line is computed from the visitor's own clock
+    // (the evergreen-date fix): the walkthrough pins the same expression
+    // RitualApp renders — the deck's December sentence before the ritual,
+    // the near phrase on the boundary days, and the deck's late-joiner
+    // swap once night 1 has lit. Never a stale date.
+    const now = new Date();
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const doorLine =
+      litNight(now, timeZone) >= 1
+        ? WELCOME.firstFireLineLateJoiner
+        : welcomeFirstFireLine(now, timeZone);
+    expect(screen.getByText(doorLine)).toBeTruthy();
 
     // Combined page (Allie, Dec 20, supersedes PR #78's Begin-reveals-
     // form pass): no Begin step — the form renders inline, and the
