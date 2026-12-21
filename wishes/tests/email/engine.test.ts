@@ -236,8 +236,9 @@ describe("catch-up", () => {
       // Tonight's email is night 4's, with the catch-up nudge on top.
       expect(sent.subject).toBe("Night 4 Reminder");
       expect(sent.text).toContain("A few nights to catch up on.");
+      // Night 4's Dec 21 rewrite, base variant, with its linked phrase.
       expect(sent.text).toContain(
-        "Four nights in, you’re in the flow.",
+        "By now you’re in the flow (https://philadelphiaprintworks.com/cdn/shop/collections/Yoga_24.jpg?v=1715794064&width=1070). Sit, breathe once, let it burn.",
       );
     });
   });

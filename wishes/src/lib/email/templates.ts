@@ -39,14 +39,60 @@ function renderHtml(opts: {
   buttonLabel: string;
   buttonUrl: string;
   unsubscribeUrl: string;
+  /** Href for the body's «»-wrapped phrase; null/undefined links nothing. */
+  linkUrl?: string | null;
 }): string {
   return renderLayout({
-    // Plain-text body → escape exactly once, then break the lines.
-    bodyHtml: escapeHtml(opts.body).replace(/\n/g, "<br />"),
+    // Plain-text body → escape exactly once, then break the lines and
+    // anchor the copy's «»-wrapped phrase (the markers survive escaping).
+    bodyHtml: linkifyAnchors(
+      escapeHtml(opts.body).replace(/\n/g, "<br />"),
+      opts.linkUrl ?? null,
+    ),
     button: { label: opts.buttonLabel, url: opts.buttonUrl },
     unsubscribeUrl: opts.unsubscribeUrl,
   });
 }
+
+/**
+ * The linked phrase's anchor style. The template's only prior anchor
+ * styling is the footer's gray (#8b93b8); on the card, under the cream
+ * body text (#f5efe0), the linked phrase needs to read as a link — so it
+ * takes the star gold and an underline, visible against both the card's
+ * navy and the surrounding text.
+ */
+const BODY_LINK_STYLE = "color:#e8c46b;text-decoration:underline;";
+
+/** A «»-wrapped phrase: Allie's copy marker for the night's one link. */
+const MARKED_PHRASE = /«(.+?)»/g;
+const MARKER_CHARS = /[«»]/g;
+
+/**
+ * Anchor the copy's «»-wrapped phrase (html path). Input is ALREADY
+ * ESCAPED — the markers pass through escapeHtml untouched, so the
+ * wrapped phrase can be lifted straight into the anchor. The href is
+ * attribute-escaped here (ampersands become &amp;). A linkless body
+ * never renders a marker: the guillemets are stripped.
+ */
+function linkifyAnchors(escapedBody: string, linkUrl: string | null): string {
+  if (!linkUrl) return escapedBody.replace(MARKER_CHARS, "");
+  const href = escapeHtml(linkUrl);
+  return escapedBody.replaceAll(MARKED_PHRASE, (_match, phrase: string) =>
+    `<a href="${href}" target="_blank" rel="noopener" style="${BODY_LINK_STYLE}">${phrase}</a>`,
+  );
+}
+
+/**
+ * The plain-text twin: the phrase stays in place, the URL rides after it
+ * in parentheses — the standard text-email convention for a link.
+ */
+function linkifyPlainText(body: string, linkUrl: string | null): string {
+  if (!linkUrl) return body.replace(MARKER_CHARS, "");
+  return body.replaceAll(MARKED_PHRASE, (_match, phrase: string) =>
+    `${phrase} (${linkUrl})`,
+  );
+}
+
 /**
  * The shared night-sky shell. `bodyHtml` arrives PRE-ESCAPED — the caller
  * owns escaping, which is how the beginning email can escape its wish
@@ -133,7 +179,14 @@ function escapeHtml(text: string): string {
  */
 function pick(copy: NamedCopy, firstName: string | null): EmailCopy {
   if (firstName && copy.named) {
-    return { subject: copy.base.subject, body: copy.named.body };
+    return {
+      subject: copy.base.subject,
+      body: copy.named.body,
+      // The linked phrase rides the body variant: same href by
+      // construction, but it must survive the pick or the named render
+      // silently loses its anchor.
+      linkUrl: copy.named.linkUrl,
+    };
   }
   return copy.base;
 }
@@ -206,6 +259,7 @@ function renderWithButtons(opts: {
 }): RenderedEmail {
   const { baseUrl, deepLinkToken, unsubscribeToken } = opts.links;
   const deckBody = personalize(opts.copy, opts.firstName);
+  const linkUrl = opts.copy.linkUrl;
   const body = opts.catchUpLine
     ? `${opts.catchUpLine}\n\n${deckBody}`
     : deckBody;
@@ -218,8 +272,9 @@ function renderWithButtons(opts: {
       buttonLabel: opts.buttonLabel,
       buttonUrl,
       unsubscribeUrl,
+      linkUrl,
     }),
-    text: `${body}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}`,
+    text: `${linkifyPlainText(body, linkUrl)}\n\n${opts.buttonLabel}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}`,
   };
 }
 

@@ -256,9 +256,10 @@
   {
     "surface": "7. Nightly email, night 1",
     "element": "Body",
-    "copy": "Your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "withName": "{first name}, your jar is sealed and waiting for you to light your first wish. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired. Dec 21 Night-1 review: opening replaced with Allie's line ('Your jar is sealed and waiting for you to light your first wish.'), name leading the variant. Deck cell pending update; flagged in the PR."
+    "copy": "Your jar is «sealed and waiting for you» to light your first wish.",
+    "withName": "{first name}, your jar is «sealed and waiting for you» to light your first wish.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Voice pass: 'somewhere in it sits' tightened to 'in it waits'; the name now leads the variant. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired. Dec 21 Night-1 review: opening replaced with Allie's line ('Your jar is sealed and waiting for you to light your first wish.'), name leading the variant. Deck cell pending update; flagged in the PR.",
+    "link": "https://www.youtube.com/watch?v=faG8RiaANek"
   },
   {
     "surface": "7. Nightly email, nights 1–12",
@@ -277,9 +278,10 @@
   {
     "surface": "7. Nightly email, night 2",
     "element": "Body",
-    "copy": "One night closer to New Year’s. Tonight another joins it. Fold, flame, done.",
-    "withName": "{first name}, one night closer to New Year’s.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant reads better with 'night sky' trimmed to 'sky', since the email is read away from the window. Dec 21 Night-2 review: opening replaced with Allie's line ('one night closer to New Year's'), base variant reworded to match. Deck cell pending update; flagged in the PR."
+    "copy": "«One night closer» to New Year’s.",
+    "withName": "{first name}, «one night closer» to New Year’s.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Voice pass: variant reads better with 'night sky' trimmed to 'sky', since the email is read away from the window. Dec 21 Night-2 review: opening replaced with Allie's line ('one night closer to New Year's'), base variant reworded to match. Deck cell pending update; flagged in the PR.",
+    "link": "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2FlZ2w4cXd3N2h5ZXVlbXBmbjZibGZ1ZHR0ZDEzbHpmYWllOWdvcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RrkDSwBlrkGYU118oJ/giphy.gif"
   },
   {
     "surface": "7. Nightly email, night 3",
@@ -291,9 +293,10 @@
   {
     "surface": "7. Nightly email, night 3",
     "element": "Body",
-    "copy": "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
-    "withName": "{first name}, a wish is ready for the fire.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "Another wish is ready for the fire. Tonight makes «three».",
+    "withName": "{first name}, another wish is ready for the fire. Tonight makes «three».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever.",
+    "link": "https://www.youtube.com/watch?v=hJlwFvVrW50"
   },
   {
     "surface": "7. Nightly email, night 4",
@@ -305,9 +308,10 @@
   {
     "surface": "7. Nightly email, night 4",
     "element": "Body",
-    "copy": "Four nights in, you’re in the flow. Sit, breathe once, let it burn.",
-    "withName": "{first name}, by now you’re in the flow. Sit, breathe once, let it burn.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Dec 21 Night-4 review: 'the ritual knows itself' → 'you're in the flow' (named variant verbatim; base clause aligned). Deck cell pending update; flagged in the PR."
+    "copy": "By now you’re in the «flow». Sit, breathe once, let it burn.",
+    "withName": "{first name}, by now you’re in the «flow». Sit, breathe once, let it burn.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Dec 21 Night-4 review: 'the ritual knows itself' → 'you're in the flow' (named variant verbatim; base clause aligned). Deck cell pending update; flagged in the PR.",
+    "link": "https://philadelphiaprintworks.com/cdn/shop/collections/Yoga_24.jpg?v=1715794064&width=1070"
   },
   {
     "surface": "7. Nightly email, night 5",
@@ -319,9 +323,10 @@
   {
     "surface": "7. Nightly email, night 5",
     "element": "Body",
-    "copy": "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
-    "withName": "{first name}, five down, seven to go.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: 'all the rest' cut; the superlative was doing no work."
+    "copy": "«Five stars». For your night & your year ahead.",
+    "withName": null,
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Her line carries no name greeting — the base line serves both variants. Night count lives in the subject for this email. No wish content, ever. Voice pass: 'all the rest' cut; the superlative was doing no work.",
+    "link": "https://getyarn.io/yarn-clip/f46eb52c-6d71-4ce7-9567-e7c54056f817"
   },
   {
     "surface": "7. Nightly email, night 6",
@@ -333,9 +338,10 @@
   {
     "surface": "7. Nightly email, night 6",
     "element": "Body",
-    "copy": "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-    "withName": "{first name}, halfway through the burn.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "Happy Boxing Day! Keep up the «good work».",
+    "withName": "{first name} Happy Boxing Day! Keep up the «good work».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever.",
+    "link": "https://www.youtube.com/watch?v=2ATpP9lgseM"
   },
   {
     "surface": "7. Nightly email, night 7",
@@ -347,9 +353,10 @@
   {
     "surface": "7. Nightly email, night 7",
     "element": "Body",
-    "copy": "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
-    "withName": "{first name}, what tonight's slip says, only you ever knew.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: rebuilt so night 7 shares no image with night 1 ('folded by your own hand') and no shape with night 4. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
+    "copy": "A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+    "withName": "{first name}, A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Voice pass: rebuilt so night 7 shares no image with night 1 ('folded by your own hand') and no shape with night 4. Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired.",
+    "link": "https://www.youtube.com/watch?v=TJU_HGZFjgo"
   },
   {
     "surface": "7. Nightly email, night 8",
@@ -361,9 +368,10 @@
   {
     "surface": "7. Nightly email, night 8",
     "element": "Body",
-    "copy": "In the good way. Four slips stand between you and the one you keep.",
-    "withName": "{first name}, in the good way. Four slips stand between you and the one you keep.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+    "withName": "{first name}, Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever.",
+    "link": "https://www.youtube.com/watch?v=kle2xHhRHg4"
   },
   {
     "surface": "7. Nightly email, night 9",
@@ -375,9 +383,10 @@
   {
     "surface": "7. Nightly email, night 9",
     "element": "Body",
-    "copy": "Nine stars now. The window looks borrowed from a planetarium.",
-    "withName": "{first name}, nine stars now. The window looks borrowed from a planetarium.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "Nine stars already! Your window looks borrowed from a «planetarium».",
+    "withName": "{first name}, nine stars already! Your window looks borrowed from a «planetarium».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever.",
+    "link": "https://qph.fs.quoracdn.net/main-qimg-751fff4c8841d04c082bc9e63fa852b3"
   },
   {
     "surface": "7. Nightly email, night 10",
@@ -389,9 +398,10 @@
   {
     "surface": "7. Nightly email, night 10",
     "element": "Body",
-    "copy": "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
-    "withName": "{first name}, ten wishes in the wind.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant trimmed so it does not recite the whole first sentence back; '{first name}, ten wishes in the wind. Three left in the bowl.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
+    "copy": "Ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+    "withName": "{first name}, ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Voice pass: variant trimmed so it does not recite the whole first sentence back; '{first name}, ten wishes in the wind. Three left in the bowl.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired.",
+    "link": "https://www.youtube.com/watch?v=trTyxHm4H5w&time_continue=22&source_ve_path=MTM5MTE3LDIxNDI4Mw&embeds_referring_euri=https%3A%2F%2Fwww.google.com%2Fsearch%3Fq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2Bepisode%26oq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2B%26gs_l"
   },
   {
     "surface": "7. Nightly email, night 11",
@@ -403,9 +413,10 @@
   {
     "surface": "7. Nightly email, night 11",
     "element": "Body",
-    "copy": "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-    "withName": "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever."
+    "copy": "11 nights already. On your way to your own celestial milestone. «Bravo».",
+    "withName": "{first name}, 11 nights already. On your way to your own celestial milestone. «Bravo».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever.",
+    "link": "https://www.youtube.com/watch?v=PZidLxbMa54"
   },
   {
     "surface": "7. Nightly email, night 12",
@@ -417,9 +428,10 @@
   {
     "surface": "7. Nightly email, night 12",
     "element": "Body",
-    "copy": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
-    "withName": "{first name}, tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded, and it has your name on it.",
-    "notes": "Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired."
+    "copy": "Tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
+    "withName": "{first name}, tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Night count lives in the subject for this email. No wish content, ever. Voice pass: variant tightened to '{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.' Resolved (mason-jar swap, Dec 19): Allie chose the Ball mason jar everywhere (chat decision); bowl wording retired.",
+    "link": "https://i.etsystatic.com/47372266/r/il/b535be/7025306893/il_fullxfull.7025306893_7ie8.jpg"
   },
   {
     "surface": "7a. Beginning email",
@@ -473,9 +485,10 @@
   {
     "surface": "8. Night 13 email",
     "element": "Body",
-    "copy": "Twelve went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
-    "withName": "{first name}, twelve wishes went to the fire unread. The thirteenth stayed folded, and tonight it glows instead of burning. Come open the wish you keep for 2027.",
-    "notes": "Reveal-night email changes voice, per the blueprint. Send time: 8pm again, or later for a 'tonight' feel. Allie's call."
+    "copy": "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has «all been worthwhile».",
+    "withName": "{first name}, Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has «all been worthwhile».",
+    "notes": "Dec 21 series rewrite (full-series body review with hyperlinks): Allie's body verbatim; the «»-wrapped phrase is the night's one hyperlink and its href rides the link field. Reveal-night email changes voice, per the blueprint. Send time: 8pm again, or later for a 'tonight' feel. Allie's call.",
+    "link": "https://www.youtube.com/watch?v=t365MuktYQs"
   },
   {
     "surface": "8. Night 13 email",
