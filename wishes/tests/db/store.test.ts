@@ -167,19 +167,28 @@ describe("sealed-wish rejection", () => {
     ).rejects.toBeInstanceOf(SealedWishError);
   });
 
-  it("rejects content changes even at the service level, via trigger", async () => {
+  it("rejects content changes even at the service level, via trigger, once the window closes", async () => {
+    // The edit window (migration 0010) allows a sealed→sealed content
+    // change only while zero burns exist; the first burn closes it for
+    // every slip, and even a raw service-role UPDATE is refused.
     const [a] = await seedParticipants();
     await store.saveWish(a, 1, "sealed text");
     await admin.query(
       "update wishes set status = 'sealed' where participant_id = $1 and ordinal = 1",
       [a],
     );
+    await store.saveWish(a, 2, "the first fire");
+    await admin.query(
+      "update wishes set status = 'sealed' where participant_id = $1 and ordinal = 2",
+      [a],
+    );
+    await store.burnWish(a, 2);
     await expect(
       admin.query(
         "update wishes set content_encrypted = 'forged' where participant_id = $1 and ordinal = 1",
         [a],
       ),
-    ).rejects.toThrow(/can no longer be modified/);
+    ).rejects.toThrow(/edit window has closed/);
   });
 
   it("prevents burned content from ever being set back", async () => {
@@ -192,6 +201,62 @@ describe("sealed-wish rejection", () => {
         [a],
       ),
     ).rejects.toThrow(/must have null content|no longer be modified/);
+  });
+});
+
+describe("post-seal edit window (Allie's Dec 21 review)", () => {
+  it("stores a sealed wish's edit as ciphertext, decryptable only through the store", async () => {
+    const [a] = await seedParticipants();
+    await store.saveWish(a, 1, "the original words");
+    await admin.query(
+      "update wishes set status = 'sealed' where participant_id = $1 and ordinal = 1",
+      [a],
+    );
+    const edited = await store.editSealedWish(a, 1, "the revised words");
+    expect(edited.content).toBe("the revised words");
+    expect(edited.status).toBe("sealed");
+    // Same guarantee as saveWish: the column is ciphertext, the round
+    // trip decrypts only through the store.
+    const row = await admin.query<{ content_encrypted: string }>(
+      "select content_encrypted from wishes where participant_id = $1 and ordinal = 1",
+      [a],
+    );
+    expect(row.rows[0].content_encrypted).not.toContain("revised words");
+    const wishes = await store.getWishes(a);
+    expect(wishes[0].content).toBe("the revised words");
+  });
+
+  it("rejects an edit through the trigger once any burn exists", async () => {
+    const [a] = await seedParticipants();
+    await store.saveWish(a, 1, "still editable");
+    await store.saveWish(a, 2, "the first fire");
+    await admin.query(
+      "update wishes set status = 'sealed' where participant_id = $1 and ordinal = 1",
+      [a],
+    );
+    await admin.query(
+      "update wishes set status = 'sealed' where participant_id = $1 and ordinal = 2",
+      [a],
+    );
+    // Zero burns: the window is open, the edit lands.
+    await store.editSealedWish(a, 1, "edited inside the window");
+    // Night 1's burn ceremony completes: the window shuts for every slip.
+    await store.burnWish(a, 2);
+    await expect(
+      store.editSealedWish(a, 1, "edited after the ceremony"),
+    ).rejects.toThrow(/edit window has closed/);
+  });
+
+  it("never edits a burned slip through the store", async () => {
+    const [a] = await seedParticipants();
+    await store.saveWish(a, 1, "burn me");
+    await store.burnWish(a, 1);
+    await expect(
+      store.editSealedWish(a, 1, "resurrected"),
+    ).rejects.toThrow();
+    const wishes = await store.getWishes(a);
+    expect(wishes[0].content).toBeNull();
+    expect(wishes[0].status).toBe("burned");
   });
 });
 

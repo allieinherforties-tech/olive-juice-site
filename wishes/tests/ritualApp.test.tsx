@@ -162,7 +162,9 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     failing = false;
     await user.click(screen.getByRole("button", { name: ERRORS.retry }));
     await waitFor(() =>
-      expect(screen.getByText(remainingLine(13))).toBeTruthy(),
+      // A sealed jar recovers onto its post-seal review landing (Allie's
+      // Dec 21 rule 1) — a real ritual surface, not the signup flow.
+      expect(screen.getByText("Your thirteen wishes.")).toBeTruthy(),
     );
     // Retry only ever hit the state endpoint: no signup POST in the path.
     const calls = fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit?]>;
@@ -489,12 +491,12 @@ describe("RitualApp burn preview gate", () => {
     window.history.replaceState(null, "", "/?night=13");
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
-    // Real clock is pinned before the first fire (night 0): a sealed jar
-    // holds — no burn button, no invitation — and never night 13's
-    // catch-up state, and never the preview bar.
-    await waitFor(() =>
-      expect(screen.getByText(remainingLine(13))).toBeTruthy(),
-    );
+    // Real clock is pinned before the first fire (night 0): a sealed,
+    // caught-up jar lands on the post-seal review (Allie's Dec 21 rule 1)
+    // — thirteen editable entries, no burn button, no catch-up state, and
+    // never night 13's machine.
+    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
+    expect(screen.getAllByRole("textbox")).toHaveLength(13);
     expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
     expect(screen.queryByText(/Night \d+ of 13/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Night machine controls" })).toBeNull();
@@ -564,5 +566,100 @@ describe("RitualApp burn preview gate", () => {
     );
     const last = vi.mocked(window.fetch).mock.calls.at(-1)?.[1];
     expect(last?.method).toBe("DELETE");
+  });
+});
+
+describe("the post-seal review (Allie's Dec 21 rules 1 and 2)", () => {
+  it("a sealed, caught-up jar lands on all thirteen entries, editable, and a save rides the store path", async () => {
+    const user = userEvent.setup();
+    const puts: Array<{
+      wishes?: Array<{ ordinal: number; content: string }>;
+      burnedOrdinals?: number[];
+    }> = [];
+    let served = sealedState();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+        const url = String(args[0]);
+        const method = args[1]?.method ?? "GET";
+        if (url.includes("/api/ritual") && method === "PUT") {
+          const body = JSON.parse((args[1]?.body as string) ?? "{}");
+          puts.push(body.state);
+          // Echo the server's reconstruction: her edit, sealed status.
+          served = {
+            ...served,
+            wishes: served.wishes.map((w, i) => ({
+              ...w,
+              content: body.state.wishes[i].content,
+            })),
+          };
+        }
+        return Response.json({ state: served }, { status: 200 });
+      }),
+    );
+    render(<RitualApp previewEnabled={false} />);
+
+    // The landing: all thirteen together, her own words in the fields.
+    await screen.findByText("Your thirteen wishes.");
+    const slips = screen.getAllByRole("textbox");
+    expect(slips).toHaveLength(13);
+    expect((slips[0] as HTMLTextAreaElement).value).toBe("Wish 1.");
+
+    // She edits her first wish and saves — the PUT carries the changed
+    // content with zero burns (the edit window stands).
+    await user.type(slips[0], " — revised");
+    await user.click(screen.getByRole("button", { name: "Save my changes" }));
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(puts[0].burnedOrdinals).toEqual([]);
+    const edited = puts[0].wishes?.find((w) => w.ordinal === 1);
+    expect(edited?.content).toBe("Wish 1. — revised");
+    // A landed save returns her to the jar.
+    expect(await screen.findByText(remainingLine(13))).toBeTruthy();
+  });
+
+  it("after the Night 1 burn the same view is read-only — no input, no save", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState([BURN_ORDER[0]]));
+    render(<RitualApp previewEnabled={false} />);
+
+    // Night 0 with one burn is still the wait: the jar screens show, and
+    // the review rides the quiet control.
+    await screen.findByText(remainingLine(12));
+    await user.click(screen.getByRole("button", { name: "Review my wishes" }));
+
+    // Read-only: her thirteen words as folded — text, not inputs — with
+    // no save control anywhere.
+    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByText("Wish 1.")).toBeTruthy();
+    expect(screen.getByText("The kept one.")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Save my changes" }),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        "Your wishes are sealed in as written — the jar keeps them for you.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("with the window open, the review opens editable from the jar screens", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    // Back to the jar (the review is the landing; Back dismisses it).
+    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    expect(await screen.findByText(remainingLine(13))).toBeTruthy();
+    // The quiet control re-opens the same view, still editable.
+    await user.click(screen.getByRole("button", { name: "Review my wishes" }));
+    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
+    expect(screen.getAllByRole("textbox")).toHaveLength(13);
+    expect(
+      screen.getByText(
+        "Edit right up until your first wish burns — after that, the jar keeps them exactly as written.",
+      ),
+    ).toBeTruthy();
   });
 });

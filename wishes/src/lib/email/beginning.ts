@@ -1,5 +1,6 @@
 import type { WishStore } from "@/lib/db/store";
 import {
+  createDeepLinkToken,
   createUnsubscribeToken,
 } from "./tokens";
 import {
@@ -59,8 +60,22 @@ export async function buildBeginningEmail(deps: {
   return renderBeginningEmail({
     firstName: participant.firstName,
     wishes: texts,
+    editUrl: editUrl(deps.baseUrl, deps.participantId),
     unsubscribeUrl: `${deps.baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(deps.participantId)}`,
   });
+}
+
+/**
+ * The edit invitation's href (Allie's Dec 21 review): the same magic-link
+ * entry the fallback email's button rides — a night-0 deep-link token, not
+ * single-use, 48-hour expiry — landing on the ritual with a session cookie.
+ * A sealed, unburned participant arrives on the thirteen-together review;
+ * the beginning email only ever sends at seal time, when the window is by
+ * definition still open.
+ */
+function editUrl(baseUrl: string, participantId: string): string {
+  const token = createDeepLinkToken({ participantId, night: 0 });
+  return `${baseUrl}/ritual?token=${token}`;
 }
 
 export async function sendBeginningEmail(deps: {
@@ -109,6 +124,7 @@ export async function sendBeginningEmail(deps: {
   const rendered = renderBeginningEmail({
     firstName: participant.firstName,
     wishes: texts,
+    editUrl: editUrl(deps.baseUrl, deps.participantId),
     unsubscribeUrl: `${deps.baseUrl}/api/unsubscribe?token=${createUnsubscribeToken(deps.participantId)}`,
   });
   await (deps.transport ?? transportFromEnv()).send({

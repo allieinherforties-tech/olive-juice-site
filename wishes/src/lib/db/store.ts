@@ -74,6 +74,18 @@ export interface WishStore {
     content: string,
   ): Promise<WishRecord>;
 
+  /**
+   * Edit one sealed wish's content (Allie's Dec 21 edit window): the row
+   * must still be sealed — a burned or kept slip is untouchable, and the
+   * immutability trigger (migration 0010) refuses the write once any burn
+   * exists for the participant. Encrypted on the same path as saveWish.
+   */
+  editSealedWish(
+    participantId: string,
+    ordinal: number,
+    content: string,
+  ): Promise<WishRecord>;
+
   getWishes(participantId: string): Promise<WishRecord[]>;
 
   /**

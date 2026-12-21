@@ -6,11 +6,12 @@ import {
   BURN_ORDER,
   catchUpCount,
   catchUpSessionSize,
-  editedWishesWhileSealed,
+  editWindowOpen,
   emptyState,
   keptWish,
   nextAction,
   rejectedBurns,
+  rejectedSealedEdits,
   waitingWishes,
   type RitualState,
 } from "@/lib/ritual";
@@ -264,8 +265,26 @@ describe("kept wish", () => {
   });
 });
 
-describe("editedWishesWhileSealed", () => {
-  it("flags a genuine edit of sealed content", () => {
+describe("editWindowOpen (Allie's Dec 21 edit window)", () => {
+  it("stands while the jar is sealed with zero burns", () => {
+    expect(editWindowOpen(sealedState())).toBe(true);
+  });
+
+  it("closes the moment the Night 1 burn is recorded", () => {
+    // The first burn IS Night 1's ceremony completing — one record, and
+    // the window shuts for every slip at once.
+    expect(editWindowOpen(applyBurn(sealedState(), BURN_ORDER[0]))).toBe(
+      false,
+    );
+  });
+
+  it("never stands for an unsealed jar (the desk owns that phase)", () => {
+    expect(editWindowOpen(emptyState())).toBe(false);
+  });
+});
+
+describe("rejectedSealedEdits", () => {
+  it("allows a genuine edit while the window is open", () => {
     const current = sealedState();
     const incoming = {
       wishes: current.wishes.map((w) =>
@@ -273,7 +292,18 @@ describe("editedWishesWhileSealed", () => {
       ),
       burnedOrdinals: [],
     };
-    expect(editedWishesWhileSealed(current, incoming)).toEqual([1]);
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
+  });
+
+  it("flags a genuine edit once the window is closed", () => {
+    const current = applyBurn(sealedState(), BURN_ORDER[0]);
+    const incoming = {
+      wishes: current.wishes.map((w) =>
+        w.ordinal === 2 ? { ...w, content: "changed" } : w,
+      ),
+      burnedOrdinals: [...current.burnedOrdinals],
+    };
+    expect(rejectedSealedEdits(current, incoming)).toEqual([2]);
   });
 
   it("does not flag the burn that empties the wish in the same PUT", () => {
@@ -285,7 +315,7 @@ describe("editedWishesWhileSealed", () => {
       wishes: beforeBurn.wishes,
       burnedOrdinals: [1],
     };
-    expect(editedWishesWhileSealed(current, incoming)).toEqual([]);
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
   });
 
   it("does not flag content the server already burned", () => {
@@ -296,6 +326,26 @@ describe("editedWishesWhileSealed", () => {
       ),
       burnedOrdinals: [1],
     };
-    expect(editedWishesWhileSealed(current, incoming)).toEqual([]);
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
+  });
+
+  it("refuses edits to an already-burned slip even inside the window", () => {
+    // Belt and suspenders: within the window nothing is burned, so this
+    // state is unreachable from the store — it models a crafted request
+    // against an inconsistent snapshot (Allie's rule: a burned slip is
+    // never editable, no matter what else is true).
+    const inconsistent: RitualState = {
+      ...sealedState(),
+      wishes: sealedState().wishes.map((w) =>
+        w.ordinal === 13 ? { ...w, status: "burned" as const } : w,
+      ),
+    };
+    const incoming = {
+      wishes: inconsistent.wishes.map((w) =>
+        w.ordinal === 13 ? { ...w, content: "resurrected" } : w,
+      ),
+      burnedOrdinals: [],
+    };
+    expect(rejectedSealedEdits(inconsistent, incoming)).toEqual([13]);
   });
 });

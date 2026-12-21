@@ -95,6 +95,15 @@
   margin: 0;
 }
 
+/* The post-Night-1 read-only slip (ReviewDesk): her words as folded,
+ * rendered as text — no input affordance anywhere. */
+.readOnlySlip {
+  margin: 0;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+}
+
 .confirmation {
   font-style: italic;
   color: var(--text);

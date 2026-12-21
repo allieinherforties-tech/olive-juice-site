@@ -92,6 +92,20 @@ describe("the seal-time send", () => {
       expect(transport.sent()).toHaveLength(1);
       expect(transport.sent()[0].subject).toBe("Your thirteen wishes");
       expect(transport.sent()[0].to).toBe("friend@example.com");
+      // The edit invitation (Allie's Dec 21 review): her sentence rides the
+      // send, linked to the magic-link entry — a night-0 deep-link token,
+      // not single-use — in both the HTML anchor and the text version. The
+      // anchor interrupts the sentence in HTML, so the full verbatim line
+      // is asserted on the text version.
+      const sent = transport.sent()[0];
+      expect(sent.html).toMatch(
+        new RegExp(
+          `Want to change any of these\\? You can <a href="${BASE_URL}/ritual\\?token=[A-Za-z0-9_.-]+" style="color:inherit;">edit every wish</a> right up until your first one burns tonight at 8\\.`,
+        ),
+      );
+      expect(sent.text).toContain(
+        `${BEGINNING_EMAIL_COPY.editLine}\n${BASE_URL}/ritual?token=`,
+      );
       const meta = await store.getRitualMeta("p-1");
       expect(meta.beginningEmailSentAt?.toISOString()).toBe(
         "2026-12-19T22:11:00.000Z",
@@ -261,6 +275,18 @@ describe("best-effort at the seal", () => {
 });
 
 describe("copy fidelity against the Copy Deck (surface 7a)", () => {
+  /**
+   * Lines the deck sanctions inside prose cells rather than as standalone
+   * values (the screen-copy fidelity test's sanctionedInDeckProse
+   * precedent). Each entry names its deck row so a reviewer can verify it.
+   */
+  const sanctionedInDeckProse: [string, string][] = [
+    [
+      BEGINNING_EMAIL_COPY.editLine,
+      "Surface 7a, 'Edit invitation' — Allie's Dec 21 review, approved verbatim; deck cell not yet updated; flagged in the PR",
+    ],
+  ];
+
   it("every beginning-email string appears verbatim in the deck", () => {
     // Same contract as the screen copy's fidelity test: the deck is the
     // source of truth, and code drift fails here loudly.
@@ -275,8 +301,11 @@ describe("copy fidelity against the Copy Deck (surface 7a)", () => {
       BEGINNING_EMAIL_COPY.namedGreeting,
       BEGINNING_EMAIL_COPY.opening,
       BEGINNING_EMAIL_COPY.closing,
+      BEGINNING_EMAIL_COPY.editLine,
     ];
-    const missing = strings.filter((s) => !deckValues.has(s));
+    const missing = strings.filter(
+      (s) => !deckValues.has(s) && !sanctionedInDeckProse.some(([v]) => v === s),
+    );
     expect(missing, `strings not found in the deck: ${missing.join(" | ")}`).toEqual([]);
   });
 });

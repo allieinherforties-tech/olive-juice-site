@@ -202,6 +202,13 @@ export const BEGINNING_EMAIL_COPY = {
     "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.\n\nBefore any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.",
   closing:
     "In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.",
+  // The post-seal edit invitation (Allie's Dec 21 review, approved
+  // verbatim): the one call to action this keepsake email carries, linked
+  // to the ritual's magic-link entry. Templates renders it below the wish
+  // list with "edit every wish" hyperlinked; the edit window closes when
+  // the Night 1 burn completes.
+  editLine:
+    "Want to change any of these? You can edit every wish right up until your first one burns tonight at 8.",
 } as const;
 
 /** Deck surface 14 — the footer every app email carries. */
