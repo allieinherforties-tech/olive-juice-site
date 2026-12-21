@@ -136,6 +136,7 @@ export default function RitualApp({
           <h1 className={welcomeStyles.headline}>
             {MAGIC_LINK.sentConfirmation}
           </h1>
+          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.spamNote}</p>
           <p className={welcomeStyles.whatNext}>{MAGIC_LINK.firstStep}</p>
           <button
             type="button"

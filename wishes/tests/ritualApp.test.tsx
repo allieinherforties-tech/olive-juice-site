@@ -95,6 +95,9 @@ describe("the signup path through the Door (OD-4, seam unchanged)", () => {
     await waitFor(() =>
       expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy(),
     );
+    // The wait tells the participant how to rescue the email from spam
+    // (Dec 21, cold-start sender reputation).
+    expect(screen.getByText(MAGIC_LINK.spamNote)).toBeTruthy();
     // The POST the Door's CTA must keep making: firstName, email, and
     // the client-fetched city key (never the raw IP).
     const signupCall = fetchMock.mock.calls.find(([url]) =>
