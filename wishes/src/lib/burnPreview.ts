@@ -23,3 +23,49 @@ export function previewNightOverride(
 export function stepNight(current: number, delta: number): number {
   return Math.min(NIGHT_COUNT, Math.max(0, current + delta));
 }
+
+/** The staging time machine's localStorage key. Staging-only: the anchor
+ *  is read and written only when the preview flag (BURN_PREVIEW=1) is set
+ *  on the deploy. */
+const NIGHT_ANCHOR_KEY = "wishes.nightAnchor";
+
+/**
+ * The staging time machine's persisted night anchor — the night the app
+ * believes is "tonight". Fails closed: without the preview flag this
+ * returns null without touching storage, so a leaked key changes nothing
+ * in production. A malformed value is dropped, not trusted.
+ */
+export function persistedNightAnchor(
+  previewEnabled: boolean,
+  storage: Pick<Storage, "getItem"> | null,
+): number | null {
+  if (!previewEnabled || !storage) return null;
+  try {
+    const raw = storage.getItem(NIGHT_ANCHOR_KEY);
+    if (raw === null) return null;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= 0 && n <= NIGHT_COUNT ? n : null;
+  } catch (error: unknown) {
+    // Surfaced, not swallowed: private-mode storage failure must not
+    // break the ritual — the machine falls back to the real clock.
+    console.error("Failed to read the night anchor", error);
+    return null;
+  }
+}
+
+/** Persist (or clear, with null) the night anchor. Best-effort by design:
+ *  a storage failure logs and moves on — the override still holds for
+ *  this visit, and the ritual never blocks on tooling. */
+export function storeNightAnchor(
+  previewEnabled: boolean,
+  storage: Pick<Storage, "setItem" | "removeItem"> | null,
+  night: number | null,
+): void {
+  if (!previewEnabled || !storage) return;
+  try {
+    if (night === null) storage.removeItem(NIGHT_ANCHOR_KEY);
+    else storage.setItem(NIGHT_ANCHOR_KEY, String(night));
+  } catch (error: unknown) {
+    console.error("Failed to persist the night anchor", error);
+  }
+}

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import BurnOverlay from "@/components/BurnOverlay";
-import { REDUCED_MOTION } from "@/lib/burnMachine";
+import { CATCH_UP_SEQUENCE, REDUCED_MOTION } from "@/lib/burnMachine";
 
 // jsdom does not implement matchMedia; the overlay reads reduced-motion.
 // `__reducedMotion` flips the OS-level preference per test.
@@ -157,6 +157,181 @@ describe("BurnOverlay", () => {
     expect(phase()).toBe("moment");
     await userEvent.click(screen.getByRole("button", { name: "Skip" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("the condensed catch-up: one session, k moments, k landed wishes, one completion", async () => {
+    // Allie, Dec 20 decision 5: k missed nights play ONE continuous
+    // sequence — one pick up front, then compressed moments separated by
+    // landing beats. Every wish still lands its own burn (one star per
+    // missed night); onComplete fires once, at the end.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onComplete = vi.fn();
+    const onWishComplete = vi.fn();
+    const onPicking = vi.fn();
+    const { rerender } = render(
+      <BurnOverlay
+        onComplete={onComplete}
+        onWishComplete={onWishComplete}
+        sequenceCount={3}
+        picked={false}
+        onPicking={onPicking}
+      />,
+    );
+
+    // One pick arms the whole session.
+    rerender(
+      <BurnOverlay
+        onComplete={onComplete}
+        onWishComplete={onWishComplete}
+        sequenceCount={3}
+        picked={true}
+        onPicking={onPicking}
+      />,
+    );
+    expect(phase()).toBe("moment");
+    expect(onComplete).not.toHaveBeenCalled();
+
+    // Wish 1: a 4s clip at the sequence rate plays in 2s wall time, then
+    // the fade tail — and the machine BEATS instead of settling.
+    let moment = document.querySelector("video") as HTMLVideoElement;
+    Object.defineProperty(moment, "duration", { value: 4, configurable: true });
+    await act(async () => {
+      moment.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(moment.playbackRate).toBe(CATCH_UP_SEQUENCE.playbackRate);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_900);
+    });
+    expect(phase()).toBe("beat");
+    expect(onWishComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).not.toHaveBeenCalled();
+
+    // The beat gives the star room to land, then the next moment mounts —
+    // a fresh player, still rate-compressed, no second pick.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CATCH_UP_SEQUENCE.beatMs);
+    });
+    expect(phase()).toBe("moment");
+    moment = document.querySelector("video") as HTMLVideoElement;
+    Object.defineProperty(moment, "duration", { value: 4, configurable: true });
+    await act(async () => {
+      moment.dispatchEvent(new Event("loadedmetadata"));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_900);
+    });
+    expect(phase()).toBe("beat");
+    expect(onWishComplete).toHaveBeenCalledTimes(2);
+
+    // Wish 3 — the last — settles the sequence: one completion, ever.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(CATCH_UP_SEQUENCE.beatMs);
+    });
+    moment = document.querySelector("video") as HTMLVideoElement;
+    Object.defineProperty(moment, "duration", { value: 4, configurable: true });
+    await act(async () => {
+      moment.dispatchEvent(new Event("loadedmetadata"));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_900);
+    });
+    expect(phase()).toBe("settled");
+    expect(onWishComplete).toHaveBeenCalledTimes(3);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("skipping a sequence still lands every wish — skip fast-forwards, never cancels", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onComplete = vi.fn();
+    const onWishComplete = vi.fn();
+    const { rerender } = render(
+      <BurnOverlay
+        onComplete={onComplete}
+        onWishComplete={onWishComplete}
+        sequenceCount={5}
+        picked={false}
+        onPicking={() => {}}
+      />,
+    );
+    rerender(
+      <BurnOverlay
+        onComplete={onComplete}
+        onWishComplete={onWishComplete}
+        sequenceCount={5}
+        picked={true}
+        onPicking={() => {}}
+      />,
+    );
+    // Skip mid-moment of wish 1 of 5: all five burns land, once.
+    await userEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(onWishComplete).toHaveBeenCalledTimes(5);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(phase()).toBe("settled");
+  });
+
+  it("reduced motion's condensed sequence: still glow beats, ONE Continue for the whole sequence", async () => {
+    // The documented choice: each wish gets a compressed static-glow beat
+    // (no motion, no per-wish taps — a long catch-up must not become a
+    // wait), and a single Continue arms after the FINAL wish's dwell.
+    // Skip remains available throughout.
+    __reducedMotion = true;
+    try {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const onComplete = vi.fn();
+      const onWishComplete = vi.fn();
+      const { rerender } = render(
+        <BurnOverlay
+          onComplete={onComplete}
+          onWishComplete={onWishComplete}
+          sequenceCount={2}
+          picked={false}
+          onPicking={() => {}}
+        />,
+      );
+      rerender(
+        <BurnOverlay
+          onComplete={onComplete}
+          onWishComplete={onWishComplete}
+          sequenceCount={2}
+          picked={true}
+          onPicking={() => {}}
+        />,
+      );
+      expect(phase()).toBe("moment");
+
+      // Wish 1's compressed dwell advances on its own — no Continue yet,
+      // no tap wanted mid-sequence.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REDUCED_MOTION.sequenceGlowHoldMs + 100);
+      });
+      expect(phase()).toBe("beat");
+      expect(onWishComplete).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+
+      // Wish 2 — the final glow — holds the full spec dwell, then ONE
+      // Continue arms for the whole sequence.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(CATCH_UP_SEQUENCE.beatMs);
+      });
+      expect(phase()).toBe("moment");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REDUCED_MOTION.glowHoldMs + 100);
+      });
+      expect(onComplete).not.toHaveBeenCalled();
+      const continueBtn = screen.getByRole("button", { name: "Continue" });
+
+      // No clock releases the final glow; the tap lands the last burn.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000);
+      });
+      expect(onComplete).not.toHaveBeenCalled();
+      await userEvent.click(continueBtn);
+      expect(onWishComplete).toHaveBeenCalledTimes(2);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(phase()).toBe("settled");
+    } finally {
+      __reducedMotion = false;
+    }
   });
 
   it("mounts exactly one decorative player — Allie's cut, web-delivered", () => {

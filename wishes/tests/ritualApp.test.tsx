@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
-import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, WELCOME, remainingLine } from "@/lib/copy";
+import { BURN_ORDER } from "@/lib/ritual";
+import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine } from "@/lib/copy";
 
 beforeAll(() => {
   // jsdom does not implement matchMedia; the Door's fade reads reduced-motion.
@@ -59,7 +60,7 @@ function stubStore(state: RitualState | null): void {
 }
 
 describe("the signup path through the Door (OD-4, seam unchanged)", () => {
-  it("a first interaction skips the sky, Begin reveals the form, and submit still POSTs the signup", async () => {
+  it("a first interaction skips the sky, and the inline form still POSTs the signup", async () => {
     const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
       const url = String(args[0]);
       if (url.includes("/api/city")) {
@@ -76,13 +77,14 @@ describe("the signup path through the Door (OD-4, seam unchanged)", () => {
 
     // Sky-first: the welcome mounts once the store load resolves, the
     // invitation waits for the first interaction (or its short timer).
-    // A tap skips the beat without touching the clock.
+    // A tap skips the beat without touching the clock. Combined page
+    // (Allie, Dec 20): no Begin step — the inline form is already on
+    // the invitation when it fades in.
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
-    expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
+    expect(
+      await screen.findByRole("button", { name: SIGNUP.submit }),
+    ).toBeTruthy();
 
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
@@ -122,9 +124,8 @@ describe("punch list item 3: a server failure is never a logged-out participant"
 
     await screen.findByText(ERRORS.serverStuck);
     // The 5xx path must not read as "logged out": no welcome screen, no
-    // begin button, no signup form to re-run.
-    expect(screen.queryByText(WELCOME.beginButton)).toBeNull();
-    expect(screen.queryByRole("button", { name: WELCOME.beginButton })).toBeNull();
+    // signup form to re-run.
+    expect(screen.queryByText(SIGNUP.submit)).toBeNull();
     expect(screen.queryByRole("button", { name: SIGNUP.submit })).toBeNull();
     // And the retry control is on the screen.
     expect(screen.getByRole("button", { name: ERRORS.retry })).toBeTruthy();
@@ -167,7 +168,7 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     expect(signupCalls).toHaveLength(0);
   });
 
-  it("401 still lands on the signup flow, and the sent screen's forward control rides the preview link only when one exists", async () => {
+  it("401 still lands on the signup flow, and the sent screen keeps the three-line wait (no forward control, even with a preview link)", async () => {
     const fetchMock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
       const url = String(args[0]);
       if (url.includes("/api/city")) return Response.json({ cityKey: "big-sky" });
@@ -183,22 +184,26 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     const user = userEvent.setup();
     render(<RitualApp previewEnabled={false} />);
 
-    // The Door's beat runs first: a tap skips it and reveals the form.
+    // The Door's beat runs first: a tap skips it, and the combined
+    // invitation already carries the inline form (no Begin step).
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
+    await screen.findByRole("button", { name: SIGNUP.submit });
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
       "allie@example.com",
     );
     await user.click(screen.getByRole("button", { name: SIGNUP.submit }));
 
-    // Staging preview: the button is on the screen and its href mints the
-    // session (the desk opens through the consume redirect).
-    const link = await screen.findByRole("link", { name: MAGIC_LINK.sentButton });
-    expect(link.getAttribute("href")).toContain("/api/auth/consume?token=");
+    // Deck surface 11 (Dec 20 deck sync): the sent screen is Allie's
+    // two-line confirmation. The forward control is gone everywhere —
+    // before redemption it cannot click through to the participant's own
+    // desk, so the deck removes it entirely.
+    await screen.findByText(MAGIC_LINK.sentConfirmation);
+    expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
+    expect(screen.queryByText(MAGIC_LINK.sentButton)).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("the sent screen's forward control disappears without a preview link (production)", async () => {
@@ -214,12 +219,11 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     const user = userEvent.setup();
     render(<RitualApp previewEnabled={false} />);
 
-    // The Door's beat runs first: a tap skips it and reveals the form.
+    // The Door's beat runs first: a tap skips it, and the combined
+    // invitation already carries the inline form (no Begin step).
     await screen.findByRole("main");
     fireEvent.pointerDown(window);
-    await user.click(
-      await screen.findByRole("button", { name: WELCOME.beginButton }),
-    );
+    await screen.findByRole("button", { name: SIGNUP.submit });
     await user.type(
       screen.getByLabelText((_, el) => el?.getAttribute("name") === "email"),
       "allie@example.com",
@@ -228,6 +232,191 @@ describe("punch list item 3: a server failure is never a logged-out participant"
 
     await screen.findByText(MAGIC_LINK.sentConfirmation);
     expect(screen.queryByRole("link", { name: MAGIC_LINK.sentButton })).toBeNull();
+  });
+});
+
+describe("the condensed catch-up (Allie, Dec 20 decision 5)", () => {
+  it("k=2: one continuous sequence lands both missed wishes — one star each — then tonight's ritual re-arms", async () => {
+    window.history.replaceState(null, "", "/?night=3");
+    stubStore(sealedState());
+    // Full fake timers (the suite's beforeEach fakes only the clock —
+    // re-establish, don't reconfigure, or the timer set stays Date-only):
+    // jsdom gives the player no metadata, so each moment completes on its
+    // sanity bound, as on a stalled fetch.
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      now: new Date("2026-12-19T21:30:00Z"),
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    render(<RitualApp previewEnabled={true} />);
+
+    // Two missed nights (night 3, zero burns): the several-missed seed
+    // line, no guilt.
+    await screen.findByText(CATCH_UP.severalMissedHeadline);
+    expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
+
+    // ONE pick opens the whole session — not one per wish. Option B:
+    // every slip is tappable and the choice is blind, so the test taps
+    // the pile head (the old fixed-order wish).
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ })[0],
+    );
+
+    // Wish 1 completes on its bound: its burn lands, its star is IN the
+    // sky (the persistence mechanic is per-wish), and the machine beats
+    // — the session never hands back to a second pick between wishes.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+    expect(
+      screen.getByRole("img", { name: /with 1 star,/ }),
+    ).toBeTruthy();
+
+    // The landing beat, then wish 2 — the last — settles the sequence.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_700);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+
+    // Both missed wishes landed: two stars, ten slips left. Catch-up
+    // never spends tonight's wish — the nightly invitation returns and
+    // the jar has RE-ARMED for it (the session remount), where the old
+    // one-burn-at-a-time loop stalled in its settled phase. (The folded
+    // count leaves the nightly opener — her tab-6 rule — so the star
+    // label is the burn evidence here.)
+    await waitFor(() =>
+      expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
+    );
+    expect(
+      screen.getByRole("img", { name: /with 2 stars/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("k=1 keeps the nightly shape: the single burn re-arms tonight's ritual with no hold", async () => {
+    window.history.replaceState(null, "", "/?night=2");
+    stubStore(sealedState());
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      shouldAdvanceTime: true,
+      now: new Date("2026-12-19T21:30:00Z"),
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    render(<RitualApp previewEnabled={true} />);
+
+    await screen.findByText(CATCH_UP.oneMissed);
+    expect(screen.getByText(CATCH_UP.oneMissedFollowUp)).toBeTruthy();
+
+    // Option B: tap the pile head — the choice is blind, and the skip
+    // fallback burns the same wish the fixed order would have.
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ })[0],
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14_200);
+    });
+    // One missed night = one burn, then tonight's own wish is next —
+    // exactly the pre-sequence behavior (the folded count leaves the
+    // nightly opener — her tab-6 rule).
+    await waitFor(() =>
+      expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy(),
+    );
+    expect(
+      screen.getByRole("img", { name: /with 1 star,/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: /^Burn tonight's wish/ }).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe("Option B: the participant picks which wish burns", () => {
+  /** Sealed jar at night 1: the burn is on the table and the jar is
+   *  armed. The waiting pile runs in BURN_ORDER, so slip i is wish
+   *  BURN_ORDER[i]. */
+  function ritualFetch(): { mock: ReturnType<typeof vi.fn>; puts: number[][] } {
+    const puts: number[][] = [];
+    const mock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      const method = args[1]?.method ?? "GET";
+      if (url.includes("/api/ritual") && method === "PUT") {
+        const body = JSON.parse((args[1]?.body as string) ?? "{}") as {
+          state?: { burnedOrdinals?: number[] };
+        };
+        puts.push(body.state?.burnedOrdinals ?? []);
+        return Response.json({ state: sealedState() }, { status: 200 });
+      }
+      return Response.json({ state: sealedState() }, { status: 200 });
+    });
+    return { mock, puts };
+  }
+
+  async function burnThroughPick(slipIndex: number | null): Promise<number[][]> {
+    const { mock, puts } = ritualFetch();
+    vi.stubGlobal("fetch", mock);
+    render(<RitualApp previewEnabled={true} />);
+    const slips = await screen.findAllByRole("button", {
+      name: /^Burn tonight's wish/,
+    });
+    // The whole waiting pile is tappable — the choice is real.
+    expect(slips).toHaveLength(12);
+    if (slipIndex === null) {
+      // No pick: the Skip control completes the burn.
+      fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    } else {
+      fireEvent.click(slips[slipIndex]);
+      // The moment plays (no video metadata in jsdom): the sanity bound
+      // walks the machine to settled, which lands the burn.
+      for (let tick = 0; tick < 9; tick += 1) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(2_000);
+        });
+      }
+    }
+    return puts;
+  }
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/?night=1");
+    // The file-level beforeEach fakes Date only; these tests need the
+    // clock advanced through the burn machine's phases, so re-install
+    // full fake timers (Date unpinned is fine — ?night=1 overrides it).
+    vi.useRealTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("tapping a specific slip burns THAT wish — not the queue head", async () => {
+    const puts = await burnThroughPick(2);
+    // Waiting pile is BURN_ORDER order: slip 2 is wish BURN_ORDER[2] = 11.
+    // The old behavior burned the head (7) no matter which slip she tapped.
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toEqual([BURN_ORDER[2]]);
+  });
+
+  it("the jar's count diminishes after the chosen burn", async () => {
+    await burnThroughPick(2);
+    // Twelve slips before, eleven after: the diminishing-wishes
+    // progression is visible in the pile itself.
+    const slips = [
+      ...document.querySelectorAll("span[class*=slip]")
+    ].filter((el) => !/slipTap/.test(el.className));
+    expect(slips).toHaveLength(11);
+  });
+
+  it("a skip with no pick falls back to the head of the waiting pile", async () => {
+    const puts = await burnThroughPick(null);
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toEqual([BURN_ORDER[0]]);
   });
 });
 
@@ -243,11 +432,11 @@ describe("RitualApp burn preview gate", () => {
       expect(screen.getByText(remainingLine(12))).toBeTruthy(),
     );
     expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
-    expect(screen.queryByText(/Preview · night/)).toBeNull();
-    expect(screen.queryByRole("group", { name: "Burn preview controls" })).toBeNull();
+    expect(screen.queryByText(/Night \d+ of 13/)).toBeNull();
+    expect(screen.queryByRole("group", { name: "Night machine controls" })).toBeNull();
   });
 
-  it("with the flag on, ?night=13 with no burns shows the catch-up state and the stepper", async () => {
+  it("with the flag on, ?night=13 with no burns shows the catch-up state and the machine", async () => {
     window.history.replaceState(null, "", "/?night=13");
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
@@ -255,26 +444,58 @@ describe("RitualApp burn preview gate", () => {
       expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy(),
     );
     expect(screen.getByText(CATCH_UP.severalMissed)).toBeTruthy();
-    expect(screen.getByText(/Preview · night 13 of 13/)).toBeTruthy();
+    expect(screen.getByText(/Night 13 of 13 · 12 folded · 0 stars/)).toBeTruthy();
   });
 
-  it("the stepper walks the nights and 'now' returns to the real clock", async () => {
+  it("the machine steps the nights, persists the anchor, and 'now' returns to the real clock", async () => {
     const user = userEvent.setup();
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
     const later = await screen.findByRole("button", {
-      name: "Preview a later night",
+      name: "Step to a later night",
     });
     // The pinned clock sits before the first fire (night 0); one step
     // reaches night 1.
     await user.click(later);
-    expect(screen.getByText(/Preview · night 1 of 13/)).toBeTruthy();
-    // The override mirrors into the URL so a refresh keeps the night.
+    expect(screen.getByText(/Night 1 of 13 · 12 folded · 0 stars/)).toBeTruthy();
+    // The override mirrors into the URL so a refresh keeps the night,
+    // and the anchor persists on the device so a plain load keeps it.
     expect(window.location.search).toContain("night=1");
+    expect(window.localStorage.getItem("wishes.nightAnchor")).toBe("1");
     await user.click(screen.getByRole("button", { name: "Back to the real night" }));
-    // The bar stays mounted (preview mode is on), but the override is gone:
-    // the label rides the real clock again and the URL loses the param.
+    // The machine stays mounted (preview mode is on), but the override is
+    // gone: the label rides the real clock again, the URL loses the
+    // param, and the persisted anchor is cleared with it.
     expect(window.location.search).not.toContain("night=");
-    expect(screen.queryByText(/night 1 of 13/)).toBeNull();
+    expect(window.localStorage.getItem("wishes.nightAnchor")).toBeNull();
+    expect(screen.queryByText(/Night 1 of 13/)).toBeNull();
+  });
+
+  it("the persisted anchor survives a plain reload with no query params", async () => {
+    // Simulate a previous visit's step: the anchor sits in storage while
+    // the URL carries nothing.
+    window.localStorage.setItem("wishes.nightAnchor", "5");
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    // Night 5 with zero burns is a multi-missed catch-up — the machine
+    // rides the anchor the real clock knows nothing about.
+    expect(
+      await screen.findByText(/Night 5 of 13 · 12 folded · 0 stars/),
+    ).toBeTruthy();
+    expect(screen.getByText(CATCH_UP.severalMissedHeadline)).toBeTruthy();
+    window.localStorage.removeItem("wishes.nightAnchor");
+  });
+
+  it("Start fresh deletes the account through the one-tap deletion and reloads", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    await screen.findByRole("button", { name: "Step to a later night" });
+    await user.click(screen.getByRole("button", { name: /Start fresh/ }));
+    await waitFor(() =>
+      expect(vi.mocked(window.fetch).mock.calls.at(-1)?.[0]).toBe("/api/ritual"),
+    );
+    const last = vi.mocked(window.fetch).mock.calls.at(-1)?.[1];
+    expect(last?.method).toBe("DELETE");
   });
 });

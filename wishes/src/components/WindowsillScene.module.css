@@ -28,6 +28,32 @@
   inset: 0;
 }
 
+/* The rest-state sky (Allie, Dec 20): a faint proto-star dot field, the
+   sky's backdrop. The per-dot opacity rides inline as --proto-o so the
+   twinkle can scale each dot around its own faintness instead of
+   overriding it. */
+.protoStars {
+  position: absolute;
+  inset: 0;
+}
+
+.protoStar {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: var(--proto-o, 0.35);
+  animation: proto-star-twinkle 5.5s ease-in-out infinite alternate;
+}
+
+@keyframes proto-star-twinkle {
+  from {
+    opacity: calc(var(--proto-o, 0.35) * 0.55);
+  }
+  to {
+    opacity: var(--proto-o, 0.35);
+  }
+}
+
 .star {
   position: absolute;
   color: var(--gold);
@@ -129,27 +155,58 @@
   position: relative;
 }
 
-/* Tap-to-burn: an invisible overlay button exactly over the jar. It is
-   the gesture AND the assistive-tech path (the jar itself is aria-hidden);
-   the gold-lit head slip beneath shows sighted users which wish is next. */
-.tapBurn {
-  position: absolute;
-  top: -395px; /* include the lid in the hit area (the jar sits on the sill) */
-  left: 50%;
-  translate: -50% 0;
-  width: 196px;
-  height: 348px; /* lid + neck + the tall glass body */
-  min-height: 44px; /* WCAG 2.5.8 target size */
+/* Tap-to-pick (Allie's Option B, Dec 20): every slip in the jar is its
+   own tappable button — the participant chooses WHICH wish burns. The
+   button is the gesture AND the assistive-tech path (the armed jar is no
+   longer aria-hidden); the 6px padding grows each 34×24px slip to a
+   46×36px target, clearing WCAG 2.5.8's 24×24 minimum where the bare
+   slip cannot. The button is transparent: the visual slip span inside
+   carries the look, so the pile's flex layout is untouched. */
+.slipTap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   border: none;
-  padding: 0;
+  padding: 6px;
+  margin: -3px 0;
   background: transparent;
   cursor: pointer;
-  border-radius: 70px 70px 18px 18px; /* matches the jar's own radii */
+  -webkit-tap-highlight-color: transparent;
 }
 
-.tapBurn:focus-visible {
+.slipTap:focus-visible {
   outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* The armed jar (Option B): the slips ARE the controls, so the glass
+   re-enters the pointer tree while armed — the buttons receive taps.
+   Two-class specificity: .jar's own pointer-events: none (decorative
+   glass, declared later in this file) must lose while armed. */
+.jar.jarArmed {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.jarArmed .slip {
+  transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.jarArmed .slipTap:hover .slip,
+.jarArmed .slipTap:active .slip,
+.jarArmed .slipTap:focus-visible .slip {
+  box-shadow:
+    inset 0 -3px 4px rgba(0, 0, 0, 0.07),
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 12px rgba(212, 175, 55, 0.55);
+  filter: brightness(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jarArmed .slip {
+    transition: none;
+  }
 }
 
 /* Origin of the burn stage: the slip pile in the jar's belly (the
@@ -445,6 +502,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .star {
+    animation: none;
+  }
+
+  /* The dot field holds at its own faint opacity — no twinkle. */
+  .protoStar {
     animation: none;
   }
 

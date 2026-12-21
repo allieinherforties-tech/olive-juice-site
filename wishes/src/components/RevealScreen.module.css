@@ -3,27 +3,32 @@
   flex-direction: column;
   align-items: center;
   gap: 1.2rem;
+  /* border-box: the padding must sit inside min(92vw, 34rem), or a 390px
+     viewport scrolls sideways by the padding's width (content-box did). */
+  box-sizing: border-box;
   width: min(92vw, 34rem);
   padding: clamp(16px, 4vw, 40px);
   text-align: center;
 }
 
+/* Reveal register: violet is the kept wish's color system (Allie, Dec 20:
+   "this is the wish for the person. it's not a star yet") — the headline
+   greets in violet, the keepsake typesets the wish in violet ink, and the
+   twelve burned wishes stay gold stars. Large text only (3.13:1 dark /
+   4.53:1 light); bold keeps it inside the large-text exception (≥19px
+   bold); the violet token itself is flagged for Allie. */
 .headline {
   font-size: clamp(1.6rem, 5vw, 2.4rem);
   font-weight: 400;
   margin: 0;
+  color: var(--reveal-accent);
 }
 
-/* Reveal register: violet on night, deep gold on light — large text only
-   (3.13:1 dark / 4.53:1 light). Bold keeps it inside the large-text
-   exception (≥19px bold); the violet token itself is flagged for Allie. */
-.wishText {
-  font-size: clamp(1.3rem, 4vw, 1.8rem);
-  font-style: italic;
-  font-weight: 700;
-  color: var(--reveal-accent);
+/* Allie's vision-doc greeting: small, quiet, above the violet headline. */
+.greeting {
+  color: var(--moon);
+  font-size: 1rem;
   margin: 0;
-  max-width: 30rem;
 }
 
 .invitation {

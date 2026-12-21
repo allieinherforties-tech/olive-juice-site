@@ -35,19 +35,34 @@ export class ApiRitualStore implements RitualStore {
     return body.state;
   }
 
+  /** Saves serialize on this chain. A burst of updates — the condensed
+   *  catch-up landing k burns in one tick on Skip — must reach the
+   *  server in order, or an earlier snapshot could overwrite a later
+   *  one out-of-order. The chain swallows nothing the caller sees: the
+   *  returned promise still rejects; only the chain's continuation is
+   *  kept resolution-safe. */
+  private saveChain: Promise<void> = Promise.resolve();
+
   async save(state: RitualState): Promise<void> {
-    const response = await fetch("/api/ritual", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ state }),
-      cache: "no-store",
+    const run = this.saveChain.then(async () => {
+      const response = await fetch("/api/ritual", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ state }),
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        // A failed save must not be swallowed: the UI stays on the error
+        // path (networkFailDuringBurn copy) rather than pretending the
+        // transition happened.
+        throw new Error(`ritual state save failed: ${response.status}`);
+      }
     });
-    if (!response.ok) {
-      // A failed save must not be swallowed: the UI stays on the error
-      // path (networkFailDuringBurn copy) rather than pretending the
-      // transition happened.
-      throw new Error(`ritual state save failed: ${response.status}`);
-    }
+    this.saveChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
   }
 
   async clear(): Promise<void> {
@@ -72,6 +87,10 @@ export function useRitualStore(store: RitualStore): {
   loadFailed: boolean;
   /** Re-run the load (the stuck screen's retry control). */
   reload: () => void;
+  /** The last save failed (network or 5xx): the ritual keeps its local
+   *  state and the screen shows the network-failure line — nothing
+   *  burned twice, and the next tap retries the save. */
+  saveFailed: boolean;
   update: (next: RitualState) => void;
   reset: () => void;
 } {
@@ -79,6 +98,10 @@ export function useRitualStore(store: RitualStore): {
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  /** The last save failed (network or 5xx). PR #68's flagged follow-up:
+   *  the optimistic state stands, and the networkFailDuringBurn copy
+   *  finally renders instead of the failure living only in the console. */
+  const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     // Hydration-safe load: the server renders nothing; the client loads
@@ -113,10 +136,15 @@ export function useRitualStore(store: RitualStore): {
   const update = useCallback(
     (next: RitualState) => {
       setState(next);
+      // The next save attempt clears the flag optimistically; a failure
+      // sets it again. The participant's last action always decides what
+      // the notice says.
+      setSaveFailed(false);
       store.save(next).catch((error: unknown) => {
         // The optimistic local state stands; the failure is surfaced for
         // the network-failure copy path rather than silently dropped.
         console.error("Failed to persist ritual state", error);
+        setSaveFailed(true);
       });
     },
     [store],
@@ -129,5 +157,5 @@ export function useRitualStore(store: RitualStore): {
     setState(emptyState());
   }, [store]);
 
-  return { state, ready, loadFailed, reload, update, reset };
+  return { state, ready, loadFailed, reload, saveFailed, update, reset };
 }

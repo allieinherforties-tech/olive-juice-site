@@ -2,7 +2,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import RevealScreen, { drawKeepsake } from "@/components/RevealScreen";
-import WindowsillScene, { slipVariation } from "@/components/WindowsillScene";
+import WindowsillScene, {
+  slipTapLabel,
+  slipVariation,
+} from "@/components/WindowsillScene";
 import FallbackScreen from "@/components/FallbackScreen";
 import { BIG_SKY, SKYLINES } from "@/lib/skyline";
 import { ERRORS, NIGHTLY } from "@/lib/copy";
@@ -14,7 +17,7 @@ describe("RevealScreen keepsake", () => {
     render(
       <RevealScreen wish="I am writing in a cabin by the water." burnedCount={12} onEmailCopy={() => {}} />,
     );
-    const canvas = screen.getByLabelText(/Your wish typeset over the twelve-star sky/);
+    const canvas = screen.getByLabelText(/Your wish, in violet ink over the twelve-star sky/);
     expect(canvas.getAttribute("width")).toBe("960"); // 480 × 2
     expect(canvas.getAttribute("height")).toBe("1200"); // 600 × 2
   });
@@ -39,12 +42,18 @@ describe("RevealScreen keepsake", () => {
     expect(calls.scale).toBe(2);
   });
 
-  it("shows the kept wish and the deck buttons", () => {
+  it("greets with the headline and lets the keepsake hold the words", () => {
     render(
       <RevealScreen wish="My wish appears." burnedCount={12} onEmailCopy={() => {}} />,
     );
-    expect(screen.getByText("My wish appears.")).toBeTruthy();
+    // Punch item 9 (Moreno 12): the wish text rendered twice in one
+    // viewport before the sweep; now the canvas is its single home —
+    // visual in the image, spoken in the accessible name.
+    expect(
+      screen.getByLabelText("Your wish, in violet ink over the twelve-star sky: My wish appears."),
+    ).toBeTruthy();
     expect(screen.getByText(REVEAL_HEADLINE)).toBeTruthy();
+    expect(screen.queryByText("My wish appears.")).toBeNull();
   });
 });
 
@@ -70,6 +79,46 @@ describe("WindowsillScene", () => {
       </WindowsillScene>,
     );
     expect(screen.getByRole("img", { name: /Big Sky, Montana/ })).toBeTruthy();
+  });
+
+  it("renders the rest-state dot field and NO formed stars before any night is lived (Allie, Dec 20)", () => {
+    // The blocker: a cold-loaded participant who has lived no nights yet
+    // must see a faint dot field that reads as a night sky — never formed
+    // four-point stars, never a bare empty sky.
+    const { container } = render(
+      <WindowsillScene burnedCount={0} foldedCount={13} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const spans = [...container.querySelectorAll("span")];
+    // Case matters: hashed module names keep it, and "protoStar" contains
+    // "Star" (capital S) — so a lowercase /star/ matches formed stars only.
+    const formed = spans.filter(
+      (el) => /star/.test(el.className) && !/proto/i.test(el.className),
+    );
+    const dots = spans.filter((el) => /proto/i.test(el.className));
+    expect(formed).toHaveLength(0);
+    expect(dots.length).toBeGreaterThanOrEqual(30); // a field, not a scattering
+    dots.forEach((el) => {
+      // Dots are empty spans — the ✦ glyph belongs to formed stars only.
+      expect(el.textContent).toBe("");
+    });
+  });
+
+  it("layers formed stars over the dot field once nights are lived", () => {
+    const { container } = render(
+      <WindowsillScene burnedCount={3} foldedCount={10} skyline={BIG_SKY}>
+        <></>
+      </WindowsillScene>,
+    );
+    const spans = [...container.querySelectorAll("span")];
+    const formed = spans.filter(
+      (el) => /star/.test(el.className) && !/proto/i.test(el.className),
+    );
+    const dots = spans.filter((el) => /proto/i.test(el.className));
+    expect(formed).toHaveLength(3);
+    expect(dots.length).toBeGreaterThanOrEqual(30);
+    formed.forEach((el) => expect(el.textContent).toBe("✦"));
   });
 
   it("varies the folded slips — deterministic tilt, sink, tone (review finding 2)", () => {
@@ -104,6 +153,29 @@ describe("WindowsillScene", () => {
       expect(el.style.getPropertyValue("--paper-tone")).toBe(tone);
       // Warm paper, not pure white.
       expect(tone.toLowerCase()).not.toBe("#ffffff");
+    });
+  });
+
+  it("names each slip button with its pile position, never its content (PR #74 follow-up)", () => {
+    const { container } = render(
+      <WindowsillScene
+        burnedCount={0}
+        foldedCount={12}
+        skyline={BIG_SKY}
+        canTapWish
+        onTapWish={() => {}}
+      >
+        <></>
+      </WindowsillScene>,
+    );
+    const first = container.querySelector('button[aria-label*="slip 1 of 12"]');
+    const last = container.querySelector('button[aria-label*="slip 12 of 12"]');
+    expect(first).not.toBeNull();
+    expect(last).not.toBeNull();
+    // Positional, never content-based: every name starts from the shared
+    // stem and ends in the pile position — no label can leak a wish.
+    container.querySelectorAll("button[aria-label]").forEach((el, i) => {
+      expect(el.getAttribute("aria-label")).toBe(slipTapLabel(i, 12));
     });
   });
 

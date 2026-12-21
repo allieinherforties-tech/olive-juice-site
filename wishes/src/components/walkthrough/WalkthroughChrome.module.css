@@ -9,6 +9,24 @@
   flex-direction: column;
   /* Tall enough for the bar plus breathing room at the smallest target. */
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  /* The burn overlay's Skip pill (and the reduced-motion Continue above
+     it) are position:fixed, so the padding reserve alone can't clear
+     them — this variable lifts both above the fixed bar (Dec 20 sweep,
+     punch item 8: the pill was half-cut behind the footer at 390px). */
+  --burn-bottom-clearance: 56px;
+}
+
+.loading {
+  /* The stage-change blank: the page's own night gradient (tokens in
+   * globals.css), no content of its own — the next stage replaces it
+   * whole. */
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    var(--sky-deep) 0%,
+    var(--sky-base) 55%,
+    var(--lapis) 130%
+  );
 }
 
 .chrome {

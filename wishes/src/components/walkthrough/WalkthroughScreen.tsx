@@ -10,11 +10,12 @@ import WritingDesk from "@/components/WritingDesk";
 import { CATCH_UP, MAGIC_LINK, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
 import { BURN_NIGHTS } from "@/lib/ritual";
-import { NIGHT_COUNT } from "@/lib/nights";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import {
   PREVIEW_PARTICIPANT,
   SAMPLE_WISHES,
+  afterBurnSceneState,
+  openerSceneState,
   type RenderableStage,
 } from "@/lib/walkthrough";
 
@@ -53,13 +54,18 @@ function BurnStage({
   /** Pin the strike for review: auto-pick on mount so the strike plays
    *  on arrival (the strike-opener stage). */
   autoPick = false,
-}: BurnStageProps & { autoPick?: boolean }) {
+  /** Wishes this stage's session covers: > 1 pins the condensed
+   *  catch-up — one continuous fire, k compressed moments, k stars
+   *  landing one per wish (RitualApp's live behavior, walkthrough side). */
+  sequenceCount = 1,
+}: BurnStageProps & { autoPick?: boolean; sequenceCount?: number }) {
   /** The jar is armed from arrival (the machine opens in `pick`). */
   const [pickReady, setPickReady] = useState(true);
   /** The participant picked a wish (or the stage auto-picks to pin the
    *  strike for review). */
   const [picked, setPicked] = useState(autoPick);
-  const [lastBurned, setLastBurned] = useState<number | null>(null);
+  /** Wishes whose moments have landed — one star each, in order. */
+  const [applied, setApplied] = useState(0);
   // The post-burn moment holds until Continue — parity with RitualApp's
   // live hold (review finding 4): the walkthrough taught the wrong rhythm
   // by snapping back to the pre-burn state the instant the star landed.
@@ -67,8 +73,8 @@ function BurnStage({
   const [cityKey, setCityKey] = useState<string | null>(null);
   const skyline = resolveSkyline(cityKey);
 
-  const shownBurned = lastBurned ?? burnedCount;
-  const shownFolded = lastBurned === null ? foldedCount : foldedCount - 1;
+  const shownBurned = burnedCount + applied;
+  const shownFolded = foldedCount - applied;
   const nextStar =
     starPositions(shownBurned + 1, starSeed(skyline.id)).at(-1) ?? null;
 
@@ -79,15 +85,22 @@ function BurnStage({
       skyline={skyline}
       candleUnlit={!postBurnHold}
       canTapWish={pickReady && !postBurnHold}
-      onTapWish={() => setPicked(true)}
+      onTapWish={(slipIndex) => {
+        // Option B parity with RitualApp: the tapped slip is the pick.
+        // The walkthrough burns no real wish, so the index only drives
+        // the gesture — the stage's own counts settle the scene after.
+        void slipIndex;
+        setPicked(true);
+      }}
       burnSlot={
         !postBurnHold ? (
           <BurnOverlay
             nextStar={nextStar}
             picked={picked}
             onPicking={() => setPickReady(true)}
+            sequenceCount={sequenceCount}
+            onWishComplete={() => setApplied((a) => a + 1)}
             onComplete={() => {
-              setLastBurned(burnedCount + 1);
               setPickReady(false);
               setPicked(false);
               setPostBurnHold(true);
@@ -119,35 +132,38 @@ function BurnStage({
   );
 }
 
-/** Sent-confirmation state, mirroring RitualApp's post-signup screen:
- *  the same starfield and her tab-2 fix — the forward control says
- *  'Get started with your wishes' and clicks through to the Writing Desk. */
+/**
+ * Sent-confirmation state, mirroring RitualApp's post-signup screen: the
+ * same starfield and deck surface 11's three-line block. The forward
+ * control is gone — the deck's rule removes 'Get started with your
+ * wishes' wherever it cannot click through to the participant's own
+ * Writing Desk, and no walkthrough pin can. Her fallback keeps the
+ * screen an honest wait.
+ */
 function MagicLinkSent() {
-  const [started, setStarted] = useState(false);
-  if (started) {
-    // The click-through her fallback requires: a real desk, sample-wish
-    // free, no store behind it (the walkthrough's no-op save).
-    return <WritingDesk initial={[]} onSave={noop} />;
-  }
   return (
     <main className={welcomeStyles.welcome}>
       <h1 className={welcomeStyles.headline}>{MAGIC_LINK.sentConfirmation}</h1>
-      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
+      <p className={welcomeStyles.whatNext}>{MAGIC_LINK.firstStep}</p>
       <button type="button" className="btn-quiet">
         {MAGIC_LINK.goBack}
-      </button>
-      <button
-        type="button"
-        className="btn-gold"
-        onClick={() => setStarted(true)}
-      >
-        {MAGIC_LINK.sentButton}
       </button>
     </main>
   );
 }
 
-export default function WalkthroughScreen({ stage }: { stage: RenderableStage }) {
+export default function WalkthroughScreen({
+  stage,
+  night = null,
+  sequenceCount = null,
+}: {
+  stage: RenderableStage;
+  /** The ?night=N override (0–13), or null for the pin's default night. */
+  night?: number | null;
+  /** The catch-up pins' ?nights=K override (1–11): how many missed
+   *  wishes the condensed sequence walks. Null keeps the pin's default. */
+  sequenceCount?: number | null;
+}) {
   switch (stage.id) {
     case "welcome-first-impression":
       // Pinned pre-fade: the sky stands alone on purpose, no timer.
@@ -160,7 +176,8 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
         />
       );
     case "welcome":
-      // Pinned past the fade: the invitation, with Begin revealing the form.
+      // Pinned past the fade: the combined page — the invitation with the
+      // inline signup form (no Begin step; Allie, Dec 20).
       return (
         <WelcomeScreen
           lateJoiner={false}
@@ -203,49 +220,61 @@ export default function WalkthroughScreen({ stage }: { stage: RenderableStage })
       );
     case "sealed":
       return <SealedStage />;
-    case "nightly-burn":
+    case "nightly-burn": {
+      // Parameterized by night: the opener for night N has N−1 fires
+      // already up (default night 1, the original pin).
+      const opener = openerSceneState(night ?? 1);
       return (
         <BurnStage
-          burnedCount={0}
-          foldedCount={12}
+          burnedCount={opener.burnedCount}
+          foldedCount={opener.foldedCount}
           headline={NIGHTLY.preBurnInvitation}
         />
       );
-    case "strike-opener":
+    }
+    case "strike-opener": {
       // The strike pinned for review: the stage auto-picks on mount, so
       // the fluid strike plays on arrival and flows into the burn.
+      const opener = openerSceneState(night ?? 1);
       return (
         <BurnStage
-          burnedCount={0}
-          foldedCount={12}
+          burnedCount={opener.burnedCount}
+          foldedCount={opener.foldedCount}
           headline={NIGHTLY.preBurnInvitation}
           autoPick
         />
       );
+    }
     case "post-burn":
-      return <PostBurnStage />;
+      return <SkyStage night={night ?? 1} />;
     case "post-burn-final-night":
-      return <PostBurnStage finalNight />;
+      return <SkyStage night={night ?? 12} />;
     case "night-sky-2":
-      return <NightSkyStage stars={2} />;
+      return <SkyStage night={night ?? 2} />;
     case "night-sky-3":
-      return <NightSkyStage stars={3} />;
+      return <SkyStage night={night ?? 3} />;
     case "catch-up-one":
       return (
         <BurnStage
           burnedCount={2}
-          foldedCount={10}
+          // Live jar rule (folded = 13 − burned); the old pin drifted one low.
+          foldedCount={11}
           headline={CATCH_UP.oneMissed}
           followUp={CATCH_UP.oneMissedFollowUp}
         />
       );
     case "catch-up-several":
+      // The condensed sequence pin (Allie, Dec 20): "a few nights" walks
+      // one continuous burn — one pick, k compressed moments, k stars
+      // landing one per wish, exactly the live app's mechanic. ?nights=K
+      // re-dresses the pin for any k a tester needs to see.
       return (
         <BurnStage
           burnedCount={2}
-          foldedCount={10}
+          foldedCount={11}
           headline={CATCH_UP.severalMissedHeadline}
           followUp={CATCH_UP.severalMissed}
+          sequenceCount={sequenceCount ?? 3}
         />
       );
     case "magic-link-request":
@@ -291,40 +320,25 @@ function SealedStage() {
   );
 }
 
-/** One star up, the post-burn moment held on screen — mirrors RitualApp's
- *  post-burn hold. Her tab-6 pass strips every line: imagery only (the
- *  star count matches the night), the next-night line fading in below.
- *  The final-night variant reads Night 13 — the reveal email. */
-function PostBurnStage({ finalNight = false }: { finalNight?: boolean }) {
+/**
+ * The sky after night N's burn (the parameterized post-burn / night-sky
+ * / final-night pins, one renderer): N stars in their deterministic
+ * places, the earlier ones unmoved, the candle lit from the fire, and
+ * the one "what comes next" line — the next-night email for N+1. The
+ * jar follows the live app's rule (folded = 13 − burned), so night 12
+ * leaves the keeper's single slip. No other copy (her tab-6 pass).
+ */
+function SkyStage({ night }: { night: number }) {
+  const scene = afterBurnSceneState(night);
   const [cityKey, setCityKey] = useState<string | null>(null);
   return (
     <WindowsillScene
-      burnedCount={finalNight ? BURN_NIGHTS : 1}
-      foldedCount={finalNight ? 1 : 11}
+      burnedCount={scene.burnedCount}
+      foldedCount={scene.foldedCount}
       skyline={resolveSkyline(cityKey)}
       onCityPick={setCityKey}
     >
-      <p className="next-night">
-        {nextNightEmailLine(finalNight ? NIGHT_COUNT : 2)}
-      </p>
-    </WindowsillScene>
-  );
-}
-
-/** The accumulated sky after N burns (Allie's night 1 / 2 / 3 evidence
- *  pins): the same scene, the same deterministic placement the app draws
- *  on that night — the new star in its new place, the earlier ones
- *  unmoved. The candle stays lit from the previous night's fire. */
-function NightSkyStage({ stars }: { stars: number }) {
-  const [cityKey, setCityKey] = useState<string | null>(null);
-  return (
-    <WindowsillScene
-      burnedCount={stars}
-      foldedCount={BURN_NIGHTS - stars}
-      skyline={resolveSkyline(cityKey)}
-      onCityPick={setCityKey}
-    >
-      <p className="next-night">{nextNightEmailLine(stars + 1)}</p>
+      <p className="next-night">{nextNightEmailLine(scene.nextNight)}</p>
     </WindowsillScene>
   );
 }

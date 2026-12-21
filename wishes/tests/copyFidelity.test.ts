@@ -46,6 +46,12 @@ function deckHas(value: string): boolean {
  * values. Each entry names its deck row so a reviewer can verify it.
  */
 const sanctionedInDeckProse: [string, string][] = [
+  // ——— Dec 20 landing copy (Allie's direct message): the Door's visible
+  // lines replaced in place; deck cells stand until the workbook updates. ———
+  [
+    "I made you a ritual to start your new year.",
+    "Surface 2, 'Door line' — replaced by Allie's landing copy (the old cell held 'I made you a ritual for the turn of the year.'). Deck cell not yet updated; flagged in the PR",
+  ],
   [
     "Your first fire lights tonight, and we'll catch you up from there.",
     "Surface 2, 'When the first fire is lit' — Notes: \"For late joiners after the 21st, swap to: '…'\"",
@@ -64,13 +70,23 @@ const sanctionedInDeckProse: [string, string][] = [
     "Where should we send your new link?",
     "Surface 12, 'Expired link' — Notes (Dec 20 copy pass): \"prompt becomes 'Where should we send your new link?'\"",
   ],
+  // ——— Dec 20 deck sync (surface 11): Allie replaced the confirmation
+  // copy with her new lines. Her message is two paragraphs; the code
+  // renders them as two lines. The deck's surface-11 'Sent confirmation'
+  // Copy cell holds both paragraphs together, so each line is sanctioned
+  // here with its provenance until the workbook splits them (it won't —
+  // her grouping is the record). ———
   [
-    "It should arrive within a minute. The link works for 48 hours.",
-    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's second line",
+    "Check your email for a personalized link. It should arrive within a minute.",
+    "Surface 11, 'Sent confirmation' — Allie's first paragraph (deck sync Dec 20, PR in progress)",
+  ],
+  [
+    "First step is to write out your wishes. The link works for 48 hours.",
+    "Surface 11, 'Sent confirmation' — Allie's second paragraph (deck sync Dec 20, PR in progress)",
   ],
   [
     "Wrong address? Go back.",
-    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's third line",
+    "Surface 11, 'Sent confirmation' — Notes (Dec 20 copy pass): the confirmation block's way back",
   ],
   [
     "A quick catch-up:",
@@ -78,7 +94,19 @@ const sanctionedInDeckProse: [string, string][] = [
   ],
   [
     "A few nights to catch up on. Send them up one at a time.",
-    "Surface 6, 'Several nights behind' — Copy cell, second line",
+    "Surface 6, 'Several nights behind' — Copy cell, second line (the cell holds the headline and body together; unchanged by the Dec 20 sweep)",
+  ],
+  [
+    "Happy New Year!",
+    "Surface 9, 'Reveal screen' — Allie's vision doc opens the reveal screen with this greeting (the last outstanding vision-doc item). Not yet a deck row; flagged in the PR",
+  ],
+  [
+    "The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
+    "Surface 9, 'Invitation for 2027' — Allie's vision doc extends the invitation with these closing lines (her stray double period after 'far away..' normalized to one). The deck note already anticipates the sentence; deck cell not yet updated; flagged in the PR",
+  ],
+  [
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
+    "Surface 9, 'Invitation for 2027' — the full extended invitation as rendered (deck cell holds the first two sentences; the closing lines come from Allie's vision doc). Deck cell not yet updated; flagged in the PR",
   ],
   [
     "Check your email. Your personalized link will set you up.",
@@ -95,6 +123,41 @@ const sanctionedInDeckProse: [string, string][] = [
   [
     "Try again",
     "Production Punch List item 3 (Dec 20 four-reviewer debate): the stuck screen's retry control, from the same acceptance criteria",
+  ],
+  [
+    "The first wish sparks December 21st at 8pm.",
+    "Surface 2, 'When the first fire is lit' — Allie trimmed the second sentence ('You'll get an email to remind you.') on mobile (Dec 20, PR #85): it wrapped as a second yellow line on phone. The trimmed sentence was her originally restored line. Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
+    "One email reminder each night takes you to your ritual.",
+    "Surface 3, 'Email helper' — Allie trimmed the second sentence ('Your first reminder will arrive on December 21 at 8pm.'); timing lives in the first-wish line (deck sync Dec 20, PR #84). Her same-day correction kept the line on the landing page (PR #85). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
+    "(Your wishes stay encrypted, unread by anyone.)",
+    "Surface 3, 'Privacy line' — Allie wrapped the line in parentheses (Dec 20, PR #85). Deck cell holds the unparenthesized text until the workbook updates; flagged in the PR",
+  ],
+  // ——— Dec 20 production sweep (punch list items 9, 13): deck cells the
+  // code now leads — each names the debate item that retired it, until the
+  // Copy Deck workbook itself is updated. ———
+  [
+    "You write thirteen wishes. This ritual burns twelve of them, one each night.",
+    "Production Punch List item 9 (Moreno 8, Dec 20 sweep): the Door said 'I made you a ritual' twice in one viewport; the sub line varies the second saying. Deck surface 2 'Headline' not yet updated; flagged in the PR",
+  ],
+  [
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "Surface 2, 'Story / explanation' verbatim except the apostrophe fix (punch list item 9, Moreno 13, Dec 20 sweep): late ‘90’s → late ‘90s. Not yet reflected in the deck cell; flagged in the PR",
+  ],
+  [
+    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
+    "Surface 4, 'Desk whisper' — same three instructions, split into three short lines (punch list item 9, Moreno 9, Dec 20 sweep). Not yet a deck-row split; flagged in the PR",
+  ],
+  [
+    "Quick catch-up:",
+    "Surface 6, 'One missed night' seed line — now shared by the several-missed headline too (punch list item 9, Moreno 11, Dec 20 sweep: the pair is consistent). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  [
+    "Tap twice tonight and send your wishes into the world.",
+    "Surface 6, 'One missed night, follow-up' — 'tap two times' → 'tap twice' (punch list item 9, Moreno 11, Dec 20 sweep). Deck cell stands until the workbook updates; flagged in the PR",
   ],
 ];
 

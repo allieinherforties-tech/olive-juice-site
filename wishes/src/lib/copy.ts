@@ -6,34 +6,54 @@
 // tests/fixtures/copy-deck.json, which is generated from the same resolved
 // deck — drift between deck and code fails CI.
 //
+// The Dec 20 production sweep (punch list items 4, 9, 13) deliberately
+// departs from four deck cells: the pick-screen lie, the Door's doubled
+// line, the catch-up pair, and the apostrophe in 'late ‘90s'. Later the
+// same day, Allie's landing copy replaced the Door's door line (the
+// first-fire line went through two rewordings and came back verbatim);
+// the door line's departure carries a sanctionedInDeckProse entry in
+// tests/copyFidelity.test.ts, until the deck workbook itself is updated.
+//
 // Surfaces 1 (invite email), 7/8 (nightly emails), and 14 (email footer) are
 // the email engine's (D6) and are intentionally absent here.
 
 export const WELCOME = {
   // The Door (OD-4, PR A): the landing's visible invitation. Deck surface 2,
-  // 'Door line' (Moreno Option 1, approved by Allie).
-  doorLine: "I made you a ritual for the turn of the year.",
+  // 'Door line' — replaced Dec 20 by Allie's landing copy (replaces
+  // 'I made you a ritual for the turn of the year.'); sanctioned in
+  // copyFidelity until the deck cell updates.
+  doorLine: "I made you a ritual to start your new year.",
   // Deck surface 2, 'Story link' — opens the letter overlay.
   storyLink: "the story behind this",
-  // Deck surface 1, 'Body / button label' — the CTA that reveals the
-  // signup form (the deck row lives on the invite-email surface; the
-  // app borrows the approved line).
-  beginButton: "Begin the ritual",
+  // Deck surface 1, 'Body / button label' — the invite email's own button
+  // label. The app no longer borrows it: on the combined Door page (Allie,
+  // Dec 20, supersedes PR #78's Begin-reveals-form pass) there is no Begin
+  // step, and the signup submit re-adopts this line (see SIGNUP.submit).
   // Allie's round-3 rewrite, Dec 19, verbatim from her Google Doc welcome
-  // tab (her punctuation: ‘90’s, '&'… stand as written). Deck rows and the
-  // fixture carry the provenance.
-  // Deck surface 2, 'Headline' — the sub under the door line (Dec 20
-  // copy pass: the 2027-hopes draft retired for this plain-language line).
-  headline: "I made you a ritual to start your new year.",
+  // tab (her '&' stands; the ‘90s apostrophe fix is the one sweep edit).
+  // Deck rows and the fixture carry the provenance.
+  // Deck surface 2, 'Headline' — the sub under the door line. Punch list
+  // item 9 (Moreno 8, Dec 20 sweep): the Door said "I made you a ritual"
+  // twice in one viewport; the door line keeps the first saying and this
+  // sub answers it plainly.
+  headline: "You write thirteen wishes. This ritual burns twelve of them, one each night.",
   explanation:
-    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90’s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
+    "Of all the dabbling I do, in all the different corners of culture, this is one of my favorite traditions of the year. What started as a hint of ritual picked up from a Julia Roberts talk show interview in the late ‘90s has become an evolving staple in my annual get-your-shit-together-week between Christmas & New Year’s.\n\nIn Germany it's called the Rauhnächte: You write thirteen wishes for yourself in the coming year. You fold them and place them together (in a big mason jar) so they can sit together throughout the last week of December. Each night, starting with the solstice, you burn one wish, unread, so that your hopes become mandates as they move out into the universe. Twelve wishes waft into the ether over twelve nights. And then, on January 1, you open the last one. This is yours to keep close throughout the year. You use the first 12 as manifestations. You use #13 for focus, discipline, striving and accountability.",
   // Left the landing in the Door (OD-4) but the deck row stands until
   // Allie retires it — copy-fidelity iterates exports, not usage.
   whatHappensNext:
     "Between now and Monday night, write your thirteen wishes for 2027 below. After that, you’ll receive one short email per night that invites you to pause and send one of them out into the world. One tap each night sparks the abundance you’ve imagined.",
   firstFireLine:
-    "The first wish sparks December 21st at 8pm. You’ll get an email to remind you.",
+    // The first-fire line stays on the landing (Allie, Dec 20: "this
+    // first-fire line STAYS"). Her landing-copy rewording was pulled
+    // back hours later ("reads weird"; then her final call restored
+    // this line verbatim) — the deck cell stands unedited.
+    // Trimmed on mobile (Dec 20, PR #85): the second sentence
+    // ("You'll get an email to remind you.") wrapped as a second
+    // yellow line on phone — cut; the deck cell stands unedited.
+    "The first wish sparks December 21st at 8pm.",
   firstFireLineLateJoiner:
+    // Deck surface 2 note: "For late joiners after the 21st, swap to: '…'".
     "Your first fire lights tonight, and we'll catch you up from there.",
 } as const;
 
@@ -42,18 +62,29 @@ export const SIGNUP = {
   firstNameHelper: "So the nightly email can greet you by name. (Worth it, I think.)",
   emailLabel: "Email",
   emailHelper:
-    "One email reminder each night takes you to your ritual. Your first reminder will arrive on December 21 at 8pm.",
-  submit: "Light the candle",
-  privacyLine: "Your wishes stay encrypted, unread by anyone.",
+    // Deck sync (Dec 20, PR #84): Allie trimmed the second sentence
+    // ("Your first reminder will arrive on December 21 at 8pm.") — the
+    // first-wish line above already carries the timing. The deck cell
+    // stands until the workbook updates; flagged in the PR.
+    "One email reminder each night takes you to your ritual.",
+  // Deck surface 3, 'Submit button' — Deck sync (Dec 20, PR #83 — see the
+  // workbook note): Allie replaced "Light the candle" with "Begin the
+  // ritual" on the combined page, the Door's own button copy (surface 1).
+  // Her call resolves the deck row's own flagged concern: the candle
+  // metaphor stretched across the writing step ("the metaphor stretches;
+  // flag if it bothers her").
+  submit: "Begin the ritual",
+  privacyLine: "(Your wishes stay encrypted, unread by anyone.)",
 } as const;
 
 export const WRITING = {
   title: "Write your thirteen wishes.",
-  // Deck row 'Desk whisper' (Dec 20 copy pass): the kitchen-table line is
-  // gone — the nudge leads the stepper instead, and stays off the show-all
-  // list (redundant there).
+  // Deck row 'Desk whisper', split by punch list item 9 (Moreno 9, Dec 20
+  // sweep): one 40-word sentence carrying three instructions made tired
+  // eyes parse instead of scan. Three short lines, same three instructions,
+  // same register.
   guidance:
-    "A nudge for each one: write it like it’s already true, make sure it’s about you and not what you want others to do or change, and be specific enough that you’ll know when it shows up.",
+    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the jar",
   editNotice:
@@ -65,8 +96,12 @@ export const WRITING = {
 } as const;
 
 export const NIGHTLY = {
-  // Deck row 'Pre-burn invitation' (Dec 20 copy pass): the waiting line and
-  // the folded count are gone — the tap instruction leads alone.
+  // Deck row 'Pre-burn invitation'. Allie's Dec 20 Option B decision (PR
+  // #74): every slip is individually tappable — the participant picks
+  // which wish burns — so the copy states the true instruction. The
+  // punch-list item 4 "the jar is the chooser" rationale is dead: PR
+  // #75's sweep briefly restored that wording and it was reverted. No
+  // exclamation marks.
   preBurnInvitation: "Tap a wish to start tonight’s ritual.",
   burnButton: "Set it alight",
   // Deck row 'Next-night line' (added Dec 20 copy pass): the one pattern
@@ -91,22 +126,27 @@ export function remainingLine(count: number): string {
 }
 
 export const CATCH_UP = {
-  // Deck surface 6 (Dec 20 copy pass): the whole 'The universe waited…'
-  // block is gone. The several-missed deck cell holds both lines; split
-  // here into headline + body for the screen.
+  // Deck surface 6, aligned by punch list item 9 (Moreno 11, Dec 20 sweep):
+  // the one-missed and several-missed headlines now match ("Quick
+  // catch-up:"), and "tap two times" became "tap twice". The deck cell
+  // still reads "Tap two times" until the workbook is updated — the
+  // fidelity test carries the provenance.
   oneMissed: "Quick catch-up:",
   oneMissedFollowUp:
-    "Tap two times tonight and send your wishes into the world.",
-  severalMissedHeadline: "A quick catch-up:",
+    "Tap twice tonight and send your wishes into the world.",
+  severalMissedHeadline: "Quick catch-up:",
   severalMissed:
     "A few nights to catch up on. Send them up one at a time.",
   button: "Burn the first waiting wish",
 } as const;
 
 export const REVEAL = {
+  // Allie's vision doc opens the reveal screen with this greeting; it sits
+  // above the violet-ink headline, which stays per her Dec 20 decision.
+  greeting: "Happy New Year!",
   headline: "This one's yours.",
   invitation:
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",
@@ -136,20 +176,19 @@ export const MAGIC_LINK = {
   // The stale-key screen's own prompt (deck row 12 note, Dec 20 copy pass).
   stalePrompt: "Where should we send your new link?",
   button: "Send my link",
-  // The post-signup sent screen's headline (deck surface 2, unchanged by
-  // the copy pass — only the fallback screen's confirmation changed).
-  sentConfirmation: "A key is on its way. The link opens tonight's ritual.",
-  // Deck row 'Sent confirmation' (Dec 20 copy pass): the fallback's
-  // confirmation block is now these three lines, with `reassurance` and
-  // `goBack` sanctioned from the row's note.
-  linkSentConfirmation:
-    "Your link is on its way. Use it to open tonight’s ritual.",
-  checkYourEmail:
-    "Check your email. Your personalized link will set you up.",
-  reassurance: "It should arrive within a minute. The link works for 48 hours.",
+  // Deck surface 11 (Dec 20 deck sync): Allie's confirmation, verbatim in
+  // her grouping — her first paragraph leads as the headline, her second
+  // is the body line beneath it.
+  sentConfirmation:
+    "Check your email for a personalized link. It should arrive within a minute.",
+  firstStep:
+    "First step is to write out your wishes. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",
-  // Deck row 'Sent button' (added Dec 20 copy pass): clicks through to
-  // the Writing Desk.
+  // Deck row 'Sent button' (added Dec 20 copy pass): the deck's rule
+  // removes this control wherever it cannot click through to the
+  // participant's own Writing Desk — before redemption it never can, so
+  // no live surface renders it. Kept as an export only so tests can
+  // assert its absence.
   sentButton: "Get started with your wishes",
 } as const;
 

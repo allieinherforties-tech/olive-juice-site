@@ -19,6 +19,9 @@
   color: var(--moon);
   font-size: 0.95rem;
   margin: 0;
+  /* The nudge's three instructions render as three short lines (Dec 20
+   * sweep): the string carries the breaks, this makes them visible. */
+  white-space: pre-line;
 }
 
 .slipCount {

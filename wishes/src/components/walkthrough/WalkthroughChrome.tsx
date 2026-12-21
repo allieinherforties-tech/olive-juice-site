@@ -7,11 +7,16 @@ import styles from "./WalkthroughChrome.module.css";
  * request — a plain link, so it carries no motion of its own and jumps
  * inherit the reduced-motion behavior of the screens they render.
  */
-export default function WalkthroughChrome({ stageTitle }: { stageTitle: string }) {
+export default function WalkthroughChrome({
+  stageTitle,
+}: {
+  stageTitle?: string;
+}) {
   return (
     <div className={styles.chrome} role="complementary" aria-label="Walkthrough controls">
       <p className={styles.banner}>
-        Staging walkthrough · {stageTitle} · nothing here is real
+        Staging walkthrough{stageTitle ? ` · ${stageTitle}` : ""} · nothing
+        here is real
       </p>
       <Link className={styles.back} href="/walkthrough">
         ← Walkthrough index

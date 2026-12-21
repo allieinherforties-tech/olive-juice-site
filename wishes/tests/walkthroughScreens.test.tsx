@@ -5,7 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import WalkthroughScreen from "@/components/walkthrough/WalkthroughScreen";
 import { findWalkthroughStage, SAMPLE_WISHES } from "@/lib/walkthrough";
 import { MAGIC_LINK, NIGHTLY, nextNightEmailLine, WRITING, WELCOME, SIGNUP } from "@/lib/copy";
-import { TAP_BURN_LABEL } from "@/components/WindowsillScene";
 
 // jsdom does not implement matchMedia; the burn overlay reads reduced-motion.
 beforeAll(() => {
@@ -40,16 +39,34 @@ describe("walkthrough Door stages (OD-4, PR A)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("the invitation shows the Door copy, and Begin reveals the signup form", async () => {
-    const user = userEvent.setup();
+  it("the invitation is the combined page: Door copy plus the inline signup form", () => {
     render(<WalkthroughScreen stage={requireStage(welcome)} />);
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
-    expect(screen.getByRole("button", { name: WELCOME.beginButton })).toBeTruthy();
     expect(screen.getByRole("button", { name: WELCOME.storyLink })).toBeTruthy();
+    // One screen of copy (Allie, Dec 20): the explainer sub is gone from
+    // the Door — the story overlay carries that information — and the
+    // first-wish line is the deck's original line, verbatim (her final
+    // call after two rewordings). The exports stand.
+    expect(screen.queryByText(WELCOME.headline)).toBeNull();
+    expect(screen.getByText(WELCOME.firstFireLine)).toBeTruthy();
+    // Trimmed on mobile (Allie, Dec 20, PR #85): the second sentence
+    // wrapped as a second yellow line on phone — one sentence only.
+    expect(WELCOME.firstFireLine).toBe("The first wish sparks December 21st at 8pm.");
 
-    await user.click(screen.getByRole("button", { name: WELCOME.beginButton }));
+    // Combined page (Allie, Dec 20, supersedes PR #78's Begin-reveals-
+    // form pass): no Begin step — the form renders inline, and the
+    // submit re-adopts the Door's button copy (her follow-up replacing
+    // 'Light the candle').
     expect(screen.getByRole("button", { name: SIGNUP.submit })).toBeTruthy();
-    // The invitation copy stays; only the CTA swaps for the form.
+    // Both helpers stand under their captions (Allie's second Dec 20
+    // correction restored the first-name helper; the email helper was
+    // never removed in the end).
+    expect(screen.getByText(SIGNUP.firstNameHelper)).toBeTruthy();
+    expect(screen.getByText(SIGNUP.emailHelper)).toBeTruthy();
+    // Privacy line wrapped in parentheses (Allie, Dec 20, PR #85).
+    expect(screen.getByText(SIGNUP.privacyLine)).toBeTruthy();
+    expect(SIGNUP.privacyLine).toBe("(Your wishes stay encrypted, unread by anyone.)");
+    // The Door copy stays on the same screen — nothing swaps out.
     expect(screen.getByText(WELCOME.doorLine)).toBeTruthy();
   });
 
@@ -78,9 +95,11 @@ describe("walkthrough Writing Desk stepper stages (OD-4, PR B)", () => {
       <WalkthroughScreen stage={requireStage(findWalkthroughStage("writing-empty"))} />,
     );
     // One slip on screen, the visible counter matching its label, the
-    // nudge above (Dec 20 copy pass: it replaced the kitchen-table line),
+    // nudge above (Dec 20 sweep: three short lines, one string),
     // and the fold still locked.
-    expect(screen.getByText(WRITING.guidance)).toBeTruthy();
+    expect(
+      screen.getByText((_, el) => el?.textContent === WRITING.guidance),
+    ).toBeTruthy();
     expect(screen.getByText("Wish 1 of 13")).toBeTruthy();
     expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
     const fold = screen.getByRole("button", { name: WRITING.save });
@@ -149,7 +168,12 @@ describe("walkthrough burn stage (review finding 4)", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
-    const pick = screen.getByRole("button", { name: TAP_BURN_LABEL });
+    // Option B: every slip is tappable and shares the one label stem (the
+    // choice is blind; each name adds its pile position), so the pick is
+    // any of them — take the first.
+    const [pick] = screen.getAllByRole("button", {
+      name: /^Burn tonight's wish/,
+    });
     expect(screen.getByText(NIGHTLY.preBurnInvitation)).toBeTruthy();
 
     // The pick lands: the strike plays for the chosen wish (3.2s), then
@@ -168,7 +192,7 @@ describe("walkthrough burn stage (review finding 4)", () => {
     expect(screen.getByText(nextNightEmailLine(2))).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryByText(NIGHTLY.preBurnInvitation)).toBeNull();
-    expect(screen.queryByRole("button", { name: TAP_BURN_LABEL })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Burn tonight's wish/ })).toBeNull();
   });
 
   it("keeps the skyline picker usable over the mounted burn scene (rework round 4)", async () => {
@@ -229,25 +253,22 @@ describe("walkthrough post-burn final-night stage (OD-6)", () => {
     expect(screen.queryByText(NIGHTLY.remainingFinalNight)).toBeNull();
     expect(screen.queryByText(NIGHTLY.remainingTemplate)).toBeNull();
     // All twelve fires lit: the progress dots read the full count.
-    expect(screen.getByRole("img", { name: "12 of 12 fires lit" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "12 fires lit" })).toBeTruthy();
   });
 });
 
 describe("walkthrough magic-link sent screen (review finding 7)", () => {
   afterEach(cleanup);
 
-  it("has the check-email line and the forward click-through to the Writing Desk", async () => {
-    const user = userEvent.setup();
+  it("carries deck surface 11's two-line block and no forward control", async () => {
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
-    expect(screen.getByText(MAGIC_LINK.checkYourEmail)).toBeTruthy();
-    // Her tab-2 fix: the forward control says 'Get started with your
-    // wishes' and clicks through to a real Writing Desk.
-    await user.click(
-      screen.getByRole("button", { name: MAGIC_LINK.sentButton }),
-    );
-    expect(screen.getByText(WRITING.title)).toBeTruthy();
-    expect(screen.getByLabelText("Wish 1 of 13")).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
+    expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
+    // Deck rule (Dec 20 copy pass): 'Get started with your wishes' exists
+    // only where it can click through to the participant's own Writing
+    // Desk — no walkthrough pin can, so it is gone from the mirror too.
+    expect(screen.queryByText(MAGIC_LINK.sentButton)).toBeNull();
   });
 });

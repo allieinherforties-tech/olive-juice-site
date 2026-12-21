@@ -1,15 +1,28 @@
 import type { Skyline } from "@/lib/skyline";
-import { starPositions, starSeed } from "@/lib/skyline";
+import { protoStarPositions, starPositions, starSeed } from "@/lib/skyline";
 import { LANDMARK_VIEWBOX } from "@/lib/skylines";
 import RitualFlame from "./RitualFlame";
 import SkylinePicker from "./SkylinePicker";
 import styles from "./WindowsillScene.module.css";
 
 // Not a Copy Deck row — the deck's burn button ("Set it alight") predates
-// tap-to-burn: the folded wish itself is now the trigger, and this is its
-// accessible name (the jar is decorative). Flagged in the PR for Allie's
-// copyedit.
+// tap-to-burn: the folded wish itself is now the trigger, and this is the
+// stem of its accessible name (flagged in the PR for Allie's copyedit).
+// Option B (Allie, Dec 20) makes every slip a tappable choice, and the
+// choice is deliberately blind (wish content stays unread until night
+// 13) — no label can distinguish content. PR #74's flagged follow-up:
+// twelve same-named buttons were homogeneous for assistive tech, so each
+// slip's name ends with its position in the pile ("…, slip 3 of 12") —
+// a screen-reader user can aim at a slip the way a sighted user taps
+// one, and the blind-choice honesty is untouched.
 export const TAP_BURN_LABEL = "Burn tonight's wish";
+
+/** The slip button's accessible name: the shared label plus the slip's
+ *  position in the waiting pile — "Burn tonight's wish, slip 3 of 12".
+ *  Positional, never content-based: the choice stays blind. */
+export function slipTapLabel(index: number, count: number): string {
+  return `${TAP_BURN_LABEL}, slip ${index + 1} of ${count}`;
+}
 
 /** Warm paper tones for the folded slips, inside the --paper family
  *  (review finding 2): pure white was the hardest edge in the scene. */
@@ -60,14 +73,16 @@ interface WindowsillSceneProps {
    *  is pending, the candle stands unlit — no steady flame until the
    *  strike has earned one. It lights when the burn completes. */
   candleUnlit?: boolean;
-  /** Tap-to-burn (OD-3): when a burn is the next action, the folded wish
-   *  is the trigger. The queue-head slip glows and a labeled button (the
-   *  AT path — the jar itself is aria-hidden) overlays the jar with a
-   *  full-size hit area. Tap = gesture: the fixed shuffled order decides
-   *  which wish burns, never the slip chosen. */
+  /** Tap-to-pick (Allie's Option B, Dec 20): when a burn is the next
+   *  action, every folded slip in the jar is individually tappable — the
+   *  participant chooses WHICH wish burns tonight. The choice is blind by
+   *  design: picking a slip never reveals what it says (unread until
+   *  night 13). */
   canTapWish?: boolean;
-  /** Presence of the handler arms the tap affordance. */
-  onTapWish?: () => void;
+  /** Presence of the handler arms the tap affordance. The argument is the
+   *  tapped slip's index in the rendered pile (waiting order) — RitualApp
+   *  maps it to the wish ordinal that will burn. */
+  onTapWish?: (slipIndex: number) => void;
   /** When burning, RitualApp passes the BurnOverlay through; it is
    *  anchored inside the jar row so the burn happens in the room. */
   burnSlot?: React.ReactNode;
@@ -97,9 +112,35 @@ export default function WindowsillScene({
       <div
         className={styles.window}
         role="img"
-        aria-label={`Night sky through the window with ${burnedCount} stars, view of ${skyline.label}`}
+        // Dec 20 sweep (Mae P1): pluralize — "1 star", "3 stars" — this
+        // label is the screen reader's nightly read of the sky.
+        aria-label={`Night sky through the window with ${burnedCount} ${burnedCount === 1 ? "star" : "stars"}, view of ${skyline.label}`}
       >
         <div className={styles.sky}>
+          {/* The rest-state sky (Allie, Dec 20: "there should be dots in
+              the sky but not fully-formed stars. it should be clear that
+              it's a sky"): a faint proto-star dot field is the sky's
+              backdrop, present from the first seal onward. Formed stars
+              layer on top — they belong only to nights actually lived. */}
+          <div className={styles.protoStars} aria-hidden="true">
+            {protoStarPositions(starSeed(skyline.id)).map((pos, i) => (
+              <span
+                key={i}
+                className={styles.protoStar}
+                style={
+                  {
+                    left: pos.left,
+                    top: pos.top,
+                    width: `${pos.size}px`,
+                    height: `${pos.size}px`,
+                    "--proto-o": pos.opacity.toFixed(2),
+                    // Stagger the twinkle so the field shimmers, not blinks.
+                    animationDelay: `${((i % 9) * 0.7).toFixed(2)}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
           {starPositions(burnedCount, starSeed(skyline.id)).map((pos, i) => (
             <span
               key={i}
@@ -149,16 +190,16 @@ export default function WindowsillScene({
           </div>
         ) : null}
       </div>
-      {onCityPick ? (
-        <div className={styles.viewRow}>
-          <SkylinePicker currentId={skyline.id} onPick={onCityPick} />
-        </div>
-      ) : null}
       <div className={styles.sill} />
       <div className={styles.jarRow}>
         <div
-          className={`${styles.jar} ${settling ? styles.jarSettling : ""}`}
-          aria-hidden="true"
+          className={`${styles.jar} ${settling ? styles.jarSettling : ""} ${
+            canTapWish && onTapWish ? styles.jarArmed : ""
+          }`}
+          // Option B: when the jar is armed, its slip buttons ARE the
+          // assistive-tech path — the jar must stay reachable. Unarmed
+          // (sealed, reveal, catch-up hold), the pile is decoration again.
+          aria-hidden={canTapWish && onTapWish ? undefined : "true"}
         >
           {Array.from({ length: foldedCount }, (_, i) => {
             // Hand-varied, deterministic per slip (no Math.random — the
@@ -166,43 +207,42 @@ export default function WindowsillScene({
             // pile of the approved mock — a wide tilt, a sink, a size,
             // one of four warm paper tones. Allie rework round 3.
             const { tilt, sink, scale, tone } = slipVariation(i);
-            return (
-              <span
-                key={i}
-                className={`${styles.slip} ${
-                  canTapWish && i === 0 ? styles.slipGlow : ""
-                } ${revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""}`}
-                style={
-                  {
-                    ...(settling ? { "--i": i } : null),
-                    "--tilt": `${tilt}deg`,
-                    "--sink": `${sink}px`,
-                    "--slip-scale": scale,
-                    "--paper-tone": tone,
-                  } as React.CSSProperties
-                }
-              />
-            );
+            const slipStyle = {
+              ...(settling ? { "--i": i } : null),
+              "--tilt": `${tilt}deg`,
+              "--sink": `${sink}px`,
+              "--slip-scale": scale,
+              "--paper-tone": tone,
+            } as React.CSSProperties;
+            const slipClass = `${styles.slip} ${
+              revealGlow && i === foldedCount - 1 ? styles.slipGlow : ""
+            }`;
+            // Option B (Allie, Dec 20): each slip is its own tap target —
+            // she chooses which wish burns. The button wraps the visual
+            // span so the pile's flex layout is untouched.
+            if (canTapWish && onTapWish) {
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={styles.slipTap}
+                  aria-label={slipTapLabel(i, foldedCount)}
+                  onClick={() => onTapWish(i)}
+                >
+                  <span className={slipClass} style={slipStyle} />
+                </button>
+              );
+            }
+            return <span key={i} className={slipClass} style={slipStyle} />;
           })}
         </div>
-        {/* Tap-to-burn: the gesture affordance sits OUTSIDE the aria-hidden
-            jar so assistive tech can reach it; the gold-lit head slip shows
-            pointer users which wish is next (the order is fixed — tap = go,
-            never tap = choose). The ≥44px hit area clears WCAG 2.5.8 where
-            the 26×16px slips cannot. */}
-        {canTapWish && onTapWish ? (
-          <button
-            type="button"
-            className={styles.tapBurn}
-            aria-label={TAP_BURN_LABEL}
-            onClick={onTapWish}
-          />
-        ) : null}
         <div className={styles.content}>{children}</div>
         <div
           className={styles.progress}
           role="img"
-          aria-label={`${burnedCount} of 12 fires lit`}
+          // Dec 20 sweep (Mae P1): the counter is read aloud every night —
+          // pluralize the noun so 1 fires reads as "1 fire", not "1 fires".
+          aria-label={`${burnedCount} ${burnedCount === 1 ? "fire" : "fires"} lit`}
         >
           {Array.from({ length: 12 }, (_, i) => (
             <span
@@ -232,6 +272,15 @@ export default function WindowsillScene({
           </div>
         ) : null}
       </div>
+      {/* Dec 20 sweep (punch item 8): the view correction lives BELOW the
+          windowsill now — over the jar's lower right it collided with the
+          illustration exactly where the eye lands after a burn. The picker
+          still owns the sky's top layer while its dialog is open. */}
+      {onCityPick ? (
+        <div className={styles.viewRow}>
+          <SkylinePicker currentId={skyline.id} onPick={onCityPick} />
+        </div>
+      ) : null}
     </div>
   );
 }

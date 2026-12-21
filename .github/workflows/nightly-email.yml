@@ -1,0 +1,28 @@
+# Hourly trigger for the nightly email sweep. Vercel Hobby only allows
+# daily crons, so GitHub Actions fires /api/cron/nightly every hour instead;
+# the endpoint itself decides which participants are in their local 8pm hour
+# (see wishes/src/app/api/cron/nightly).
+#
+# Scheduled workflows can drift a few minutes — acceptable for a sweep that
+# serves a one-hour window.
+name: Nightly email sweep
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/cron/nightly
+        # --fail-with-body fails the step on non-2xx while still printing the
+        # endpoint's JSON error, so breakage surfaces in the Actions log.
+        run: >
+          curl -sS --fail-with-body
+          -H 'Authorization: Bearer ${{ secrets.CRON_SECRET }}'
+          https://wishes.olivejuice.digital/api/cron/nightly

@@ -79,8 +79,8 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
       <h1 className={styles.title}>{WRITING.title}</h1>
       {view === "stepper" ? (
         <>
-          {/* Dec 20 copy pass: the nudge leads the stepper (the kitchen-table
-              line is gone) and stays off the show-all list — redundant there. */}
+          {/* Dec 20 sweep (punch item 9): the nudge leads the stepper as
+              three short lines — tired eyes scan, they don't parse. */}
           <p className={styles.whisper}>{WRITING.guidance}</p>
           <p className={styles.slipCount} aria-hidden="true">
             {slipLabel(index)}

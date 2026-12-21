@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import BurnPreviewBar from "@/components/BurnPreviewBar";
+import { useMemo, useRef, useState } from "react";
+import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
 import RevealScreen from "@/components/RevealScreen";
 import WelcomeScreen from "@/components/WelcomeScreen";
@@ -21,15 +21,34 @@ import {
   waitingWishes,
   type RitualState,
 } from "@/lib/ritual";
-import { previewNightOverride, stepNight } from "@/lib/burnPreview";
+import {
+  persistedNightAnchor,
+  previewNightOverride,
+  stepNight,
+  storeNightAnchor,
+} from "@/lib/burnPreview";
 import { resolveSkyline, starPositions, starSeed } from "@/lib/skyline";
 import { ApiRitualStore, useRitualStore } from "@/lib/store";
 import { MAGIC_LINK } from "@/lib/copy";
 
 // Not a Copy Deck row either — flagged in the PR for Allie's copyedit:
-// the deck has no signup-failure surface. (MAGIC_LINK.checkYourEmail /
+// the deck has no signup-failure surface. (MAGIC_LINK.firstStep /
 // goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
+
+/**
+ * One burn session's ledger: the state snapshot the session opened from,
+ * the ordinals it will land (burn-order head first), how many have
+ * landed. A ref, not state: a sequence applies burns across renders, and
+ * rapid completions (Skip) must never re-read a stale `state` — the
+ * draft accumulates each wish's burn locally, and `update` persists it.
+ */
+interface SessionBurns {
+  draft: RitualState;
+  ordinals: number[];
+  applied: number;
+  startBurned: number;
+}
 
 /**
  * The whole ritual journey (spec D3), mounted by app/page.tsx — which also
@@ -46,13 +65,14 @@ export default function RitualApp({
   // Server-backed persistence (D3): wishes live behind the authenticated
   // WishStore; a 401 load lands on the welcome/fallback flow.
   const store = useMemo(() => new ApiRitualStore(), []);
-  const { state, ready, loadFailed, reload, update } = useRitualStore(store);
+  const { state, ready, loadFailed, reload, saveFailed, update } = useRitualStore(store);
   /** The jar is armed from arrival: the machine OPENS in `pick` (Allie's
    *  corrected order — the participant picks first, then the strike
    *  plays for the wish they chose). */
   const [pickReady, setPickReady] = useState(true);
-  /** The participant picked a wish — the burn gesture begins. */
-  const [picked, setPicked] = useState(false);
+  /** The participant picked a slip — the index into the waiting pile
+   *  (Option B: she chooses WHICH wish burns). Null until she taps. */
+  const [pickedSlip, setPickedSlip] = useState<number | null>(null);
   /** True between folding the jar and the first completed burn. */
   const [justSealed, setJustSealed] = useState(false);
   /** The post-burn moment (NIGHTLY.postBurnLine) holds until the
@@ -64,13 +84,32 @@ export default function RitualApp({
     null,
   );
   const [signupError, setSignupError] = useState<string | null>(null);
-  /** Staging-only clock override (?night=N, stepped via BurnPreviewBar). */
-  const [nightOverride, setNightOverride] = useState<number | null>(() =>
-    previewNightOverride(
+  /** The time machine's start-fresh in flight (button disabled while the
+   *  deletion runs) and its surfaced failure — the machine stays armed. */
+  const [freshing, setFreshing] = useState(false);
+  const [startFreshError, setStartFreshError] = useState(false);
+  /** The burn session's ledger (above) and its generation: a finished
+   *  session that leaves fires still owed remounts the overlay — a fresh
+   *  pick, a fresh machine — instead of stalling in its terminal phase.
+   *  The sequence itself never remounts mid-run. */
+  const seqRef = useRef<SessionBurns | null>(null);
+  const [session, setSession] = useState(0);
+  /** Staging-only time machine: which night the app believes is "tonight".
+   *  A ?night=N URL param wins for the visit; otherwise the persisted
+   *  anchor (NightMachine steps write it, so it survives a plain reload
+   *  on the same device) applies. Nothing is read without the preview
+   *  flag — fail closed, as ever. */
+  const [nightOverride, setNightOverride] = useState<number | null>(() => {
+    const fromUrl = previewNightOverride(
       previewEnabled,
       typeof window === "undefined" ? null : window.location.search,
-    ),
-  );
+    );
+    if (fromUrl !== null) return fromUrl;
+    return persistedNightAnchor(
+      previewEnabled,
+      typeof window === "undefined" ? null : window.localStorage,
+    );
+  });
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
@@ -83,13 +122,21 @@ export default function RitualApp({
     if (signup) {
       // Review finding 7: this screen is the wait — it gets the same
       // starfield atmosphere as the request screen, a reassurance line,
-      // and a way back to a mis-typed address.
+      // and a way back to a mis-typed address. Deck surface 11 (Dec 20
+      // deck sync): the confirmation block is Allie's two lines — her
+      // first paragraph as the headline, her second as the body — plus
+      // the way back. The forward
+      // control is gone: the deck's rule removes 'Get started with your
+      // wishes' wherever it cannot click through to the participant's own
+      // Writing Desk — before redemption it never can, so the button
+      // exists on no live surface. The stuck screen below absorbs load
+      // failures once the desk is open. No loop.
       return (
         <main className={welcomeStyles.welcome}>
           <h1 className={welcomeStyles.headline}>
             {MAGIC_LINK.sentConfirmation}
           </h1>
-          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.checkYourEmail}</p>
+          <p className={welcomeStyles.whatNext}>{MAGIC_LINK.firstStep}</p>
           <button
             type="button"
             className="btn-quiet"
@@ -97,19 +144,6 @@ export default function RitualApp({
           >
             {MAGIC_LINK.goBack}
           </button>
-          {signup.previewLink ? (
-            // Staging-only (RITUAL_PREVIEW_LINKS=true): the key link rides
-            // the response so the flow is walkable before Resend exists.
-            // For a fresh participant the ritual link opens the Writing
-            // Desk — her tab-2 fix: the forward control clicks through.
-            // Punch list item 3: the control exists only when it can land
-            // on the desk — no preview link (production), no button; and
-            // once the desk is open the stuck screen below (not the
-            // signup flow) absorbs any load failure. No loop.
-            <a className="btn-gold" href={signup.previewLink}>
-              {MAGIC_LINK.sentButton}
-            </a>
-          ) : null}
         </main>
       );
     }
@@ -181,10 +215,21 @@ export default function RitualApp({
   // star the scene renders after onComplete — no pop on hand-off.
   const nextStar = starPositions(burned + 1, starSeed(skyline.id)).at(-1) ?? null;
 
-  /** Preview-only: shift the app's view of "tonight" and mirror it in the
-   *  URL so a given night survives a refresh or a shared link. */
+  /** Preview-only: shift the app's view of "tonight", mirror it in the URL
+   *  so a given night survives a refresh or a shared link, and persist it
+   *  as the device's anchor so a plain load (no query params — her phone
+   *  bookmark, a PWA re-open) rides the same night. A step also lifts the
+   *  post-burn hold and arms a fresh session: the machine moves her to a
+   *  new night, and that night's invitation must be ready to tap. */
   const setPreviewNight = (next: number | null): void => {
     setNightOverride(next);
+    setPostBurnHold(false);
+    setSession((s) => s + 1); // fresh overlay, fresh pick
+    storeNightAnchor(
+      previewEnabled,
+      typeof window === "undefined" ? null : window.localStorage,
+      next,
+    );
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     if (next === null) url.searchParams.delete("night");
@@ -192,11 +237,43 @@ export default function RitualApp({
     window.history.replaceState(null, "", url);
   };
 
+  /** Staging-only start-fresh (the time machine's reset): delete the
+   *  account's ritual state through the existing one-tap deletion, drop
+   *  the night anchor, then reload — the next load finds no participant
+   *  and opens the Door. No email, no cookie work, no burn-path code. */
+  const startFresh = (): void => {
+    setFreshing(true);
+    void (async () => {
+      try {
+        const response = await fetch("/api/ritual", { method: "DELETE", cache: "no-store" });
+        if (!response.ok && response.status !== 401) {
+          throw new Error(`start-fresh deletion failed: ${response.status}`);
+        }
+        storeNightAnchor(
+          previewEnabled,
+          typeof window === "undefined" ? null : window.localStorage,
+          null,
+        );
+        if (typeof window !== "undefined") window.location.reload();
+      } catch (error: unknown) {
+        // Surfaced, not swallowed: the machine reports the failure and
+        // stays armed so she can tap again.
+        console.error("Start fresh failed", error);
+        setFreshing(false);
+        setStartFreshError(true);
+      }
+    })();
+  };
+
   const previewBar = previewEnabled ? (
-    <BurnPreviewBar
+    <NightMachine
       night={night}
+      folded={waiting.length}
+      stars={burned}
       onStep={(delta) => setPreviewNight(stepNight(night, delta))}
-      onReset={() => setPreviewNight(null)}
+      onNow={() => setPreviewNight(null)}
+      onStartFresh={startFresh}
+      freshing={freshing}
     />
   ) : null;
 
@@ -240,6 +317,44 @@ export default function RitualApp({
   }
 
   const isCatchUp = action === "catch-up";
+  // The condensed catch-up (Allie, Dec 20 decision 5): a participant k > 1
+  // nights behind plays ONE continuous burn sequence — one pick, then k
+  // compressed moments with k landed stars — not k identical full videos.
+  // The sequence covers exactly the missed nights (never tonight's own
+  // wish: that keeps its full nightly ritual). One missed night behaves
+  // exactly like the nightly burn.
+  const sequenceCount = isCatchUp
+    ? Math.max(1, Math.min(catchUpCount(state, night), waiting.length))
+    : 1;
+  /** Land one wish's burn per call — the overlay fires it after each
+   *  moment, including the last. The ledger opens on the first call so
+   *  the snapshot is the session's opening state; the draft accumulates
+   *  so a rapid burst (Skip landing k wishes in one tick) never re-reads
+   *  a stale state or burns an ordinal twice. */
+  const applySequenceBurn = (): void => {
+    if (!seqRef.current) {
+      // Option B: the picked slip's ordinal leads the ledger — the wish
+      // she tapped is the one that burns first. No pick (a skip) keeps
+      // pile order, head first, the same wish the fixed order burned.
+      const ordinals = waiting.map((w) => w.ordinal);
+      const picked = pickedSlip !== null ? ordinals[pickedSlip] : undefined;
+      seqRef.current = {
+        draft: state,
+        ordinals:
+          picked !== undefined
+            ? [picked, ...ordinals.filter((o) => o !== picked)]
+            : ordinals,
+        applied: 0,
+        startBurned: state.burnedOrdinals.length,
+      };
+    }
+    const seq = seqRef.current;
+    const ordinal = seq.ordinals[seq.applied];
+    if (ordinal === undefined) return; // ledger exhausted; nothing to land
+    seq.applied += 1;
+    seq.draft = applyBurn(seq.draft, ordinal);
+    update(seq.draft);
+  };
   // Headline priority: the just-sealed confirmation, then the catch-up
   // seed line, then the nightly invitation. The post-burn hold renders
   // NO headline at all — her tab-6 screen is imagery only, with the
@@ -277,23 +392,45 @@ export default function RitualApp({
         canTapWish={
           burnAvailable && pickReady && !postBurnHold
         }
-        onTapWish={() => setPicked(true)}
+        onTapWish={(slipIndex) => {
+          // Option B: the tapped slip IS the wish that burns. A fresh
+          // pick also opens a fresh session ledger. The index maps into
+          // the waiting pile; the guard keeps a stale tap (the pile
+          // changed mid-render) from burning a wish that is not there.
+          const wish = waiting[slipIndex];
+          if (!wish) return;
+          seqRef.current = null;
+          setPickedSlip(slipIndex);
+        }}
         burnSlot={
           burnAvailable && !postBurnHold ? (
             <BurnOverlay
+              key={session}
               nextStar={nextStar}
-              picked={picked}
+              picked={pickedSlip !== null}
               onPicking={() => setPickReady(true)}
+              sequenceCount={sequenceCount}
+              onWishComplete={applySequenceBurn}
               onComplete={() => {
-                update(applyBurn(state, waiting[0].ordinal));
+                // Every burn this session owed already landed via
+                // onWishComplete — one star per wish, in order, the
+                // picked slip first (Option B). onComplete only closes
+                // the session.
                 setPickReady(false);
-                setPicked(false);
+                setPickedSlip(null);
                 setJustSealed(false);
-                // The burn just landed: hold the post-burn moment — but
-                // only when tonight owes no more fires. Mid-catch-up, the
-                // next waiting wish takes the screen back at once (her
-                // tab-6 screen has no onward control to tap through).
-                if (burned + 1 < night) return;
+                // The post-burn hold is for the night's LAST fire: read
+                // the ledger, not the render's `burned` (a Skip settles
+                // the session in the same tick its burns land — the
+                // render's count is stale). A finished catch-up still owes
+                // tonight's own wish: no hold — the session remounts and
+                // the nightly invitation returns at once.
+                const seq = seqRef.current;
+                const endBurned = seq ? seq.startBurned + seq.applied : burned + 1;
+                if (endBurned < night) {
+                  setSession((s) => s + 1); // fresh overlay, fresh pick
+                  return;
+                }
                 setPostBurnHold(true);
               }}
             />
@@ -324,6 +461,24 @@ export default function RitualApp({
           </p>
         ) : null}
       </WindowsillScene>
+      {saveFailed ? (
+        // PR #68's flagged follow-up: the networkFailDuringBurn copy was
+        // stranded in copy.ts — a failed save only logged to the console.
+        // The optimistic state stands (the UI never rolls the burned wish
+        // back); this notice says the server paused, nothing burned twice,
+        // and the next tap retries the save.
+        <p className={welcomeStyles.error} role="alert">
+          {ERRORS.networkFailDuringBurn}
+        </p>
+      ) : null}
+      {startFreshError ? (
+        // The time machine's failure line: the deletion didn't land, so
+        // the account is untouched and the tap can simply repeat.
+        <p className={welcomeStyles.error} role="alert">
+          The time machine couldn’t clear the account — check the connection
+          and tap Start fresh again.
+        </p>
+      ) : null}
       {previewBar}
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BURN_MOMENT,
+  CATCH_UP_SEQUENCE,
   advanceBurnPhase,
   initialBurnPhase,
   isBurnTerminal,
@@ -32,6 +33,18 @@ interface BurnOverlayProps {
    *  labeled tap targets go live). The machine OPENS in `pick` — the jar
    *  is armed from arrival — so this fires on mount. */
   onPicking: () => void;
+  /** Wishes this overlay session covers: 1 (default) is the nightly —
+   *  one pick, one moment, done. k > 1 is the condensed catch-up
+   *  sequence (Allie, Dec 20: "compress the time, never the meaning"):
+   *  ONE continuous fire — one pick up front, then k compressed moments,
+   *  each ending in a landing beat where the scene shows through and
+   *  that wish's star settles in. Every wish still disintegrates and
+   *  lands its own star. */
+  sequenceCount?: number;
+  /** Fires after each wish's moment completes — including the last —
+   *  before onComplete. The caller applies one burn (one star) per call;
+   *  onComplete then ends the session, never applies a burn. */
+  onWishComplete?: () => void;
 }
 
 /**
@@ -51,6 +64,8 @@ export default function BurnOverlay({
   skipLabel = "Skip",
   picked,
   onPicking,
+  sequenceCount = 1,
+  onWishComplete,
 }: BurnOverlayProps) {
   const [phase, setPhase] = useState<BurnPhase>(initialBurnPhase);
   /** True once the moment has fully played — the crossfade tail over the
@@ -60,10 +75,15 @@ export default function BurnOverlay({
    *  tap-to-continue control is showing. The release is the tap — no
    *  clock ever advances the phase past the glow. */
   const [glowReady, setGlowReady] = useState(false);
+  /** Wishes whose moment has finished (the caller landed each one's
+   *  burn). Timers are scheduled with the wish index they belong to; a
+   *  late timer for an already-completed wish is a no-op — a moment can
+   *  never complete twice. */
+  const doneRef = useRef(0);
   const completedRef = useRef(false);
   const skipRef = useRef<HTMLButtonElement>(null);
-  /** Pending moment timers (fade, advance, stall bound) — cleared on skip
-   *  and unmount so a finished ritual never sets state off-screen. */
+  /** Pending moment timers (fade, completion, stall bound) — cleared on
+   *  skip and unmount so a finished ritual never sets state off-screen. */
   const momentTimersRef = useRef<number[]>([]);
 
   const clearMomentTimers = (): void => {
@@ -93,6 +113,27 @@ export default function BurnOverlay({
     setPhase("moment");
   }
 
+  /**
+   * One wish's moment has fully played. Land its burn (one star — the
+   * persistence mechanic is per-wish, never batched), then either beat
+   * to the next wish or settle the sequence. Idempotent per wish: the
+   * timer carries the wish index it was scheduled for, so a late or
+   * duplicate timer cannot re-apply a burn.
+   */
+  const completeWish = useCallback(
+    (wishIndex: number): void => {
+      if (doneRef.current !== wishIndex) return;
+      clearMomentTimers();
+      onWishComplete?.();
+      doneRef.current = wishIndex + 1;
+      setFading(false); // the tail finished; the next moment mounts fresh
+      // The machine owns the transition: wishes still owed beat to the
+      // landing beat; the last wish settles the sequence.
+      setPhase(advanceBurnPhase("moment", sequenceCount - wishIndex - 1));
+    },
+    [onWishComplete, sequenceCount],
+  );
+
   useEffect(() => {
     if (isBurnTerminal(phase)) {
       if (!completedRef.current) {
@@ -104,13 +145,33 @@ export default function BurnOverlay({
     // The pick is the machine's one event-driven phase: the clock holds
     // until the participant taps a wish.
     if (isPickPhase(phase)) return;
-    // Reduced motion: no bound advances the moment. The glow dwell arms
-    // the Continue control; the release is the tap (or Skip, below).
+    // The landing beat: the scene shows through, the star the last moment
+    // landed settles in (star-in runs 1.2s), then the fire takes the
+    // screen back for the next wish. Always on the beat clock.
+    if (phase === "beat") {
+      const t = window.setTimeout(
+        () => setPhase("moment"),
+        CATCH_UP_SEQUENCE.beatMs,
+      );
+      return () => window.clearTimeout(t);
+    }
+    // Reduced motion: no bound advances the moment. A sequence's non-final
+    // glow beats advance after the compressed dwell (still frames only —
+    // no motion); the FINAL wish's glow arms Continue, and the release is
+    // the tap (or Skip, below). The full-motion player path below is
+    // untouched.
     if (reducedMotion) {
       if (phase === "moment" && !glowReady) {
+        const wishIndex = doneRef.current;
+        const remainingAfter = sequenceCount - wishIndex - 1;
         const t = window.setTimeout(
-          () => setGlowReady(true),
-          REDUCED_MOTION.glowHoldMs,
+          () => {
+            if (remainingAfter > 0) completeWish(wishIndex);
+            else setGlowReady(true);
+          },
+          remainingAfter > 0
+            ? REDUCED_MOTION.sequenceGlowHoldMs
+            : REDUCED_MOTION.glowHoldMs,
         );
         return () => window.clearTimeout(t);
       }
@@ -120,21 +181,26 @@ export default function BurnOverlay({
     // hand-off (onLoadedMetadata below). This timer only guarantees the
     // ritual walks forward if the metadata never arrives on a slow fetch —
     // the poster frame holds the screen until it does.
+    const wishIndex = doneRef.current;
     const bound = PHASE_MS.moment + BURN_MOMENT.stallHeadroomMs;
-    const t = window.setTimeout(() => setPhase(advanceBurnPhase(phase)), bound);
+    const t = window.setTimeout(() => completeWish(wishIndex), bound);
     return () => window.clearTimeout(t);
-  }, [phase, onComplete, glowReady, reducedMotion]);
-
+  }, [phase, onComplete, glowReady, reducedMotion, sequenceCount, completeWish]);
   // The moment's real clock, read from the clip itself (no hardcoded
   // durations, no frame assumptions — a replacement clip re-times the
   // whole gesture from its own metadata): the fade starts as the clip
-  // ends, the machine settles one fade tail later.
+  // ends, the machine completes the wish one fade tail later. A sequence
+  // moment plays at the catch-up rate — the wall-clock beat divides by it.
   const onLoadedMetadata = (event: React.SyntheticEvent<HTMLVideoElement>): void => {
-    const duration = event.currentTarget.duration;
+    const player = event.currentTarget;
+    const rate = sequenceCount > 1 ? CATCH_UP_SEQUENCE.playbackRate : 1;
+    if (rate !== 1) player.playbackRate = rate;
+    const duration = player.duration;
     if (!Number.isFinite(duration) || duration <= 0) return;
-    const ms = Math.round(duration * 1000);
+    const ms = Math.round((duration * 1000) / rate);
+    const wishIndex = doneRef.current;
     scheduleMomentTimer(() => setFading(true), ms);
-    scheduleMomentTimer(() => setPhase("settled"), ms + BURN_MOMENT.fadeTailMs);
+    scheduleMomentTimer(() => completeWish(wishIndex), ms + BURN_MOMENT.fadeTailMs);
   };
 
   // The full-screen sheet covers the trigger behind it; pull keyboard focus
@@ -152,9 +218,14 @@ export default function BurnOverlay({
   }, [phase, onPicking]);
 
   // The reduced-motion release: Continue (or Skip) is the only way out of
-  // the glow — the machine never advances it on a clock.
+  // the final glow — the machine never advances it on a clock. The tap
+  // lands the final wish's burn and settles the whole sequence.
   const releaseGlow = (): void => {
     clearMomentTimers();
+    if (doneRef.current < sequenceCount && phase === "moment") {
+      doneRef.current += 1;
+      onWishComplete?.();
+    }
     completedRef.current = true;
     onComplete();
     setPhase("settled");
@@ -162,10 +233,12 @@ export default function BurnOverlay({
 
   /** Announced text per phase — the animation itself is decorative. The
    *  pick keeps the folded line, the moment keeps the burning line, the
-   *  settled keeps the star line: the announcement surface is unchanged. */
+   *  beat announces the next wish rising, the settled keeps the star
+   *  line: the announcement surface is unchanged. */
   const phaseText = {
     pick: "The wish is folded in the flame’s path.",
     moment: "The wish is burning.",
+    beat: "Another wish rises to the flame.",
     settled: "The wish has become a star.",
   }[phase];
 
@@ -231,6 +304,13 @@ export default function BurnOverlay({
           className={`btn-quiet ${styles.skip}`}
           onClick={() => {
             clearMomentTimers();
+            // Skipping fast-forwards the fire; it never cancels it. Every
+            // wish the session still owes lands its burn and its star —
+            // the condensed catch-up completes, just unwitnessed.
+            while (doneRef.current < sequenceCount) {
+              doneRef.current += 1;
+              onWishComplete?.();
+            }
             completedRef.current = true;
             onComplete();
             // Terminal by the product rule: no replay.

@@ -49,9 +49,13 @@ export function drawKeepsake(
     ctx.fillText("✦", x, y);
   }
 
-  // The wish, wrapped, typeset over the sky.
-  ctx.fillStyle = "#F5F2EC";
-  ctx.font = "italic 24px Georgia, serif";
+  // The wish, wrapped, typeset over the sky. Allie's Dec 20 decision: the
+  // kept wish renders in VIOLET INK — it is the intention for the person,
+  // not a star yet. The twelve burned wishes above stay gold stars
+  // (sent into the ether); violet = intention not yet planted. Same
+  // violet token the on-screen headline uses (--reveal-accent, #7b5aa6).
+  ctx.fillStyle = "#7b5aa6";
+  ctx.font = "italic bold 24px Georgia, serif";
   const words = wish.split(/\s+/);
   const lines: string[] = [];
   let line = "";
@@ -112,8 +116,13 @@ export default function RevealScreen({
 
   return (
     <main className={styles.reveal}>
+      {/* Dec 20 sweep (punch item 9, Moreno 12): the headline greets and the
+          keepsake holds the words — the wish text appeared twice in one
+          viewport before this change, and the screen reader heard it twice. */}
+      {/* Allie's vision doc opens the screen with this greeting; the
+          violet-ink headline below stays per her Dec 20 decision. */}
+      <p className={styles.greeting}>{REVEAL.greeting}</p>
       <h1 className={styles.headline}>{REVEAL.headline}</h1>
-      <p className={styles.wishText}>{wish}</p>
       <p className={styles.invitation}>{REVEAL.invitation}</p>
       <canvas
         ref={canvasRef}
@@ -121,7 +130,10 @@ export default function RevealScreen({
         width={KEEPSAKE_CSS_WIDTH * KEEPSAKE_SCALE}
         height={KEEPSAKE_CSS_HEIGHT * KEEPSAKE_SCALE}
         role="img"
-        aria-label="Your wish typeset over the twelve-star sky"
+        // The wish renders only here now (punch item 9): the accessible
+        // name carries the words so a screen reader still reads the wish
+        // — the canvas is the single source, visual and spoken.
+        aria-label={`Your wish, in violet ink over the twelve-star sky: ${wish}`}
       />
       <div className={styles.actions}>
         <button type="button" className="btn-gold" onClick={download}>

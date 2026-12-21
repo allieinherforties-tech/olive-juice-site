@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { SIGNUP, WELCOME } from "@/lib/copy";
 import {
   doorReducer,
@@ -11,6 +11,7 @@ import StoryOverlay from "./StoryOverlay";
 import styles from "./WelcomeScreen.module.css";
 
 interface WelcomeScreenProps {
+  /** After night 1 has lit, the Door swaps the first-fire line's wording. */
   lateJoiner: boolean;
   /** Signup failure, announced inline (SC 3.3.1) instead of an alert dialog. */
   error?: string | null;
@@ -19,16 +20,21 @@ interface WelcomeScreenProps {
    * Walkthrough-only pin: hold a specific Door view so a stage can review
    * the pre-fade sky or the open letter on purpose. Production renders
    * without it — the timer runs and the sky stands alone first. The seam
-   * RitualApp uses (lateJoiner/error/onSubmit) is unchanged.
+   * The seam RitualApp uses (error/onSubmit) is unchanged.
    */
   initialDoorView?: DoorView;
 }
 
 /**
  * The Door (OD-4, PR A): the sky, stars, jar, and candle render alone
- * for a beat, then the invitation fades in — the door line, the
- * first-fire line, Begin, and the story link. Begin reveals the signup
- * form in place; "the story behind this" opens the letter overlay.
+ * for a beat, then the invitation fades in — the door line, the story
+ * link, and the first-wish line. Combined page (Allie, Dec 20, supersedes
+ * the PR #78 Begin-reveals-form pass): the signup form renders INLINE on
+ * the same screen — no Begin step, no second reveal — with the deck's
+ * helper text re-placed as small copy under the name and email fields;
+ * the form shows only name, email, and the privacy line ("the next
+ * space should ONLY BE name and email"). "the story behind this" opens
+ * the letter overlay.
  *
  * The pre-fade beat must never read as loading (the audit's flagged
  * risk): the timer is short, the first tap/scroll/key skips it, reduced
@@ -45,7 +51,6 @@ export default function WelcomeScreen({
     doorReducer,
     pinned ?? { kind: "first-impression" as const },
   );
-  const [formRevealed, setFormRevealed] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const storyLinkRef = useRef<HTMLButtonElement>(null);
@@ -63,8 +68,12 @@ export default function WelcomeScreen({
   }, [pinned, view.kind]);
 
   // First interaction skips the beat — a scroll or tap means "get on
-  // with it". Listeners live only while the sky is wordless.
-  useEffect(() => {
+  // with it". Listeners live only while the sky is wordless. They attach
+  // in a layout effect: a listener must exist in the same commit that
+  // paints the wordless sky, or a tap landing in the gap before React's
+  // passive-effect flush is dropped and the door never opens (this race
+  // ate the CI signup tests: locally the flush won, on CI it didn't).
+  useLayoutEffect(() => {
     if (pinned || view.kind !== "first-impression") return;
     const skip = () => dispatch({ type: "reveal" });
     const events: [EventTarget, string, AddEventListenerOptions?][] = [
@@ -106,7 +115,6 @@ export default function WelcomeScreen({
         >
           {WELCOME.storyLink}
         </button>
-        <p className={styles.sub}>{WELCOME.headline}</p>
         <p className={styles.firstFire}>
           {lateJoiner ? WELCOME.firstFireLineLateJoiner : WELCOME.firstFireLine}
         </p>
@@ -115,53 +123,52 @@ export default function WelcomeScreen({
             {error}
           </p>
         ) : null}
-        {formRevealed ? (
-          <form
-            className={styles.form}
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmit(firstName.trim(), email.trim());
-            }}
-          >
-            <label className={styles.label}>
-              {SIGNUP.firstNameLabel}
-              <input
-                className={styles.input}
-                type="text"
-                name="firstName"
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-              <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
-            </label>
-            <label className={styles.label}>
-              {SIGNUP.emailLabel}
-              <input
-                className={styles.input}
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <span className={styles.helper}>{SIGNUP.emailHelper}</span>
-            </label>
-            <button type="submit" className="btn-gold">
-              {SIGNUP.submit}
-            </button>
-            <p className={styles.privacy}>{SIGNUP.privacyLine}</p>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="btn-gold"
-            onClick={() => setFormRevealed(true)}
-          >
-            {WELCOME.beginButton}
+        {/* Combined page (Allie, Dec 20): the form is the invitation's
+            last element — no Begin step in front of it. */}
+        <form
+          className={styles.form}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit(firstName.trim(), email.trim());
+          }}
+        >
+          <label className={styles.label}>
+            {SIGNUP.firstNameLabel}
+            <input
+              className={styles.input}
+              type="text"
+              name="firstName"
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+            {/* Helper re-placed into the capture (Allie, Dec 20): small
+                copy under the field, deck surface 3 verbatim. Stays
+                (her second correction of the removal pass). */}
+            <span className={styles.helper}>{SIGNUP.firstNameHelper}</span>
+          </label>
+          <label className={styles.label}>
+            {SIGNUP.emailLabel}
+            <input
+              className={styles.input}
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {/* Verbatim deck copy (deck sync Dec 20, PR #84): Allie
+                trimmed the helper's second sentence — timing lives in
+                the first-wish line above. Stays on the landing page
+                (her Dec 20 correction reversed the removal pass). */}
+            <span className={styles.helper}>{SIGNUP.emailHelper}</span>
+          </label>
+          <button type="submit" className="btn-gold">
+            {SIGNUP.submit}
           </button>
-        )}
+          <p className={styles.privacy}>{SIGNUP.privacyLine}</p>
+        </form>
       </div>
       {overlayOpen ? (
         <StoryOverlay
