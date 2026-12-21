@@ -120,7 +120,7 @@ describe("nightly sends with the flag enabled", () => {
       const result = await runNightlySends(deps);
       expect(result.sent).toBe(1);
       expect(transport.sent()[0].to).toBe("friend@example.com");
-      expect(transport.sent()[0].subject).toBe("Night 1 of 12: the first fire");
+      expect(transport.sent()[0].subject).toBe("Night 1 Reminder");
       expect(store.sendLog).toEqual([
         expect.objectContaining({
           night: 1,
@@ -234,10 +234,10 @@ describe("catch-up", () => {
       expect(result.sent).toBe(1);
       const sent = transport.sent()[0];
       // Tonight's email is night 4's, with the catch-up nudge on top.
-      expect(sent.subject).toBe("Night 4 of 12");
+      expect(sent.subject).toBe("Night 4 Reminder");
       expect(sent.text).toContain("A few nights to catch up on.");
       expect(sent.text).toContain(
-        "Four nights in, the ritual knows itself.",
+        "Four nights in, you’re in the flow.",
       );
     });
   });
@@ -326,7 +326,7 @@ describe("beginning-email safety net", () => {
       expect(first.beginningEmailSafetyNet).toBe(1);
       // The beginning email AND night 1's nightly email both went out.
       expect(transport.sent()).toHaveLength(2);
-      expect(transport.sent()[0].subject).toBe("Your thirteen, to keep");
+      expect(transport.sent()[0].subject).toBe("Your thirteen wishes");
       const meta = await store.getRitualMeta("p-1");
       expect(meta.beginningEmailSentAt).not.toBeNull();
 
@@ -351,7 +351,7 @@ describe("beginning-email safety net", () => {
       expect(result.failed).toBe(0);
       expect(result.beginningEmailSafetyNet).toBe(1);
       const beginning = transport.sent()[0];
-      expect(beginning.subject).toBe("Your thirteen, to keep");
+      expect(beginning.subject).toBe("Your thirteen wishes");
       // The net sends what remains: eleven lines, no burned text.
       expect(beginning.text).toContain("Wish number 1");
       expect(beginning.text).not.toContain("Wish number 4");
@@ -372,7 +372,7 @@ describe("beginning-email safety net", () => {
       // The nightly engine still sends night 1's email — the net is what
       // held back (the list isn't final yet).
       expect(transport.sent()).toHaveLength(1);
-      expect(transport.sent()[0].subject).toBe("Night 1 of 12: the first fire");
+      expect(transport.sent()[0].subject).toBe("Night 1 Reminder");
       expect(await store.getRitualMeta("p-1")).toMatchObject({
         beginningEmailSentAt: null,
       });

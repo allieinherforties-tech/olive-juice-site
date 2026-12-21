@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   BEGINNING_EMAIL_COPY,
   EMAIL_FOOTER,
+  nightlyButton,
   nightlyEmail,
+  nightlySubject,
 } from "@/lib/email/copy";
 import {
   renderBeginningEmail,
@@ -33,9 +35,9 @@ describe("nightly email rendering", () => {
       firstName: null,
       links: LINKS,
     });
-    expect(email.subject).toBe("Night 1 of 12: the first fire");
+    expect(email.subject).toBe("Night 1 Reminder");
     expect(email.text).toContain(
-      "The jar is sealed, and in it waits a wish folded by your own hand.",
+      "Your jar is sealed and waiting for you to light your first wish.",
     );
   });
 
@@ -46,8 +48,14 @@ describe("nightly email rendering", () => {
       links: LINKS,
     });
     expect(email.text).toContain(
-      "Sam, the jar is sealed, and in it waits a wish folded by your own hand.",
+      "Sam, your jar is sealed and waiting for you to light your first wish.",
     );
+    // Allie's Dec 21 rules: subjects read "Night N Reminder" and buttons
+    // simply read "Night N" — Night 1 included (supersedes "Let’s begin").
+    expect(email.subject).toBe("Night 1 Reminder");
+    expect(email.html).toContain(">Night 1</a>");
+    expect(email.html).not.toContain("Set it alight");
+    expect(email.html).not.toContain("Let’s begin");
   });
 
   it("falls back to base copy when the deck defines no variant", () => {
@@ -58,7 +66,44 @@ describe("nightly email rendering", () => {
       firstName: "Sam",
       links: LINKS,
     });
-    expect(night2.text).toContain("Sam, one slip already rides the night sky.");
+    expect(night2.text).toContain("Sam, one night closer to New Year’s.");
+  });
+
+  it("pins every night's button per Allie's rule", () => {
+    // "All button copy should simply say [Night [x]]" — nights 1 through
+    // 13, the reveal included, with no other wording.
+    const buttons = Array.from({ length: 13 }, (_, i) => nightlyButton(i + 1));
+    expect(buttons).toEqual([
+      "Night 1",
+      "Night 2",
+      "Night 3",
+      "Night 4",
+      "Night 5",
+      "Night 6",
+      "Night 7",
+      "Night 8",
+      "Night 9",
+      "Night 10",
+      "Night 11",
+      "Night 12",
+      "Night 13",
+    ]);
+    // The rendered Night 2 email carries its own button, not Night 1's.
+    const night2 = renderNightlyEmail({ night: 2, firstName: null, links: LINKS });
+    expect(night2.html).toContain(">Night 2</a>");
+    expect(night2.html).not.toContain(">Night 1</a>");
+  });
+
+  it("gives every nightly the uniform Night N Reminder subject", () => {
+    // Allie's rule (supersedes the deck's varied subjects): nights 1–13
+    // all read "Night N Reminder" — the reveal included.
+    const subjects = Array.from({ length: 13 }, (_, i) => nightlySubject(i + 1));
+    expect(subjects).toEqual(
+      Array.from({ length: 13 }, (_, i) => `Night ${i + 1} Reminder`),
+    );
+    // The rendered Night 2 email carries its own subject.
+    const night2 = renderNightlyEmail({ night: 2, firstName: null, links: LINKS });
+    expect(night2.subject).toBe("Night 2 Reminder");
   });
 
   it("snapshots all twelve nightly subjects", () => {
@@ -90,7 +135,7 @@ describe("nightly email rendering", () => {
       "https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
     );
     expect(email.text).toContain(
-      "You can also opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
+      "Or you can opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
     );
   });
 
@@ -108,9 +153,9 @@ describe("nightly email rendering", () => {
 describe("reveal email rendering", () => {
   it("renders the base night-13 copy without a name", () => {
     const email = renderRevealEmail({ firstName: null, links: LINKS });
-    expect(email.subject).toBe("One wish is left. This one is yours to nurture.");
+    expect(email.subject).toBe("Night 13 Reminder");
     expect(email.text).toContain("Twelve went into the fire, unread");
-    expect(email.text).toContain("Open the last wish");
+    expect(email.text).toContain("Night 13");
   });
 
   it("renders the with-name night-13 variant", () => {
@@ -118,6 +163,19 @@ describe("reveal email rendering", () => {
     expect(email.text).toContain(
       "Robin, twelve went into the fire, unread",
     );
+  });
+
+  it("never carries the name in the subject, even with a name given", () => {
+    // Regression: the named reveal variant once leaked an unreplaced
+    // "{first name}, " into the subject. Subjects never carry the name —
+    // the named case renders the base subject, verbatim.
+    const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
+    expect(email.subject).toBe("Night 13 Reminder");
+    expect(email.subject).not.toContain("{first name}");
+    expect(email.subject).not.toContain("Robin");
+    // The reveal button rides the same Night-N rule: "Night 13".
+    expect(email.html).toContain(">Night 13</a>");
+    expect(email.html).not.toContain("Open the last wish");
   });
 
   it("snapshots the reveal email", () => {
@@ -128,7 +186,7 @@ describe("reveal email rendering", () => {
 describe("magic-link fallback email", () => {
   it("renders the sent confirmation with the new button label", () => {
     const email = renderMagicLinkEmail({ links: LINKS });
-    expect(email.subject).toBe("Your key to tonight's ritual");
+    expect(email.subject).toBe("Your solstice ritual is ready for you.");
     expect(email.text).toContain(
       "Your first step is to write out your 13 wishes for the year.",
     );
@@ -144,7 +202,7 @@ describe("magic-link fallback email", () => {
       '<a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub"',
     );
     expect(email.text).toContain(
-      "You can also opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
+      "Or you can opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
     );
     // Round-1's quiet credit line is gone entirely.
     expect(email.html).not.toContain("Made by Olive Juice Digital");
@@ -196,10 +254,14 @@ describe("beginning email rendering (deck surface 7a)", () => {
       wishes: ["Wish one", "Wish two"],
       unsubscribeUrl: UNSUBSCRIBE_URL,
     });
-    expect(email.subject).toBe("Your thirteen, to keep");
+    expect(email.subject).toBe("Your thirteen wishes");
     expect(email.text).toContain("Hey,");
+    // Her rewrite is two paragraphs, the break exactly where she put it.
     expect(email.text).toContain(
-      "Your jar is sealed! Your thirteen wishes begin their journey soon.",
+      "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.",
+    );
+    expect(email.text).toContain(
+      "Before any of that happens, here they all are. For memories. For reference.",
     );
     expect(email.text).toContain(
       "In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe",

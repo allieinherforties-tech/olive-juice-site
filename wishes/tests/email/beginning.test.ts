@@ -90,7 +90,7 @@ describe("the seal-time send", () => {
 
       expect(result).toEqual({ sent: true });
       expect(transport.sent()).toHaveLength(1);
-      expect(transport.sent()[0].subject).toBe("Your thirteen, to keep");
+      expect(transport.sent()[0].subject).toBe("Your thirteen wishes");
       expect(transport.sent()[0].to).toBe("friend@example.com");
       const meta = await store.getRitualMeta("p-1");
       expect(meta.beginningEmailSentAt?.toISOString()).toBe(
@@ -170,9 +170,13 @@ describe("fidelity: the list is hers, exactly as written", () => {
         }),
       );
       // Text version: the list equals the stored wishes, in ordinal
-      // order, one per line.
-      const listText = rendered.text.split("\n\n")[2].split("\n");
-      expect(listText).toEqual(WISHES);
+      // order, one per line. The list is located by content, not by
+      // block index — the opening grew to two paragraphs (Allie's Dec 21
+      // rewrite) and may grow again.
+      const blocks = rendered.text.split("\n\n");
+      const listBlock = blocks.find((b) => b.startsWith(WISHES[0]));
+      expect(listBlock, "no text block starts with the first wish").toBeTruthy();
+      expect(listBlock!.split("\n")).toEqual(WISHES);
       // The HTML version carries the same order, line by line.
       const htmlIndex = WISHES.map((w) => rendered.html.indexOf(w)).filter(
         (i) => i >= 0,
@@ -222,7 +226,7 @@ describe("fidelity: the list is hers, exactly as written", () => {
       );
       expect(rendered.text).toContain("Robin,");
       expect(rendered.text).toContain(
-        "Your jar is sealed! Your thirteen wishes begin their journey soon.",
+        "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.",
       );
       expect(rendered.text).toContain(
         "In the nights ahead, you’ll tap a wish in your jar",

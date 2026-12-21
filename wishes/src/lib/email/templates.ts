@@ -1,10 +1,10 @@
 import {
   BEGINNING_EMAIL_COPY,
-  EMAIL_BUTTONS,
   EMAIL_FOOTER,
   MAGIC_LINK_COPY,
   type EmailCopy,
   type NamedCopy,
+  nightlyButton,
   nightlyEmail,
   personalize,
   revealEmail,
@@ -125,13 +125,15 @@ function escapeHtml(text: string): string {
 
 /**
  * Pick the deck's with-name variant when the participant gave a name;
- * otherwise the base copy. Subjects never carry the name (deck note:
+ * otherwise the base copy. Subjects NEVER carry the name (deck note:
  * "adding the name to subjects is Allie's call" — her call is pending, so
- * subjects stay base).
+ * subjects stay base): the subject always comes from the base copy, by
+ * construction, so a deck variant can never leak a "{first name}"
+ * placeholder into a subject line again.
  */
 function pick(copy: NamedCopy, firstName: string | null): EmailCopy {
   if (firstName && copy.named) {
-    return { subject: copy.named.subject, body: copy.named.body };
+    return { subject: copy.base.subject, body: copy.named.body };
   }
   return copy.base;
 }
@@ -148,7 +150,7 @@ export function renderNightlyEmail(opts: {
   return renderWithButtons({
     copy,
     firstName: opts.firstName,
-    buttonLabel: EMAIL_BUTTONS.nightly,
+    buttonLabel: nightlyButton(opts.night),
     links: opts.links,
     catchUpLine: opts.catchUpLine,
   });
@@ -165,7 +167,7 @@ export function renderRevealEmail(opts: {
   return renderWithButtons({
     copy,
     firstName: opts.firstName,
-    buttonLabel: EMAIL_BUTTONS.reveal,
+    buttonLabel: nightlyButton(13),
     links: opts.links,
     catchUpLine: opts.catchUpLine,
   });
@@ -253,7 +255,12 @@ export function renderBeginningEmail(opts: {
     : "";
   const bodyHtml = [
     beginningParagraph(greeting),
-    beginningParagraph(BEGINNING_EMAIL_COPY.opening),
+    // Her rewrite is two paragraphs; the break lands exactly where she
+    // put it — after "begin their journey soon." — with the wish list
+    // between the second paragraph and the ritual paragraph.
+    ...BEGINNING_EMAIL_COPY.opening
+      .split("\n\n")
+      .map(beginningParagraph),
     wishListHtml,
     `<p style="margin:0;">${escapeHtml(BEGINNING_EMAIL_COPY.closing)}</p>`,
   ].join("\n");
