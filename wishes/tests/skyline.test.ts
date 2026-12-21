@@ -213,28 +213,103 @@ describe("no raw IP persisted (spec D5 privacy invariant)", () => {
  * the sky's floor, window height floored at 390px).
  */
 describe("star field jar keep-out", () => {
-  const SAFE_TOP = 30;
   const SAFE_LEFT = 12.5;
   const SAFE_RIGHT = 82;
   // Every catalog view's seed: the keep-out must hold for all of them.
   const seeds = SKYLINES.map((s) => starSeed(s.id));
   const pct = (value: string): number => parseFloat(value);
 
-  it("keeps every glyph clear of the jar at 2, 3, and 12 stars", () => {
-    for (const seed of seeds) {
-      for (const count of [2, 3, 12]) {
-        const positions = starPositions(count, seed);
-        expect(positions).toHaveLength(count);
-        for (const { left, top } of positions) {
-          const u = pct(left);
-          const v = pct(top);
-          const clear =
-            v < SAFE_TOP || u <= SAFE_LEFT || u >= SAFE_RIGHT;
-          expect(
-            clear,
-            `seed ${seed} count ${count}: star at ${left}, ${top} lands on the jar`,
-          ).toBe(true);
+  /**
+   * The jar's structure in px, for converting star percentages back into
+   * screen boxes. WindowsillScene.module.css geometry: the window's CSS
+   * width is min(92vw, 560px) and its height --window-h = clamp(390px,
+   * 52vh, 420px), both content-box with a 3px border around them; the jar
+   * is centered on the window's border box. Measured live Dec 21
+   * (agent-browser at 1024×768): the glass top sits 303.4px above the
+   * window's border-box bottom, the neck 22px and the knurled lid 48px
+   * above the glass top. Boxes are rounded INWARD (wider/taller) so the
+   * test is stricter than the eye. The old keep-out's "safe band above
+   * the glass" died here: the lid's top is 12.8% of the desktop sky below
+   * the ceiling — INSIDE that band — which is how stars landed on it.
+   */
+  const GLYPH_PX = 17;
+  interface Box {
+    x0: number;
+    x1: number;
+    y0: number;
+    y1: number;
+  }
+  const jarBoxes = (
+    vw: number,
+    vh: number,
+  ): { boxes: Box[]; skyW: number; skyH: number } => {
+    const skyW = Math.min(vw * 0.92, 560);
+    const skyH = Math.min(Math.max(vh * 0.52, 390), 420);
+    const BORDER = 3;
+    const winW = skyW + 2 * BORDER;
+    const winH = skyH + 2 * BORDER;
+    const cx = winW / 2;
+    const B = winH;
+    const glass: Box = { x0: cx - 92, x1: cx + 92, y0: B - 303, y1: B };
+    const neck: Box = { x0: cx - 50, x1: cx + 50, y0: B - 325, y1: B - 301 };
+    const lid: Box = { x0: cx - 62, x1: cx + 62, y0: B - 351, y1: B - 323 };
+    return { boxes: [glass, neck, lid], skyW, skyH };
+  };
+  const overlaps = (a: Box, b: Box) =>
+    a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
+  const VIEWPORTS = [
+    [320, 844],
+    [390, 844],
+    [1024, 768],
+    [1024, 600], // short window: --window-h floors at 390 — the lid's worst case
+  ] as const;
+
+  it("keeps every glyph box off the jar at 390 and 1024 viewport math (and the extremes)", () => {
+    for (const [vw, vh] of VIEWPORTS) {
+      const { boxes, skyW, skyH } = jarBoxes(vw, vh);
+      for (const seed of seeds) {
+        for (const count of [1, 2, 3, 7, 12, 13]) {
+          for (const { left, top } of starPositions(count, seed)) {
+            // The star's anchor is its glyph box's TOP-LEFT: the box
+            // extends right/down from the anchor point (measured glyph
+            // 14×16.8px; 17px is the generous bound).
+            const box: Box = {
+              x0: 3 + pct(left) * skyW * 0.01,
+              x1: 3 + pct(left) * skyW * 0.01 + GLYPH_PX,
+              y0: 3 + pct(top) * skyH * 0.01,
+              y1: 3 + pct(top) * skyH * 0.01 + GLYPH_PX,
+            };
+            for (const part of boxes) {
+              expect(
+                overlaps(box, part),
+                `${vw}×${vh} seed ${seed} count ${count}: star at ${left}, ${top} lands on the jar`,
+              ).toBe(false);
+            }
+          }
         }
+      }
+    }
+  });
+
+  it("spreads stars across BOTH sides of the sky — the left sky never goes empty", () => {
+    // Allie's Dec 21 walkthrough bug: every star clumped right of the jar.
+    for (const seed of seeds) {
+      for (const count of [3, 7, 12]) {
+        const us = starPositions(count, seed).map((p) => pct(p.left));
+        expect(us.some((u) => u <= SAFE_LEFT)).toBe(true);
+        expect(us.some((u) => u >= SAFE_RIGHT)).toBe(true);
+      }
+    }
+  });
+
+  it("spans the sky vertically instead of piling into one band", () => {
+    // The second half of the same bug: the rescue funneled stars into the
+    // 10–29% strip above the jar.
+    for (const seed of seeds) {
+      for (const count of [7, 12]) {
+        const vs = starPositions(count, seed).map((p) => pct(p.top));
+        expect(Math.max(...vs) - Math.min(...vs)).toBeGreaterThanOrEqual(40);
       }
     }
   });
@@ -266,34 +341,46 @@ describe("star field jar keep-out", () => {
       }
     }
   });
+});
 
-  it("lifts a jar-bound star above the glass without moving it sideways", () => {
-    // Recreate the raw Lehmer draws (the exact stream lib/skyline.ts runs)
-    // to find a star the old mapping dropped onto the jar, then check the
-    // keep-out kept its horizontal identity and only lifted it.
-    const raw = (seed: number, count: number) => {
-      let s = seed % 2147483647;
-      if (s <= 0) s += 2147483646;
-      const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      return Array.from({ length: count }, () => ({
-        left: 8 + next() * 84,
-        top: 10 + next() * 62,
-      }));
-    };
+describe("protoStarPositions — the rest-state dot field", () => {
+  // The same seed spread the star tests use: every skyline's arrangement.
+  const seeds = SKYLINES.map((s) => starSeed(s.id)).slice(0, 6);
+  const SAFE_LEFT = 12.5;
+  const SAFE_RIGHT = 82;
+  const pct = (s: string): number => Number.parseFloat(s);
+
+  it("carries a sky's worth of dots", () => {
+    expect(protoStarPositions(seeds[0])).toHaveLength(44);
+  });
+
+  it("is deterministic — same seed, same field (no hydration drift)", () => {
     for (const seed of seeds) {
-      const raws = raw(seed, 12);
-      const placed = starPositions(12, seed);
-      raws.forEach((r, i) => {
-        const boundToJar =
-          r.top >= SAFE_TOP && r.left > SAFE_LEFT && r.left < SAFE_RIGHT;
-        if (!boundToJar) return;
+      expect(protoStarPositions(seed)).toEqual(protoStarPositions(seed));
+    }
+  });
+
+  it("stays clear of the jar — the #71 keep-out holds for dots too, lid included", () => {
+    for (const seed of seeds) {
+      for (const dot of protoStarPositions(seed)) {
+        const clearOfJar =
+          pct(dot.left) <= SAFE_LEFT || pct(dot.left) >= SAFE_RIGHT;
         expect(
-          placed[i].left,
-          `seed ${seed} star ${i}: rescue moves the star sideways`,
-        ).toBe(`${r.left.toFixed(2)}%`);
-        expect(pct(placed[i].top)).toBeLessThan(SAFE_TOP);
-        expect(pct(placed[i].top)).toBeGreaterThanOrEqual(10);
-      });
+          clearOfJar,
+          `dot at ${dot.left}/${dot.top} lands on the jar`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("stays faint and small — proto-stars, never formed stars", () => {
+    for (const seed of seeds) {
+      for (const dot of protoStarPositions(seed)) {
+        expect(dot.opacity).toBeGreaterThanOrEqual(0.2);
+        expect(dot.opacity).toBeLessThan(0.6);
+        expect(dot.size).toBeGreaterThanOrEqual(1);
+        expect(dot.size).toBeLessThanOrEqual(2);
+      }
     }
   });
 });

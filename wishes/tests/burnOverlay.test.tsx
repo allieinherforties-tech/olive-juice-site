@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import BurnOverlay from "@/components/BurnOverlay";
-import { CATCH_UP_SEQUENCE, REDUCED_MOTION } from "@/lib/burnMachine";
+import BurnOverlay, { momentGeometry } from "@/components/BurnOverlay";
+import { BURN_MOMENT, CATCH_UP_SEQUENCE, REDUCED_MOTION } from "@/lib/burnMachine";
 
 // jsdom does not implement matchMedia; the overlay reads reduced-motion.
 // `__reducedMotion` flips the OS-level preference per test.
@@ -353,6 +353,23 @@ describe("BurnOverlay", () => {
     expect(moment.getAttribute("autoplay")).not.toBeNull();
   });
 
+  it("the moment's player contains, never covers — the whole jar stays in frame", () => {
+    // Regression pin (Dec 21 walkthrough): a stale deploy resurrected
+    // `object-fit: cover` on .moment, and the 720x1280 clip scaled to a
+    // desktop viewport's width — a full-bleed zoomed jar body, lid out of
+    // frame. `contain` letterboxes instead (invisible on the clip's own
+    // night black) so the video jar reads as the scene's jar at every
+    // viewport shape, phone takeover included. Read from the file itself:
+    // jsdom computes no layout, so the CSS source is the honest surface.
+    const css = readFileSync(
+      resolve(__dirname, "../src/components/BurnOverlay.module.css"),
+      "utf8",
+    );
+    const momentRule = css.slice(css.indexOf(".moment {"), css.indexOf("@keyframes moment-in"));
+    expect(momentRule).toContain("object-fit: contain");
+    expect(momentRule).not.toContain("object-fit: cover");
+  });
+
   it("reduced motion never shows the player — the glow frame carries the beat", async () => {
     // The videos mount (they are decorative and muted); the reduced-motion
     // media query hides the player entirely (display: none) — the glow
@@ -418,5 +435,128 @@ describe("BurnOverlay", () => {
     } finally {
       __reducedMotion = false;
     }
+  });
+});
+
+describe("the moment owns the screen", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    delete document.body.dataset.burnMoment;
+  });
+
+  it("stands the scene down while the film plays, and returns it for the crossfade tail", async () => {
+    // Regression pin (Dec 21, fl_2c55LlG1): the burn stage's stacking
+    // context sat at z 5 while the scene's own layers painted above it —
+    // the pile's upper slips (z up to 13) and the view picker (z 7)
+    // rendered right on top of the playing film. The scene now stands
+    // down (body[data-burn-moment], CSS in globals.css) while the moment
+    // plays and comes back the instant the crossfade tail starts.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { rerender } = render(
+      <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+    );
+    // Pick phase: the scene is the screen — no standdown.
+    expect(document.body.dataset.burnMoment).toBeUndefined();
+
+    rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
+    expect(phase()).toBe("moment");
+    expect(document.body.dataset.burnMoment).toBe("true");
+
+    // The tail (`fading`) hands the screen back: the film dissolves over
+    // the live scene — the star lands, the pile decrements — exactly as
+    // the established flow promises.
+    const moment = document.querySelector("video") as HTMLVideoElement;
+    Object.defineProperty(moment, "duration", { value: 4, configurable: true });
+    await act(async () => {
+      moment.dispatchEvent(new Event("loadedmetadata"));
+      await vi.advanceTimersByTimeAsync(4_000);
+    });
+    expect(document.body.dataset.burnMoment).toBeUndefined();
+    expect(phase()).toBe("moment"); // mid-tail: still the moment phase
+
+    // Once settled the scene is back for good — no attribute lingers.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(BURN_MOMENT.fadeTailMs);
+    });
+    expect(phase()).toBe("settled");
+    expect(document.body.dataset.burnMoment).toBeUndefined();
+  });
+
+  it("reduced motion never stands the scene down — the glow needs it", async () => {
+    __reducedMotion = true;
+    try {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const { rerender } = render(
+        <BurnOverlay onComplete={() => {}} picked={false} onPicking={() => {}} />,
+      );
+      rerender(<BurnOverlay onComplete={() => {}} picked={true} onPicking={() => {}} />);
+      expect(phase()).toBe("moment");
+      expect(document.body.dataset.burnMoment).toBeUndefined();
+    } finally {
+      __reducedMotion = false;
+    }
+  });
+
+  it("the desktop player is jar-matched: same width, same base, no crossfade pop", () => {
+    // The clip's jar (measured off the poster: 330px wide, base on the
+    // sill at y 948 in the 720×1280 frame) must land exactly on the live
+    // jar's width and base — the crossfade hands one jar to the other.
+    const geo = momentGeometry(720, 1280, {
+      left: 628,
+      width: 184,
+      bottom: 440,
+      height: 300,
+    });
+    expect(geo).not.toBeNull();
+    const scale = 184 / 330;
+    expect(geo!.width).toBeCloseTo(720 * scale, 6);
+    expect(geo!.height).toBeCloseTo(1280 * scale, 6);
+    // The clip jar's center-x (205 + 330/2) lands on the live jar's
+    // center-x (628 + 184/2); the clip jar's base (948) on its base (440).
+    expect(geo!.left).toBeCloseTo(628 + 184 / 2 - (205 + 330 / 2) * scale, 6);
+    expect(geo!.top).toBeCloseTo(440 - 948 * scale, 6);
+    // Missing anything (no metadata, zero-size jar): the full-frame
+    // takeover stays — the fallback is never worse than today.
+    expect(momentGeometry(0, 1280, { left: 0, width: 184, bottom: 0, height: 300 })).toBeNull();
+    expect(momentGeometry(720, 1280, { left: 0, width: 0, bottom: 0, height: 300 })).toBeNull();
+  });
+
+  it("the burn stage outranks every layer the scene paints (CSS source pin)", () => {
+    // jsdom computes no layout, so the CSS source is the honest surface.
+    // The invariant: the burn stage's stacking context (.burnAnchor) sits
+    // above the scene's own painted layers — the slip pile's slots run
+    // z 1..13 (slipPileSlot) and the view picker rides z 7 — or the scene
+    // paints back over the film. The staging preview bar (z 40) stands
+    // down via body[data-burn-moment] instead.
+    const sceneCss = readFileSync(
+      resolve(__dirname, "../src/components/WindowsillScene.module.css"),
+      "utf8",
+    );
+    const anchorRule = sceneCss.slice(
+      sceneCss.indexOf(".burnAnchor {"),
+      sceneCss.indexOf("/* Fold-and-settle"),
+    );
+    const anchorZ = Number(anchorRule.match(/z-index:\s*(\d+)/)?.[1]);
+    expect(anchorZ).toBeGreaterThan(13); // the pile's crown slip
+    const viewRowRule = sceneCss.slice(sceneCss.indexOf(".viewRow {"), sceneCss.indexOf(".sill {"));
+    const viewRowZ = Number(viewRowRule.match(/z-index:\s*(\d+)/)?.[1]);
+    expect(viewRowZ).toBeLessThan(anchorZ);
+
+    // The standdown itself: scene hidden (delayed past the player's
+    // fade-in), the burn stage exempt, the preview bar down with it.
+    const globals = readFileSync(
+      resolve(__dirname, "../src/app/globals.css"),
+      "utf8",
+    );
+    const standdown = globals.slice(
+      globals.indexOf("body[data-burn-moment] [data-burn-scene]"),
+      globals.indexOf(".remaining {"),
+    );
+    expect(standdown).toContain("visibility: hidden");
+    expect(standdown).toContain("600ms"); // the moment-in fade, not a flash
+    expect(standdown).toContain("[data-burn-stage]");
+    expect(standdown).toContain("visibility: visible");
+    expect(standdown).toContain("[data-burn-preview-bar]");
   });
 });

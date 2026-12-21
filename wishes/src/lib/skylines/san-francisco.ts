@@ -27,6 +27,9 @@ export const SAN_FRANCISCO: Landmarks = {
     // financial district's needle.
     { d: "M368 100 L384 18 L400 100 Z" },
     { d: "M384 18 V8" }, // the spire above the crown
+    // Salesforce Tower: the city's tallest — the softly bulging crown
+    // rising past the pyramid's tip, east of it along the ridge.
+    { d: "M416 100 V26 Q416 14 424 14 Q432 14 432 26 V100 Z" },
     // Coit Tower: the cylindrical shaft on its Telegraph Hill knoll.
     { d: "M300 100 V62 H316 V100 Z" },
     { d: "M298 62 H318 L308 54 Z" }, // the cap

@@ -46,11 +46,7 @@ export default async function WalkthroughStagePage({
   return (
     <div className={chromeStyles.page}>
       <WalkthroughScreen stage={stage} night={night} sequenceCount={sequenceCount} />
-      <WalkthroughChrome
-        stageTitle={
-          night === null ? stage.title : `${stage.title} · night ${night}`
-        }
-      />
+      <WalkthroughChrome />
     </div>
   );
 }

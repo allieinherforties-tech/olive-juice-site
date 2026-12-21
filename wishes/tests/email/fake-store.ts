@@ -141,6 +141,20 @@ export class FakeWishStore implements WishStore {
     );
   }
 
+  async editSealedWish(
+    participantId: string,
+    ordinal: number,
+    content: string,
+  ): Promise<WishRecord> {
+    const list = this.wishes.get(participantId) ?? [];
+    const i = list.findIndex((w) => w.ordinal === ordinal);
+    if (i < 0 || list[i].status !== "sealed") {
+      throw new Error(`wish ${ordinal} is not sealed and cannot be edited`);
+    }
+    list[i] = { ...list[i], content };
+    return list[i];
+  }
+
   async logSend(entry: SendLogRecord): Promise<void> {
     const found = this.sendLog.findIndex(
       (e) => e.participantId === entry.participantId && e.night === entry.night,

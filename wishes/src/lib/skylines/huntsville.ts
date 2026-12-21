@@ -18,10 +18,11 @@ export const HUNTSVILLE: Landmarks = {
     // The Saturn V: one 363-foot column — the escape tower's slim mast,
     // then the body tapering up from its fins. It towers over everything,
     // standing clear of the jar's glass in the left band.
-    { d: "M100.5 14 V2 H107.5 V14 Z" }, // the escape tower's mast
+    { d: "M100.5 10 V2 H107.5 V10 Z" }, // the escape tower's mast
     {
-      d: "M88 92 V26 L94 14 H114 L120 26 V92 Z",
-    }, // the body: straight sides, chamfered at the top
+      d: "M88 92 V56 H92 V22 Q92 12 104 10 Q116 12 116 22 V56 H120 V92 Z",
+    }, // the body: the S-IC widest, a step in at the interstage, the
+    // upper stage narrower, and the nose rounded
     // The S-IC's fins flaring at the base.
     { d: "M76 92 L88 62 V92 Z" },
     { d: "M120 62 L132 92 H120 Z" },

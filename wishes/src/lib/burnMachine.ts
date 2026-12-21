@@ -130,4 +130,15 @@ export const BURN_MOMENT = {
   /** Sanity bound for the phase clock; the player's real duration drives
    *  the hand-off when metadata arrives. */
   fallbackMs: PHASE_MS.moment,
+  /** The clip's illustrated jar, measured off the poster frame (px at the
+   *  native 720×1280): the glass body's left edge and width, and the base
+   *  line where it stands on the sill. On desktop the player scales and
+   *  places the frame so THIS jar exactly matches the scene's live jar —
+   *  same width, same base — so the crossfade hands one jar back to the
+   *  other with no size or position pop. (At phone widths the full-frame
+   *  takeover already lands the clip at the scene's scale — measured:
+   *  330 × 390/720 ≈ 179px against the jar's 184 — so the takeover keeps
+   *  the frame untouched there.) A replacement clip with different
+   *  framing re-measures these three numbers, like cropTop above. */
+  sceneJar: { left: 205, width: 330, bottom: 948 },
 } as const;

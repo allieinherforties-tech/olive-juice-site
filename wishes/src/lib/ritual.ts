@@ -95,6 +95,51 @@ export function catchUpCount(state: RitualState, night: number): number {
 }
 
 /**
+ * The condensed catch-up session's size, read from the state the session
+ * OPENS on: every wish the missed nights owe (never tonight's own), bounded
+ * by the burnable pile. The caller must freeze this for the session's
+ * length — the live owed count shrinks with every landed burn, so
+ * recomputing it mid-session settles a k-night sequence one wish early.
+ * Pure so the k arithmetic is testable apart from the component.
+ */
+export function catchUpSessionSize(
+  state: RitualState,
+  night: number,
+): number {
+  return Math.max(
+    1,
+    Math.min(catchUpCount(state, night), waitingWishes(state).length),
+  );
+}
+
+/**
+ * The server-side burn guard (api/ritual/route.ts), as a pure function so
+ * the rule is testable apart from the route. Allie's QA rule: the UI must
+ * not offer an extra tap, and the server must refuse one. A sealed-state
+ * PUT's new burns are rejected when any of these holds:
+ *
+ *   - an ordinal is outside the burnable range 1–BURN_NIGHTS (the 13th
+ *     wish is the keeper and can never burn — not even by a crafted PUT),
+ *   - the burns would exceed the twelve burnable wishes, or
+ *   - the burns would exceed `maxTotalBurns` — the nights that have
+ *     actually closed (night − 1) in production; the staging time machine
+ *     (BURN_PREVIEW=1) passes BURN_NIGHTS, standing the calendar clause
+ *     down while the other two still hold.
+ */
+export function rejectedBurns(
+  current: RitualState,
+  incomingBurnedOrdinals: number[],
+  maxTotalBurns: number,
+): boolean {
+  const fresh = incomingBurnedOrdinals.filter(
+    (b) => Number.isInteger(b) && !current.burnedOrdinals.includes(b),
+  );
+  if (fresh.some((b) => b < 1 || b > BURN_NIGHTS)) return true;
+  const total = current.burnedOrdinals.length + fresh.length;
+  return total > BURN_NIGHTS || total > maxTotalBurns;
+}
+
+/**
  * Record a burn. The wish's content is dropped in the same step — the client
  * never keeps text the server has already nulled. Pure: returns a new state.
  */
@@ -133,16 +178,41 @@ export function applySeal(state: RitualState, at: string): RitualState {
 }
 
 /**
- * Which wishes an incoming sealed-state PUT would edit — the server-side
- * immutability check (spec invariant), as a pure function so the rule is
- * testable apart from the route. A content difference is an edit UNLESS:
+ * The post-seal edit window (Allie's Dec 21 review): a sealed jar's
+ * thirteen wishes stay editable until Night 1's burn ceremony completes —
+ * the first burn record closes it for every slip at once. The participant-
+ * local 8pm boundary rides the burn guard, not this check: nothing can
+ * burn before night 1 lights (maxTotalBurns = night − 1), so a zero-burn
+ * sealed jar IS a jar whose Night 1 ceremony has not completed.
+ */
+export function editWindowOpen(
+  state: Pick<RitualState, "sealedAt" | "burnedOrdinals">,
+): boolean {
+  return state.sealedAt !== null && state.burnedOrdinals.length === 0;
+}
+
+/**
+ * Which wishes an incoming sealed-state PUT would edit ILLEGALLY — the
+ * server-side guard (api/ritual/route.ts), as a pure function so the rule
+ * is testable apart from the route. Allie's Dec 21 review opened a
+ * post-seal edit window (editWindowOpen): while it stands, content edits
+ * are legal and only these are rejected —
+ *
+ *   - any content change to a slip the server already burned (within the
+ *     window nothing is burned yet, so this fires only for crafted
+ *     requests — belt and suspenders), and
+ *   - every content edit once the window is closed (the first burn's
+ *     ceremony seals the jar's words for good — the original spec
+ *     invariant).
+ *
+ * A content difference is an edit UNLESS:
  *   - the ordinal is in the same PUT's burnedOrdinals (the burn drops the
  *     text by design — client and server both), or
  *   - the server already burned it (content is null there; the client
  *     mirrors it as the empty string).
- * Anything else touching sealed content is rejected with a 409.
+ * Anything else rejected here means a 409.
  */
-export function editedWishesWhileSealed(
+export function rejectedSealedEdits(
   current: RitualState,
   incoming: {
     wishes: Array<{ ordinal: number; content: string }>;
@@ -154,7 +224,20 @@ export function editedWishesWhileSealed(
   for (const wish of incoming.wishes) {
     const before = current.wishes.find((c) => c.ordinal === wish.ordinal);
     if (!before || before.content === wish.content) continue;
-    if (burning.has(wish.ordinal) || before.status === "burned") continue;
+    // The burn's own content drop is part of the transition, never an
+    // edit — both in the same PUT (burning) and as a replayed PUT that
+    // still carries pre-burn text for a slip the server already burned.
+    if (burning.has(wish.ordinal)) continue;
+    if (current.burnedOrdinals.includes(wish.ordinal)) continue;
+    // Belt and suspenders: a slip already burned is never editable, no
+    // matter what else is true (within the window nothing is burned, so
+    // a status-burned slip with zero recorded burns is a crafted request
+    // against an inconsistent snapshot).
+    if (before.status === "burned") {
+      edited.push(wish.ordinal);
+      continue;
+    }
+    if (editWindowOpen(current)) continue;
     edited.push(wish.ordinal);
   }
   return edited;

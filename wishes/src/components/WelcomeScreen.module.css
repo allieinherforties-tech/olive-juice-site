@@ -218,3 +218,23 @@
   color: var(--gold-deep);
   margin: 0;
 }
+
+/* Allie's support line (Dec 21): the screen's quietest register — small,
+   moon-muted, no button chrome. The email is the only link; the text
+   invitation stays plain words (no number on a public screen). */
+.supportLine {
+  font-size: 0.8rem;
+  color: var(--moon);
+  margin: 0;
+}
+
+.supportLine a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--moon) 50%, transparent);
+}
+
+.supportLine a:hover {
+  color: var(--paper);
+}

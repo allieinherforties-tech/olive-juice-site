@@ -4,6 +4,12 @@ import { useState } from "react";
 import { ERRORS, MAGIC_LINK } from "@/lib/copy";
 import styles from "./WelcomeScreen.module.css";
 
+/** The support line joins email text between the lead and tail so the
+ * whole sentence reads as one quiet line. */
+export function supportLineText(): string {
+  return `${MAGIC_LINK.supportLead}${MAGIC_LINK.supportEmail}${MAGIC_LINK.supportTail}`;
+}
+
 /**
  * Surface 11 of the Copy Deck — the magic-link fallback. Every visit that
  * doesn't hold a valid key lands here: expired link, reused link, or a
@@ -87,6 +93,16 @@ export default function FallbackScreen({ staleKey = false }: { staleKey?: boolea
           </button>
         </form>
       )}
+      {/* Allie's support line (Dec 21 approval): one quiet line reachable
+          from both states — the email is the only link; the text invitation
+          stays plain words by her no-number decision. */}
+      <p className={styles.supportLine}>
+        {MAGIC_LINK.supportLead}
+        <a href={`mailto:${MAGIC_LINK.supportEmail}`}>
+          {MAGIC_LINK.supportEmail}
+        </a>
+        {MAGIC_LINK.supportTail}
+      </p>
     </main>
   );
 }

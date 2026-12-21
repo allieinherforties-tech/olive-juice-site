@@ -221,7 +221,14 @@
   left: 50%;
   width: 0;
   height: 0;
-  z-index: 5; /* paints over the window, sill and skyline */
+  /* 20: above every layer the scene itself paints — the slip pile's
+     slots run z 1..13 and the view picker rides z 7 — because this
+     element is the burn stage's stacking context. At the old 5, the
+     pile's upper slips (z 6..13) and the picker painted OVER the
+     full-frame moment player inside it (Allie, Dec 21: DOM layers
+     visible during the filmed burn). Below the staging-only preview
+     bar (40), which stands down on its own during playback. */
+  z-index: 20;
 }
 
 /* Fold-and-settle: on the just-sealed view, the thirteen slips drop into

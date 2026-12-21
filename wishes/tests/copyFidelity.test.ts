@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { remainingLine, keepsakeCreditLine, nextNightEmailLine } from "@/lib/copy";
+import { remainingLine, keepsakeCreditLine, nextNightEmailLine, editNoticeLine, welcomeFirstFireLine } from "@/lib/copy";
+import { BEGINNING_EMAIL_COPY, beginningEditLine } from "@/lib/email/copy";
 import {
   WELCOME,
   NIGHTLY,
@@ -64,6 +65,21 @@ const sanctionedInDeckProse: [string, string][] = [
     "Keep my bowl",
     "Surface 15, 'Confirm button' — Notes: \"Paired with a 'Keep my bowl' cancel button\"",
   ],
+  // ——— Dec 21 support line (Allie approved verbatim in the fallback task):
+  // rendered split around the mailto link, sanctioned here with her
+  // provenance until the workbook adds the row. ———
+  [
+    "Something still wrong? Write to Allie: ",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval, verbatim; split around the mailto link",
+  ],
+  [
+    "allie@olivejuice.digital",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval; rendered as the mailto link",
+  ],
+  [
+    " or, better yet, shoot her a text!",
+    "Fallback screen, 'Support line' — Allie's Dec 21 approval, verbatim; plain text by her no-number decision (no phone on a public screen)",
+  ],
   // Dec 20 copy pass: strings the deck carries inside a cell/note or in
   // the doc itself, split for the screen — each traced to its source.
   [
@@ -101,12 +117,8 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 9, 'Reveal screen' — Allie's vision doc opens the reveal screen with this greeting (the last outstanding vision-doc item). Not yet a deck row; flagged in the PR",
   ],
   [
-    "The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
-    "Surface 9, 'Invitation for 2027' — Allie's vision doc extends the invitation with these closing lines (her stray double period after 'far away..' normalized to one). The deck note already anticipates the sentence; deck cell not yet updated; flagged in the PR",
-  ],
-  [
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
-    "Surface 9, 'Invitation for 2027' — the full extended invitation as rendered (deck cell holds the first two sentences; the closing lines come from Allie's vision doc). Deck cell not yet updated; flagged in the PR",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.\nAlthough you’ve surrendered much of your wish list to the universe, be diligent with this one. The difference taking action will make in your life is hard to comprehend. Which is also true of inaction.",
+    "Surface 9, 'Invitation for 2027' — Allie's Dec 21 revision (reveal-surface review, verbatim): the surrendered-to-the-universe sentence restored, the closing lines softened to 'hard to comprehend', and a hard break after 'far away.' — her explicit override of the natural-wrap convention (renders via pre-line). Deck cell not yet updated; flagged in the PR",
   ],
   [
     "Check your email. Your personalized link will set you up.",
@@ -148,8 +160,8 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 2, 'Story / explanation' verbatim except the apostrophe fix (punch list item 9, Moreno 13, Dec 20 sweep): late ‘90’s → late ‘90s. Not yet reflected in the deck cell; flagged in the PR",
   ],
   [
-    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
-    "Surface 4, 'Desk whisper' — same three instructions, split into three short lines (punch list item 9, Moreno 9, Dec 20 sweep). Not yet a deck-row split; flagged in the PR",
+    "Write your wishes as if they’re already true. (Use the present tense, like I am or I have to embody the reality that you want.) Focus on yourself, not what you want others to do or change. And be specific enough that you’ll recognize when they come true.",
+    "Surface 4, 'Desk whisper' — Allie's Dec 20 rewrite (walkthrough review): present-tense framing made explicit, self-focus and specificity kept. Not yet a deck-row update; flagged in the PR",
   ],
   [
     "Quick catch-up:",
@@ -158,6 +170,14 @@ const sanctionedInDeckProse: [string, string][] = [
   [
     "Tap twice tonight and send your wishes into the world.",
     "Surface 6, 'One missed night, follow-up' — 'tap two times' → 'tap twice' (punch list item 9, Moreno 11, Dec 20 sweep). Deck cell stands until the workbook updates; flagged in the PR",
+  ],
+  // The several-missed follow-up with the real count filled (k > 2): the
+  // deck's own second line with the number in front — Allie's QA rule
+  // (Dec 21): the taps the screen promises must be the taps the flow
+  // offers, so a known count is named, not "a few".
+  [
+    "wishes to catch up on. Send them up one at a time.",
+    "Surface 6, 'Several nights behind' — the deck cell's second line prefixed with the real missed count (severalMissedLine, k > 2). Deck cell not yet updated; flagged in the PR",
   ],
 ];
 
@@ -233,5 +253,80 @@ describe("content fidelity against the Copy Deck", () => {
     // No name on file: the made-for segment drops (never the placeholder).
     expect(keepsakeCreditLine(null)).toBe("13 Wishes · a Rauhnächte ritual");
     expect(keepsakeCreditLine("")).toBe("13 Wishes · a Rauhnächte ritual");
+  });
+});
+
+describe("the first-fire phrasing rides the participant's clock", () => {
+  // The evergreen-date fix (Allie approved verbatim: "You can change
+  // this!"): every surface that used to hardcode December 21 computes its
+  // phrase from the participant's own clock and stored timezone. Her
+  // sentence shapes stand — the deck cells remain the "date" case, and the
+  // near phrasings ("tonight at 8" / "tomorrow at 8") ride the shape of her
+  // approved beginning-email line. Deck cells pending update; these pins
+  // are the provenance until the workbook carries the dynamic rule.
+
+  // Fixed clocks: each UTC instant chosen so New York reads the wall time
+  // named in the comment.
+  const NY = "America/New_York";
+  const dec19Noon = new Date("2026-12-19T17:11:00.000Z"); // 12:11pm Dec 19 — before the ritual
+  const dec20Noon = new Date("2026-12-20T17:11:00.000Z"); // 12:11pm Dec 20 — the day before
+  const dec21_7pm = new Date("2026-12-22T00:11:00.000Z"); // 7:11pm Dec 21 — before night 1 lights
+  const dec21_9pm = new Date("2026-12-22T02:11:00.000Z"); // 9:11pm Dec 21 — night 1 lit
+  const dec23_7pm = new Date("2026-12-24T00:11:00.000Z"); // 7:11pm Dec 23 — late joiner, before tonight's lighting
+  const dec23_9pm = new Date("2026-12-24T02:11:00.000Z"); // 9:11pm Dec 23 — late joiner, after tonight's lighting
+
+  it("pins the beginning-email line before 8pm on the Night-1 date (Allie's sentence, verbatim)", () => {
+    expect(beginningEditLine(dec21_7pm, NY)).toBe(BEGINNING_EMAIL_COPY.editLine);
+  });
+
+  it("swaps the beginning-email line to tomorrow once night 1 has lit", () => {
+    expect(beginningEditLine(dec21_9pm, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+  });
+
+  it("keeps her December sentence before the ritual begins", () => {
+    expect(beginningEditLine(dec19Noon, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns on December 21 at 8.",
+    );
+    expect(editNoticeLine(dec19Noon, NY)).toBe(WRITING.editNotice);
+    expect(welcomeFirstFireLine(dec19Noon, NY)).toBe(
+      "The first wish sparks December 21st at 8pm.",
+    );
+  });
+
+  it("computes the desk notice and the Door line on the boundary days", () => {
+    expect(editNoticeLine(dec21_7pm, NY)).toBe(
+      "You can continue to edit until the first fire tonight at 8. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
+    );
+    expect(editNoticeLine(dec21_9pm, NY)).toBe(
+      "You can continue to edit until the first fire tomorrow at 8. After that, your wishes become intentions, and you'll watch each night as they travel out into the world.",
+    );
+    expect(welcomeFirstFireLine(dec21_7pm, NY)).toBe(
+      "The first wish sparks tonight at 8pm.",
+    );
+    expect(welcomeFirstFireLine(dec20Noon, NY)).toBe(
+      "The first wish sparks tomorrow at 8pm.",
+    );
+  });
+
+  it("a Dec 23 late joiner reads their own next 8pm, never a stale date", () => {
+    expect(beginningEditLine(dec23_7pm, NY)).toBe(BEGINNING_EMAIL_COPY.editLine);
+    expect(beginningEditLine(dec23_9pm, NY)).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+  });
+
+  it("the participant's stored timezone decides, not the server's clock", () => {
+    // 2026-12-22T03:00:00Z is 10:00pm Dec 21 in New York (night 1 lit,
+    // tomorrow at 8) but 7:00pm Dec 21 in Los Angeles (before the
+    // lighting, tonight at 8).
+    const instant = new Date("2026-12-22T03:00:00.000Z");
+    expect(beginningEditLine(instant, "America/New_York")).toBe(
+      "Want to change any of these? You can edit every wish right up until your first one burns tomorrow at 8.",
+    );
+    expect(beginningEditLine(instant, "America/Los_Angeles")).toBe(
+      BEGINNING_EMAIL_COPY.editLine,
+    );
   });
 });

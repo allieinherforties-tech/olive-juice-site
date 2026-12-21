@@ -37,7 +37,7 @@ export default function NightMachine({
   freshing,
 }: NightMachineProps) {
   return (
-    <div className={styles.bar} role="group" aria-label="Night machine controls">
+    <div className={styles.bar} role="group" aria-label="Night machine controls" data-burn-preview-bar="">
       <button
         type="button"
         className={styles.button}

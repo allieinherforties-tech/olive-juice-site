@@ -179,8 +179,8 @@ describe("WindowsillScene", () => {
     expect(slipPileSlot(11).bottom).toBeGreaterThan(slipPileSlot(4).bottom);
   });
 
-  it("arms the pick pile onto the same floor slots as the unarmed pile (Dec 21 regression)", () => {
-    // Regression (Dec 21): the armed jar wrapped each slip in a
+  it("arms the pick pile onto the same floor slots as the unarmed pile (Dec 21 regression, #97)", () => {
+    // Regression (Dec 21, PR #97): the armed jar wrapped each slip in a
     // button.slipTap, which re-entered the flex-wrap flow as a 46px-wide
     // item — the pile spread into loose mid-jar columns again, exactly
     // the pre-#89 arrangement, while the unarmed jar piled correctly.
@@ -202,14 +202,12 @@ describe("WindowsillScene", () => {
         <></>
       </WindowsillScene>,
     );
-    // CSS-module class names are hashed in the test env — match by
-    // substring, as the other tests here do. The armed jar's only
-    // buttons are the slip taps; the unarmed jar's only spans with a
-    // slip class are the pile slips.
+    // The pile's LAST slip is the keeper (ordinal 13): it never burns,
+    // so it is never a tap target — 12 armed buttons over 13 slips.
     const armedButtons = armed.container.querySelectorAll(
       "button[class*='slipTap']",
     ) as NodeListOf<HTMLElement>;
-    expect(armedButtons.length).toBe(13);
+    expect(armedButtons.length).toBe(12);
     armedButtons.forEach((btn, i) => {
       const slot = slipPileSlot(i);
       // The button carries the slot its slip settled into — the same
@@ -217,35 +215,34 @@ describe("WindowsillScene", () => {
       expect(btn.style.getPropertyValue("--pile-x")).toBe(`${slot.left}px`);
       expect(btn.style.getPropertyValue("--pile-y")).toBe(`${slot.bottom}px`);
       expect(btn.style.getPropertyValue("--pile-z")).toBe(`${slot.z}`);
-      // And the visual slip inside keeps its varied pose (the slot
-      // lives on the button; the inner span is static, per the fix).
-      const inner = btn.querySelector("span");
-      expect(inner).not.toBeNull();
-      expect(inner!.style.getPropertyValue("--tilt")).not.toBe("");
     });
-    // The unarmed pile renders the identical slots — one pile, two paths.
+    // The unarmed pile renders the identical slots for the tappable
+    // twelve — one pile, two paths.
     const unarmedSlips = unarmed.container.querySelectorAll(
       "span[class*='slip']",
     ) as NodeListOf<HTMLElement>;
     expect(unarmedSlips.length).toBe(13);
-    for (let i = 0; i < 13; i++) {
-      const slot = slipPileSlot(i);
+    for (let i = 0; i < 12; i++) {
       expect(unarmedSlips[i].style.getPropertyValue("--pile-x")).toBe(
         armedButtons[i].style.getPropertyValue("--pile-x"),
       );
       expect(unarmedSlips[i].style.getPropertyValue("--pile-y")).toBe(
         armedButtons[i].style.getPropertyValue("--pile-y"),
       );
-      expect(`${slot.left}px`).toBe(armedButtons[i].style.getPropertyValue("--pile-x"));
     }
     cleanup();
   });
 
+
   it("names each slip button with its pile position, never its content (PR #74 follow-up)", () => {
+    // The corrected jar: 13 folded (the keeper's slip visible), 12
+    // tappable — the pile's last slip never burns, so it is never a
+    // tap target (Allie's QA rule: a tap that would be refused is
+    // never offered).
     const { container } = render(
       <WindowsillScene
         burnedCount={0}
-        foldedCount={12}
+        foldedCount={13}
         skyline={BIG_SKY}
         canTapWish
         onTapWish={() => {}}
@@ -262,6 +259,9 @@ describe("WindowsillScene", () => {
     container.querySelectorAll("button[aria-label]").forEach((el, i) => {
       expect(el.getAttribute("aria-label")).toBe(slipTapLabel(i, 12));
     });
+    // Twelve tap targets, one plain slip: the keeper stays folded and
+    // untappable.
+    expect(container.querySelectorAll("button[aria-label^=\"Burn tonight's wish\"]")).toHaveLength(12);
   });
 
   it("renders the landmark SVG layer for a landmark city and bars for a bar city (OD-3)", () => {

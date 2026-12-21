@@ -1,7 +1,8 @@
 "use client";
 
 import { useReducer } from "react";
-import { WRITING } from "@/lib/copy";
+import { editNoticeLine, WRITING } from "@/lib/copy";
+import { useClientNow } from "@/lib/useClientNow";
 import { NIGHT_COUNT } from "@/lib/nights";
 import type { DeskInitialView } from "@/lib/writingDesk";
 import {
@@ -71,6 +72,14 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
     initialView,
     (view) => createDeskState(initial, view),
   );
+  // The edit notice's first-fire phrase rides the visitor's own clock (the
+  // evergreen-date fix) — useClientNow is null until mounted, so SSR HTML
+  // never bakes the server's zone into it; the deck's December sentence
+  // stands until the client clock arrives, then the true moment replaces it.
+  const now = useClientNow();
+  const editNotice = now
+    ? editNoticeLine(now, Intl.DateTimeFormat().resolvedOptions().timeZone)
+    : WRITING.editNotice;
   const { wishes, index, view } = state;
   const complete = isComplete(wishes);
 
@@ -161,7 +170,7 @@ export default function WritingDesk({ initial, onSave, initialView }: WritingDes
       >
         {WRITING.save}
       </button>
-      <p className={styles.notice}>{WRITING.editNotice}</p>
+      <p className={styles.notice}>{editNotice}</p>
     </main>
   );
 }

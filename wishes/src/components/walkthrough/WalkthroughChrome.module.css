@@ -1,7 +1,13 @@
 /* Walkthrough chrome only — scene and screen CSS stay with their owners
  * (PRs #48/#49). The page wrapper reserves the fixed bar's height so the
  * bar never covers a screen's own last line (the remaining count) — the
- * overlap the 375px review caught. */
+ * overlap the 375px review caught.
+ *
+ * The reserve is intentionally generous for a single-line bar: the old
+ * staging banner wrapped at 390px and pushed this fixed bar taller than
+ * the reserve, covering the reveal screen's export button. The banner is
+ * gone (Allie, Dec 21 — claim-free chrome); the 64px reserve now has
+ * headroom to spare and keeps the export button fully tappable. */
 
 .page {
   min-height: 100svh;
@@ -37,7 +43,7 @@
   z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.75rem;
   padding: 0.5rem 0.875rem;
   background: rgba(10, 10, 18, 0.92);
@@ -45,11 +51,6 @@
   font-family: Georgia, serif;
   font-size: 0.75rem;
   color: #d8dce0;
-}
-
-.banner {
-  margin: 0;
-  min-width: 0;
 }
 
 .back {

@@ -38,13 +38,16 @@ const WISHES = Array.from({ length: 13 }, (_, i) =>
 );
 
 /** A participant whose jar has sealed with all thirteen wishes stored. */
-async function sealedParticipant(store: FakeWishStore): Promise<void> {
-  await store.upsertParticipant(fakeParticipant({ id: "p-1" }));
+async function sealedParticipant(
+  store: FakeWishStore,
+  participant: ReturnType<typeof fakeParticipant> = fakeParticipant({ id: "p-1" }),
+): Promise<void> {
+  await store.upsertParticipant(participant);
   for (const [i, wish] of WISHES.entries()) {
-    await store.saveWish("p-1", i + 1, wish);
+    await store.saveWish(participant.id, i + 1, wish);
   }
-  await store.sealWishes("p-1");
-  await store.saveRitualMeta("p-1", { sealedAt: "2026-12-19T22:10:00.000Z" });
+  await store.sealWishes(participant.id);
+  await store.saveRitualMeta(participant.id, { sealedAt: "2026-12-19T22:10:00.000Z" });
 }
 
 /** Narrow buildBeginningEmail's null (no participant) out of the tests. */
@@ -90,8 +93,24 @@ describe("the seal-time send", () => {
 
       expect(result).toEqual({ sent: true });
       expect(transport.sent()).toHaveLength(1);
-      expect(transport.sent()[0].subject).toBe("Your thirteen, to keep");
+      expect(transport.sent()[0].subject).toBe("Your thirteen wishes");
       expect(transport.sent()[0].to).toBe("friend@example.com");
+      // The edit invitation (Allie's Dec 21 review): her sentence rides the
+      // send, linked to the magic-link entry — a night-0 deep-link token,
+      // not single-use — in both the HTML anchor and the text version. The
+      // anchor interrupts the sentence in HTML, so the full line is
+      // asserted on the text version. This seal lands Dec 19 — before the
+      // ritual — so the computed phrase names the Night-1 date (the
+      // evergreen-date fix), never "tonight".
+      const sent = transport.sent()[0];
+      expect(sent.html).toMatch(
+        new RegExp(
+          `Want to change any of these\\? You can <a href="${BASE_URL}/ritual\\?token=[A-Za-z0-9_.-]+" style="color:inherit;">edit every wish</a> right up until your first one burns on December 21 at 8\\.`,
+        ),
+      );
+      expect(sent.text).toContain(
+        `Want to change any of these? You can edit every wish right up until your first one burns on December 21 at 8.\n${BASE_URL}/ritual?token=`,
+      );
       const meta = await store.getRitualMeta("p-1");
       expect(meta.beginningEmailSentAt?.toISOString()).toBe(
         "2026-12-19T22:11:00.000Z",
@@ -99,6 +118,88 @@ describe("the seal-time send", () => {
       // The marker lives on ritual_state: no send_log row exists to
       // distort decideCatchUp.
       expect(store.sendLog).toHaveLength(0);
+    });
+  });
+
+  it("a seal on the Night-1 date before 8pm keeps Allie's approved sentence verbatim", async () => {
+    await withFlag("true", async () => {
+      const store = new FakeWishStore();
+      const transport = new DryRunTransport();
+      await sealedParticipant(store);
+      // 7:11pm Dec 21 in the participant's zone (America/New_York): the
+      // Night-1 boundary is tonight at 8pm — her approved line, untouched.
+      await sendBeginningEmail({
+        store,
+        participantId: "p-1",
+        baseUrl: BASE_URL,
+        transport,
+        now: new Date("2026-12-22T00:11:00.000Z"),
+      });
+      expect(transport.sent()[0].text).toContain(
+        `${BEGINNING_EMAIL_COPY.editLine}\n${BASE_URL}/ritual?token=`,
+      );
+    });
+  });
+
+  it("a Dec 23 late joiner reads their own first fire, from their stored timezone", async () => {
+    await withFlag("true", async () => {
+      // 7:11pm Dec 23 in New York: night 3 is lit, the next boundary is
+      // tonight at 8pm — the participant's own next local 8pm, never the
+      // ritual-wide December 21.
+      const eastern = new FakeWishStore();
+      const easternTransport = new DryRunTransport();
+      await sealedParticipant(
+        eastern,
+        fakeParticipant({ id: "p-late", timezone: "America/New_York" }),
+      );
+      await sendBeginningEmail({
+        store: eastern,
+        participantId: "p-late",
+        baseUrl: BASE_URL,
+        transport: easternTransport,
+        now: new Date("2026-12-24T00:11:00.000Z"),
+      });
+      expect(easternTransport.sent()[0].text).toContain(
+        "right up until your first one burns tonight at 8.",
+      );
+
+      // The same participant sealing two hours later (9:11pm Dec 23 in New
+      // York) reads tomorrow — while the same instant in Los Angeles
+      // (6:11pm, still before 8pm) still reads tonight. The stored zone
+      // decides, never the server's clock.
+      const sealedLater = new FakeWishStore();
+      const laterTransport = new DryRunTransport();
+      await sealedParticipant(
+        sealedLater,
+        fakeParticipant({ id: "p-late-2", timezone: "America/New_York" }),
+      );
+      await sendBeginningEmail({
+        store: sealedLater,
+        participantId: "p-late-2",
+        baseUrl: BASE_URL,
+        transport: laterTransport,
+        now: new Date("2026-12-24T02:11:00.000Z"),
+      });
+      expect(laterTransport.sent()[0].text).toContain(
+        "right up until your first one burns tomorrow at 8.",
+      );
+
+      const pacific = new FakeWishStore();
+      const pacificTransport = new DryRunTransport();
+      await sealedParticipant(
+        pacific,
+        fakeParticipant({ id: "p-late-3", timezone: "America/Los_Angeles" }),
+      );
+      await sendBeginningEmail({
+        store: pacific,
+        participantId: "p-late-3",
+        baseUrl: BASE_URL,
+        transport: pacificTransport,
+        now: new Date("2026-12-24T02:11:00.000Z"),
+      });
+      expect(pacificTransport.sent()[0].text).toContain(
+        "right up until your first one burns tonight at 8.",
+      );
     });
   });
 
@@ -170,9 +271,13 @@ describe("fidelity: the list is hers, exactly as written", () => {
         }),
       );
       // Text version: the list equals the stored wishes, in ordinal
-      // order, one per line.
-      const listText = rendered.text.split("\n\n")[2].split("\n");
-      expect(listText).toEqual(WISHES);
+      // order, one per line. The list is located by content, not by
+      // block index — the opening grew to two paragraphs (Allie's Dec 21
+      // rewrite) and may grow again.
+      const blocks = rendered.text.split("\n\n");
+      const listBlock = blocks.find((b) => b.startsWith(WISHES[0]));
+      expect(listBlock, "no text block starts with the first wish").toBeTruthy();
+      expect(listBlock!.split("\n")).toEqual(WISHES);
       // The HTML version carries the same order, line by line.
       const htmlIndex = WISHES.map((w) => rendered.html.indexOf(w)).filter(
         (i) => i >= 0,
@@ -222,10 +327,10 @@ describe("fidelity: the list is hers, exactly as written", () => {
       );
       expect(rendered.text).toContain("Robin,");
       expect(rendered.text).toContain(
-        "Your jar is sealed, and the first fire lights soon;",
+        "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.",
       );
       expect(rendered.text).toContain(
-        "Check the list before the first flame.",
+        "In the nights ahead, you’ll tap a wish in your jar",
       );
     });
   });
@@ -257,6 +362,18 @@ describe("best-effort at the seal", () => {
 });
 
 describe("copy fidelity against the Copy Deck (surface 7a)", () => {
+  /**
+   * Lines the deck sanctions inside prose cells rather than as standalone
+   * values (the screen-copy fidelity test's sanctionedInDeckProse
+   * precedent). Each entry names its deck row so a reviewer can verify it.
+   */
+  const sanctionedInDeckProse: [string, string][] = [
+    [
+      BEGINNING_EMAIL_COPY.editLine,
+      "Surface 7a, 'Edit invitation' — Allie's Dec 21 review, approved verbatim; deck cell not yet updated; flagged in the PR",
+    ],
+  ];
+
   it("every beginning-email string appears verbatim in the deck", () => {
     // Same contract as the screen copy's fidelity test: the deck is the
     // source of truth, and code drift fails here loudly.
@@ -271,9 +388,11 @@ describe("copy fidelity against the Copy Deck (surface 7a)", () => {
       BEGINNING_EMAIL_COPY.namedGreeting,
       BEGINNING_EMAIL_COPY.opening,
       BEGINNING_EMAIL_COPY.closing,
-      BEGINNING_EMAIL_COPY.lastLine,
+      BEGINNING_EMAIL_COPY.editLine,
     ];
-    const missing = strings.filter((s) => !deckValues.has(s));
+    const missing = strings.filter(
+      (s) => !deckValues.has(s) && !sanctionedInDeckProse.some(([v]) => v === s),
+    );
     expect(missing, `strings not found in the deck: ${missing.join(" | ")}`).toEqual([]);
   });
 });

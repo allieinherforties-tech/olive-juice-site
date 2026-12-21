@@ -172,7 +172,7 @@ export default function WindowsillScene({
   children,
 }: WindowsillSceneProps) {
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} data-burn-scene="">
       <div
         className={styles.window}
         role="img"
@@ -260,6 +260,7 @@ export default function WindowsillScene({
           className={`${styles.jar} ${settling ? styles.jarSettling : ""} ${
             canTapWish && onTapWish ? styles.jarArmed : ""
           }`}
+          data-burn-jar=""
           // Option B: when the jar is armed, its slip buttons ARE the
           // assistive-tech path — the jar must stay reachable. Unarmed
           // (sealed, reveal, catch-up hold), the pile is decoration again.
@@ -294,15 +295,20 @@ export default function WindowsillScene({
             // Option B (Allie, Dec 20): each slip is its own tap target —
             // she chooses which wish burns. The button carries the slot's
             // placement (its 6px padding rides outside the slip's box);
-            // the visual slip span inside carries the look.
-            if (canTapWish && onTapWish) {
+            // the visual slip span inside carries the look. The pile's LAST
+            // slip is the keeper (ordinal 13): it never burns, so it is
+            // never a tap target — a tap that would be silently refused
+            // must never be offered. It stays visible, folded until the
+            // reveal (the deck: "One of them is the one you keep").
+            const isKeeper = i === foldedCount - 1;
+            if (canTapWish && onTapWish && !isKeeper) {
               return (
                 <button
                   key={i}
                   type="button"
                   className={styles.slipTap}
                   style={slotStyle}
-                  aria-label={slipTapLabel(i, foldedCount)}
+                  aria-label={slipTapLabel(i, foldedCount - 1)}
                   onClick={() => onTapWish(i)}
                 >
                   <span className={slipClass} style={slipStyle} />

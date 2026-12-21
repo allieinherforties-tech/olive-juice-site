@@ -4,109 +4,130 @@ exports[`beginning email rendering (deck surface 7a) > snapshots the beginning e
 {
   "html": "<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1026;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:#0b1026;background-image:radial-gradient(ellipse at 50% 0%,#1c2755 0%,rgba(11,16,38,0) 62%);font-family:Georgia,serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1026;padding:32px 16px;">
       <tr><td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+          <tr aria-hidden="true">
+            <td style="padding:0 0 10px 5%;color:#e8c46b;font-size:14px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 10px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="right" style="padding:0 5% 10px 0;color:#e8c46b;font-size:12px;line-height:1;">✦</td>
+          </tr>
+          <tr aria-hidden="true">
+            <td style="padding:0 0 14px 22%;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#e8c46b;font-size:11px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 14px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="right" style="padding:0 22% 14px 0;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#111a3a;background-image:linear-gradient(180deg,#17204a 0%,#111a3a 42%);border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            Robin,<br /><br />Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.<br /><br />I am running a marathon in every season<br />Learn to make pasta from scratch<br /><br />The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.<br /><br />Check the list before the first flame. After that, the fire does the editing.
+            <p style="margin:0 0 24px;">Robin,</p>
+<p style="margin:0 0 24px;">Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.</p>
+<p style="margin:0 0 24px;">Before any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.</p>
+<ul style="margin:0 0 24px;padding:0 0 0 22px;"><li style="margin:0 0 8px;">I am running a marathon in every season</li><li style="margin:0 0 8px;">Learn to make pasta from scratch</li></ul>
+<p style="margin:0 0 24px;">Want to change any of these? You can <a href="https://wishes.olivejuice.digital/ritual?token=test-edit" style="color:inherit;">edit every wish</a> right up until your first one burns tonight at 8.</p>
+<p style="margin:0;">In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.</p>
           </td></tr>
           <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
-            <p style="margin:0 0 8px;">You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
-            <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Stop the nightly emails</a></p>
-            <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
-            <p style="margin:0;font-size:10px;color:#5d6589;">Made by Olive Juice Digital</p>
+            <p style="margin:0 0 8px;">You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
+            <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Or you can opt out. No hard feelings.</a></p>
           </td></tr>
         </table>
       </td></tr>
     </table>
   </body>
 </html>",
-  "subject": "Your thirteen, to keep",
+  "subject": "Your thirteen wishes",
   "text": "Robin,
 
-Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.
+Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.
+
+Before any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.
 
 I am running a marathon in every season
 Learn to make pasta from scratch
 
-The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.
+Want to change any of these? You can edit every wish right up until your first one burns tonight at 8.
+https://wishes.olivejuice.digital/ritual?token=test-edit
 
-Check the list before the first flame. After that, the fire does the editing.
+In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.
 
-You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!
-Stop the nightly emails: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub
-Made by Olive Juice Digital",
+You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!
+Or you can opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
 }
 `;
 
 exports[`nightly email rendering > snapshots all twelve nightly bodies (base and named variants) 1`] = `
 [
   {
-    "base": "The jar is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-    "named": "{first name}, the jar is sealed, and in it waits a wish folded by your own hand.",
+    "base": "Your jar is «sealed and waiting for you» to light your first wish.",
+    "named": "{first name}, your jar is «sealed and waiting for you» to light your first wish.",
   },
   {
-    "base": "One slip already rides the night sky. Tonight another joins it. Fold, flame, done.",
-    "named": "{first name}, one slip already rides the night sky.",
+    "base": "«One night closer» to New Year’s.",
+    "named": "{first name}, «one night closer» to New Year’s.",
   },
   {
-    "base": "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
-    "named": "{first name}, a wish is ready for the fire.",
+    "base": "Another wish is ready for the fire. Tonight makes «three».",
+    "named": "{first name}, another wish is ready for the fire. Tonight makes «three».",
   },
   {
-    "base": "Four nights in, the ritual knows itself. Sit, breathe once, let it burn.",
-    "named": "{first name}, by now the ritual knows itself. Sit, breathe once, let it burn.",
+    "base": "By now you’re in the «flow». Sit, breathe once, let it burn.",
+    "named": "{first name}, by now you’re in the «flow». Sit, breathe once, let it burn.",
   },
   {
-    "base": "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
-    "named": "{first name}, five down, seven to go.",
+    "base": "«Five stars». For your night & your year ahead.",
+    "named": null,
   },
   {
-    "base": "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-    "named": "{first name}, halfway through the burn.",
+    "base": "Happy Boxing Day! Keep up the «good work».",
+    "named": "{first name} Happy Boxing Day! Keep up the «good work».",
   },
   {
-    "base": "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
-    "named": "{first name}, what tonight's slip says, only you ever knew.",
+    "base": "A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+    "named": "{first name}, A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
   },
   {
-    "base": "In the good way. Four slips stand between you and the one you keep.",
-    "named": "{first name}, in the good way. Four slips stand between you and the one you keep.",
+    "base": "Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+    "named": "{first name}, Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
   },
   {
-    "base": "Nine stars now. The window looks borrowed from a planetarium.",
-    "named": "{first name}, nine stars now. The window looks borrowed from a planetarium.",
+    "base": "Nine stars already! Your window looks borrowed from a «planetarium».",
+    "named": "{first name}, nine stars already! Your window looks borrowed from a «planetarium».",
   },
   {
-    "base": "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
-    "named": "{first name}, ten wishes in the wind.",
+    "base": "Ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+    "named": "{first name}, ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
   },
   {
-    "base": "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-    "named": "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
+    "base": "11 nights already. On your way to your own celestial milestone. «Bravo».",
+    "named": "{first name}, 11 nights already. On your way to your own celestial milestone. «Bravo».",
   },
   {
-    "base": "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
-    "named": "{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.",
+    "base": "Tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
+    "named": "{first name}, tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
   },
 ]
 `;
 
 exports[`nightly email rendering > snapshots all twelve nightly subjects 1`] = `
 [
-  "Night 1 of 12: the first fire",
-  "Night 2 of 12",
-  "A wish is ready for the fire",
-  "Night 4 of 12",
-  "Five stars over the sill",
-  "Night 6 of 12: halfway",
-  "The seventh night",
-  "Eight up in smoke",
-  "Night 9 of 12",
-  "Ten down",
-  "Almost there",
-  "The last fire",
+  "Night 1 Reminder",
+  "Night 2 Reminder",
+  "Night 3 Reminder",
+  "Night 4 Reminder",
+  "Night 5 Reminder",
+  "Night 6 Reminder",
+  "Night 7 Reminder",
+  "Night 8 Reminder",
+  "Night 9 Reminder",
+  "Night 10 Reminder",
+  "Night 11 Reminder",
+  "Night 12 Reminder",
 ]
 `;
 
@@ -114,34 +135,47 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
 {
   "html": "<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:0;background:#0b1026;font-family:Georgia,serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1026;padding:32px 16px;">
+  <body style="margin:0;padding:0;background-color:#0b1026;background-image:radial-gradient(ellipse at 50% 0%,#1c2755 0%,rgba(11,16,38,0) 62%);font-family:Georgia,serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1026;padding:32px 16px;">
       <tr><td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111a3a;border-radius:12px;padding:32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+          <tr aria-hidden="true">
+            <td style="padding:0 0 10px 5%;color:#e8c46b;font-size:14px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 10px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 10px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="right" style="padding:0 5% 10px 0;color:#e8c46b;font-size:12px;line-height:1;">✦</td>
+          </tr>
+          <tr aria-hidden="true">
+            <td style="padding:0 0 14px 22%;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#e8c46b;font-size:11px;line-height:1;">✦</td>
+            <td align="center" style="padding:0 0 14px;color:#8b93b8;font-size:12px;line-height:1;">·</td>
+            <td align="center" style="padding:0 0 14px;color:#c9b57e;font-size:10px;line-height:1;">✦</td>
+            <td align="right" style="padding:0 22% 14px 0;color:#8b93b8;font-size:10px;line-height:1;">·</td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#111a3a;background-image:linear-gradient(180deg,#17204a 0%,#111a3a 42%);border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
+            Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has <a href="https://www.youtube.com/watch?v=t365MuktYQs" target="_blank" rel="noopener" style="color:#e8c46b;text-decoration:underline;">all been worthwhile</a>.
           </td></tr>
           <tr><td style="padding-top:24px;" align="center">
-            <a href="https://wishes.olivejuice.digital/ritual?token=test-token" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">Open the last wish</a>
+            <a href="https://wishes.olivejuice.digital/ritual?token=test-token" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">Night 13</a>
           </td></tr>
           <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
-            <p style="margin:0 0 8px;">You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
-            <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Stop the nightly emails</a></p>
-            <!-- Credit kept in place but visually quiet per Allie's round-1 comment (small, never attention-pulling). -->
-            <p style="margin:0;font-size:10px;color:#5d6589;">Made by Olive Juice Digital</p>
+            <p style="margin:0 0 8px;">You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!</p>
+            <p style="margin:0 0 8px;"><a href="https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub" style="color:#8b93b8;">Or you can opt out. No hard feelings.</a></p>
           </td></tr>
         </table>
       </td></tr>
     </table>
   </body>
 </html>",
-  "subject": "One wish is left. This one is yours to nurture.",
-  "text": "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.
+  "subject": "Night 13 Reminder",
+  "text": "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has all been worthwhile (https://www.youtube.com/watch?v=t365MuktYQs).
 
-Open the last wish: https://wishes.olivejuice.digital/ritual?token=test-token
+Night 13: https://wishes.olivejuice.digital/ritual?token=test-token
 
-You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!
-Stop the nightly emails: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub
-Made by Olive Juice Digital",
+You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!
+Or you can opt out. No hard feelings.: https://wishes.olivejuice.digital/api/unsubscribe?token=test-unsub",
 }
 `;

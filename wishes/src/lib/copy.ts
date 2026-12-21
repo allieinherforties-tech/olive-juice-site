@@ -1,4 +1,5 @@
 // Copy Deck strings, verbatim from workbook wb_pDW9VH6S sheet sh_uNhlflEW.
+import { firstFireDateLabel, firstFireTiming, type FirstFireTiming } from "./nights";
 // Round 3 of Allie's copyedit (Dec 19, 2026, her Google Doc welcome tab) is
 // integrated: the welcome and writing-desk surfaces follow that tab verbatim
 // (one doc typo — a stray space before 'unread' — normalized). The
@@ -79,12 +80,11 @@ export const SIGNUP = {
 
 export const WRITING = {
   title: "Write your thirteen wishes.",
-  // Deck row 'Desk whisper', split by punch list item 9 (Moreno 9, Dec 20
-  // sweep): one 40-word sentence carrying three instructions made tired
-  // eyes parse instead of scan. Three short lines, same three instructions,
-  // same register.
+  // Deck row 'Desk whisper' — Allie's Dec 20 rewrite (walkthrough review):
+  // present-tense framing made explicit, the self-focus and specificity
+  // instructions kept. Wraps naturally; no hard breaks.
   guidance:
-    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
+    "Write your wishes as if they’re already true. (Use the present tense, like I am or I have to embody the reality that you want.) Focus on yourself, not what you want others to do or change. And be specific enough that you’ll recognize when they come true.",
   slipPlaceholder: "I am ...",
   save: "Fold them into the jar",
   editNotice:
@@ -115,6 +115,55 @@ export const NIGHTLY = {
   remainingFinalNight: "One wish left in the jar — the one you keep.",
 } as const;
 
+// ——— The first fire names itself (Allie's "You can change this!" approval,
+// the evergreen-date fix): no surface hardcodes December 21 — each sentence
+// substitutes the phrase computed from the participant's own clock
+// (firstFireTiming in lib/nights). The deck-verbatim constants above remain
+// the "date" case — her approved sentences before the ritual begins — and
+// the near phrasings ride the same shape as her approved beginning-email
+// line ("tonight at 8" / "tomorrow at 8"). Deck cells pending update;
+// copyFidelity pins both phrasings at fixed clocks.
+
+/** The first-fire moment as a sentence fragment, time included. */
+export function firstFirePhrase(timing: FirstFireTiming): string {
+  switch (timing) {
+    case "tonight":
+      return "tonight at 8";
+    case "tomorrow":
+      return "tomorrow at 8";
+    case "date":
+      return `on ${firstFireDateLabel()} at 8`;
+  }
+}
+
+/**
+ * The Door's first-wish line for the visitor's own clock. The deck cell
+ * stands before the ritual ("date"); on the Night-1 date itself and the
+ * day before, the same sentence carries the near phrase instead of the
+ * calendar date. After night 1 lights, the deck's late-joiner swap takes
+ * over (the caller keys that on litNight) — this function never sees it.
+ */
+export function welcomeFirstFireLine(now: Date, timeZone: string): string {
+  const timing = firstFireTiming(now, timeZone);
+  if (timing === "date") return WELCOME.firstFireLine;
+  return `The first wish sparks ${firstFirePhrase(timing)}pm.`;
+}
+
+/**
+ * The Writing Desk's edit notice with the true first-fire moment: her
+ * sentence before the ritual (the deck cell, verbatim), the near phrase
+ * inside her sentence shape once night 1 has lit — a late joiner's jar
+ * stays editable only until their own next 8pm, never December 21.
+ */
+export function editNoticeLine(now: Date, timeZone: string): string {
+  const timing = firstFireTiming(now, timeZone);
+  if (timing === "date") return WRITING.editNotice;
+  return WRITING.editNotice.replace(
+    "until the first fire on December 21.",
+    `until the first fire ${firstFirePhrase(timing)}.`,
+  );
+}
+
 /** The next-night line with [N] filled: the night after the one just burned. */
 export function nextNightEmailLine(nextNight: number): string {
   return NIGHTLY.nextNightEmailTemplate.replace("[N]", String(nextNight));
@@ -140,13 +189,35 @@ export const CATCH_UP = {
   button: "Burn the first waiting wish",
 } as const;
 
+/**
+ * The several-missed follow-up with the real count filled: the deck's
+ * "send them up one at a time" promise, prefixed by exactly how many
+ * taps the catch-up takes — Allie's rule: if the screen asks for taps,
+ * it must say how many, and the number must be the taps the flow
+ * actually offers. Every k the several-missed screen can see (k ≥ 2)
+ * names its count — Allie's QA rule (Dec 21): the participant must be
+ * able to tell how many wishes they should have at any given time, and
+ * "a few" hides the number exactly when it is knowable.
+ */
+export function severalMissedLine(k: number): string {
+  if (k < 2) return CATCH_UP.severalMissed;
+  return `${k} wishes to catch up on. Send them up one at a time.`;
+}
+
 export const REVEAL = {
   // Allie's vision doc opens the reveal screen with this greeting; it sits
   // above the violet-ink headline, which stays per her Dec 20 decision.
   greeting: "Happy New Year!",
   headline: "This one's yours.",
+  // Allie's Dec 21 revision (reveal-surface review): the surrendered
+  // sentence restored with "Although ... be diligent with this one", the
+  // closing lines softened to "hard to comprehend", and a HARD line break
+  // after 'far away.' — her explicit override of the natural-wrap
+  // convention; the break renders via white-space: pre-line (see
+  // RevealScreen.module.css). Copy Deck cell pending update — flagged in
+  // the fixture notes.
   invitation:
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.\nAlthough you’ve surrendered much of your wish list to the universe, be diligent with this one. The difference taking action will make in your life is hard to comprehend. Which is also true of inaction.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",
@@ -189,6 +260,13 @@ export const MAGIC_LINK = {
   firstStep:
     "First step is to write out your wishes. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",
+  // Allie's fallback support line, approved verbatim Dec 21. She chose to
+  // publish her email but NOT her phone number on this publicly reachable
+  // screen — 'whoever has this experience will have my #' — so the text
+  // invitation stays plain words, never a link.
+  supportLead: "Something still wrong? Write to Allie: ",
+  supportEmail: "allie@olivejuice.digital",
+  supportTail: " or, better yet, shoot her a text!",
   // Deck row 'Sent button' (added Dec 20 copy pass): the deck's rule
   // removes this control wherever it cannot click through to the
   // participant's own Writing Desk — before redemption it never can, so

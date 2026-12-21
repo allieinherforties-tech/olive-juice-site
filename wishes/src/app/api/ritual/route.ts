@@ -6,7 +6,13 @@ import {
   sendBeginningEmailBestEffort,
 } from "@/lib/email/beginning";
 import type { RitualState } from "@/lib/ritual";
-import { editedWishesWhileSealed } from "@/lib/ritual";
+import {
+  BURN_NIGHTS,
+  editWindowOpen,
+  rejectedBurns,
+  rejectedSealedEdits,
+} from "@/lib/ritual";
+import { litNight } from "@/lib/nights";
 
 /**
  * The authenticated ritual state API (spec D3's server persistence seam).
@@ -99,11 +105,18 @@ export async function PUT(request: Request): Promise<NextResponse> {
     const wasSealed = current.sealedAt !== null;
     const nowSealed = typeof incoming.sealedAt === "string";
 
-    // Server-side immutability (spec invariant): once sealed, no edit path
-    // exists client- or server-side. The burn is not an edit: its PUT
-    // carries the emptied content and the burned ordinal together.
+    // Server-side guard (Allie's Dec 21 edit window): while the window is
+    // open — sealed, zero burns — content edits are legal and persist
+    // below through the same encrypted save path as the Writing Desk's
+    // fold. Once it closes (the first burn's ceremony), the original
+    // spec invariant returns in full: no edit path exists client- or
+    // server-side. A slip the server already burned is never editable —
+    // within the window nothing is burned yet, so this fires only for
+    // crafted requests (belt and suspenders). The burn is not an edit:
+    // its PUT carries the emptied content and the burned ordinal
+    // together.
     if (wasSealed) {
-      const edited = editedWishesWhileSealed(current, {
+      const edited = rejectedSealedEdits(current, {
         wishes: incoming.wishes,
         burnedOrdinals: incoming.burnedOrdinals ?? [],
       });
@@ -156,13 +169,73 @@ export async function PUT(request: Request): Promise<NextResponse> {
         });
       }
     } else {
-      // Sealed: only burns and the reveal can land, validated against the
-      // server's own view — never the client's.
-      for (const burned of incoming.burnedOrdinals ?? []) {
-        if (
-          Number.isInteger(burned) &&
-          !current.burnedOrdinals.includes(burned)
-        ) {
+      // Sealed: content edits (while the edit window is open), burns, and
+      // the reveal — validated against the server's own view, never the
+      // client's.
+      //
+      // The edit window (Allie's Dec 21 review): a sealed jar with zero
+      // burns persists content edits through the same encrypted store
+      // path the Writing Desk's fold used. editSealedWish only writes
+      // still-sealed rows, and the migration 0010 trigger closes the
+      // window for any path once a burn exists.
+      if (editWindowOpen(current)) {
+        for (const wish of incoming.wishes) {
+          if (
+            !Number.isInteger(wish.ordinal) ||
+            wish.ordinal < 1 ||
+            wish.ordinal > 13 ||
+            typeof wish.content !== "string"
+          ) {
+            return NextResponse.json(
+              { error: "invalid wish payload" },
+              { status: 400 },
+            );
+          }
+          const before = current.wishes.find(
+            (c) => c.ordinal === wish.ordinal,
+          );
+          if (!before || before.content === wish.content) continue;
+          await store.editSealedWish(participantId, wish.ordinal, wish.content);
+        }
+      }
+      //
+      // Over-burn rejection (Allie's QA rule: the UI must not offer an
+      // extra tap, and the server must refuse one): the burnable wishes
+      // are the twelve of BURN_NIGHTS — the 13th is the keeper and never
+      // burns — and a PUT may not burn more of them than the nights that
+      // have actually closed. A crafted request burning all twelve on
+      // night 2 is refused here with 409, not applied.
+      const incomingBurns = (incoming.burnedOrdinals ?? []).filter(
+        (b) => Number.isInteger(b),
+      );
+      // The calendar clause reads the participant's real lit night from
+      // their stored timezone. The staging time machine (BURN_PREVIEW=1)
+      // rides a client-side ?night override the server cannot see, so
+      // under that flag alone the calendar clause stands down — the range
+      // and cap clauses below still apply. Production never sets the
+      // flag: fail closed, the calendar guard is fully active.
+      const previewMode = process.env.BURN_PREVIEW === "1";
+      const timezone = await participantTimezone(store, participantId);
+      const nightNow = litNight(new Date(), timezone);
+      // Production: the nights that have closed cap the burns. Staging
+      // preview: the cap is the full burnable pile (the ?night override
+      // is client-side; the server's real clock is not the ritual's).
+      const maxTotalBurns = previewMode
+        ? BURN_NIGHTS
+        : Math.max(0, nightNow - 1);
+      if (rejectedBurns(current, incomingBurns, maxTotalBurns)) {
+        return NextResponse.json(
+          { error: "that burn is not owed tonight" },
+          { status: 409 },
+        );
+      }
+      // Idempotent replay: a PUT may re-list ordinals the server already
+      // burned (the client's optimistic state leads the network). Only
+      // genuinely new burns reach the store — burning a burned wish is
+      // the store's BurnError, never a retry path.
+      const alreadyBurned = new Set(current.burnedOrdinals);
+      for (const burned of incomingBurns) {
+        if (!alreadyBurned.has(burned)) {
           await store.burnWish(participantId, burned);
         }
       }
@@ -211,6 +284,21 @@ export async function PUT(request: Request): Promise<NextResponse> {
   } finally {
     await store.close();
   }
+}
+
+/**
+ * The participant's stored timezone, for the server-side burn-window math:
+ * the same IANA zone the signup saved (spec D5/D6 — the ritual runs on the
+ * participant's own clock, never the server's). A missing row falls back
+ * to UTC; the guard below then simply refuses (night 0 owes nothing),
+ * fail closed.
+ */
+async function participantTimezone(
+  store: WishStore,
+  participantId: string,
+): Promise<string> {
+  const participant = await store.getParticipant(participantId);
+  return participant?.timezone ?? "UTC";
 }
 
 function baseUrl(request: Request): string {

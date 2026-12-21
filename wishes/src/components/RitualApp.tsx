@@ -3,19 +3,22 @@
 import { useMemo, useRef, useState } from "react";
 import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
+import CalendarAdd from "@/components/CalendarAdd";
 import RevealScreen from "@/components/RevealScreen";
+import ReviewDesk from "@/components/ReviewDesk";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
 import welcomeStyles from "@/components/WelcomeScreen.module.css";
-import { CATCH_UP, ERRORS, NIGHTLY, nextNightEmailLine, remainingLine, WRITING } from "@/lib/copy";
+import { CATCH_UP, ERRORS, NIGHTLY, WELCOME, nextNightEmailLine, remainingLine, severalMissedLine, welcomeFirstFireLine, WRITING } from "@/lib/copy";
 import { fetchCityKey } from "@/lib/cityClient";
-import { isRevealOpen, litNight } from "@/lib/nights";
+import { isRevealOpen, litNight, NIGHT_COUNT } from "@/lib/nights";
 import {
   applyBurn,
   applySeal,
-  BURN_NIGHTS,
   catchUpCount,
+  catchUpSessionSize,
+  editWindowOpen,
   keptWish,
   nextAction,
   waitingWishes,
@@ -35,6 +38,11 @@ import { MAGIC_LINK } from "@/lib/copy";
 // the deck has no signup-failure surface. (MAGIC_LINK.firstStep /
 // goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
+
+// Not a Copy Deck row (the flagged-constants precedent): the jar screens'
+// quiet entry into the post-seal review — read-only once the Night 1 burn
+// has completed. Flagged in the PR for Allie's copyedit.
+const REVIEW_CONTROL = "Review my wishes";
 
 /**
  * One burn session's ledger: the state snapshot the session opened from,
@@ -94,6 +102,32 @@ export default function RitualApp({
    *  The sequence itself never remounts mid-run. */
   const seqRef = useRef<SessionBurns | null>(null);
   const [session, setSession] = useState(0);
+  // The condensed catch-up's frozen session size (declared here with the
+  // other hooks; derived at its render site below): the state the session
+  // OPENS on, never recomputed as burns land.
+  const [sessionSize, setSessionSize] = useState<{
+    session: number;
+    size: number;
+  } | null>(null);
+  // The ledger belongs to ONE session: the same tap that opens the fresh
+  // overlay (setPreviewNight, onComplete's remount) must clear it, or the
+  // next session's first burn reads a stale draft — the ledger looks
+  // exhausted, the tap lands nothing, and the second tap she was promised
+  // is refused. (The pick tap clears it too; this covers the no-pick
+  // Skip path, which never runs onTapWish.)
+  const resetSession = (): void => {
+    seqRef.current = null;
+    setPickedSlip(null);
+    setSession((s) => s + 1);
+  };
+  /** The post-seal review (Allie's Dec 21 rule 1): a sealed jar with zero
+   *  burns LANDS on the thirteen-together view — every email link points
+   *  here — unless the seal just happened in this session (the windowsill
+   *  confirmation keeps its beat) or she dismissed it. `reviewOpen` opens
+   *  the same view from the ritual screens; after the Night 1 burn the
+   *  view renders read-only (ReviewDesk's editable flag). */
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewDismissed, setReviewDismissed] = useState(false);
   /** Staging-only time machine: which night the app believes is "tonight".
    *  A ?night=N URL param wins for the visit; otherwise the persisted
    *  anchor (NightMachine steps write it, so it survives a plain reload
@@ -165,7 +199,15 @@ export default function RitualApp({
     }
     return (
       <WelcomeScreen
-        lateJoiner={litNight(new Date(), timeZone) >= 1}
+        // The Door's first-wish line for this visitor's own clock (the
+        // evergreen-date fix): the deck's late-joiner swap once night 1
+        // has lit, otherwise the computed spark line — tonight, tomorrow,
+        // or the spoken Night-1 date, never a stale one.
+        firstFireLine={
+          litNight(new Date(), timeZone) >= 1
+            ? WELCOME.firstFireLineLateJoiner
+            : welcomeFirstFireLine(new Date(), timeZone)
+        }
         error={signupError}
         onSubmit={(firstName, email) => {
           void (async () => {
@@ -206,6 +248,12 @@ export default function RitualApp({
   const skyline = resolveSkyline(state.cityKey ?? null);
   const waiting = waitingWishes(state);
   const burned = state.burnedOrdinals.length;
+  // The jar's folded count, everywhere it is told: NIGHT_COUNT minus the
+  // burned rows — the keeper's slip stays visible in the pile (it is
+  // folded until the reveal, and the deck's own sentence says so: "One of
+  // them is the one you keep"). waiting.length (the burnable pile, 12 −
+  // burned) is the pick affordance's count, not the jar's.
+  const foldedInJar = Math.max(0, NIGHT_COUNT - burned);
   // A burn is on the table: the BurnOverlay is mounted from arrival — the
   // strike is the opening act and plays on its own; the pick waits inside
   // it (Allie's order: spark first, then pick, then burn).
@@ -225,7 +273,7 @@ export default function RitualApp({
   const setPreviewNight = (next: number | null): void => {
     setNightOverride(next);
     setPostBurnHold(false);
-    setSession((s) => s + 1); // fresh overlay, fresh pick
+    resetSession(); // fresh overlay, fresh pick, fresh ledger
     storeNightAnchor(
       previewEnabled,
       typeof window === "undefined" ? null : window.localStorage,
@@ -269,7 +317,7 @@ export default function RitualApp({
   const previewBar = previewEnabled ? (
     <NightMachine
       night={night}
-      folded={waiting.length}
+      folded={foldedInJar}
       stars={burned}
       onStep={(delta) => setPreviewNight(stepNight(night, delta))}
       onNow={() => setPreviewNight(null)}
@@ -295,6 +343,49 @@ export default function RitualApp({
           setJustSealed(true);
         }}
       />
+    );
+  }
+
+  // The post-seal review (Allie's Dec 21 rule 1): a sealed jar with zero
+  // burns that is CAUGHT UP — the night-0 wait, nothing burns before the
+  // first fire — lands on the thirteen entries together, each editable.
+  // That is exactly the pre-8pm state her email links point at. When the
+  // ritual is calling (a burn or catch-up on the table), the jar keeps
+  // its stage and the review rides the quiet control below — editing
+  // stays reachable right up until the first burn lands (rule 2). The
+  // server re-checks the window on every save, so a stale view can never
+  // write into a closed one; after the Night 1 burn the view renders
+  // read-only (ReviewDesk's flag).
+  const editWindowOpenNow = editWindowOpen(state);
+  const onReview =
+    reviewOpen ||
+    (editWindowOpenNow && !justSealed && !reviewDismissed && action === "wait");
+  if (onReview) {
+    return (
+      <>
+        <ReviewDesk
+          wishes={state.wishes.map((w) => w.content)}
+          editable={editWindowOpenNow}
+          saveFailed={saveFailed}
+          onSave={(wishes) => {
+            update({
+              ...state,
+              wishes: state.wishes.map((w, i) => ({
+                ...w,
+                content: wishes[i] ?? w.content,
+              })),
+            });
+            // The jar is the home surface: a landed save returns her to it.
+            setReviewOpen(false);
+            setReviewDismissed(true);
+          }}
+          onBack={() => {
+            setReviewOpen(false);
+            setReviewDismissed(true);
+          }}
+        />
+        {previewBar}
+      </>
     );
   }
 
@@ -324,9 +415,21 @@ export default function RitualApp({
   // The sequence covers exactly the missed nights (never tonight's own
   // wish: that keeps its full nightly ritual). One missed night behaves
   // exactly like the nightly burn.
-  const sequenceCount = isCatchUp
-    ? Math.max(1, Math.min(catchUpCount(state, night), waiting.length))
-    : 1;
+  //
+  // The size is read ONCE per session — the state the session OPENS on —
+  // and never recomputed as burns land: both catchUpCount and the live
+  // state shrink with every completed wish, so a live recompute settles a
+  // k-night sequence one wish early AND flips the copy mid-sequence (the
+  // k=4 live QA: three stars, then the one-missed "tap twice" line with a
+  // wish still owed). The overlay's own ledger advances the count; this
+  // one stays frozen until the session ends and a fresh one opens.
+  // Render-phase state adjustment (the React-documented derived-state
+  // pattern): a new session number re-derives the size before commit.
+  if (isCatchUp && sessionSize?.session !== session) {
+    setSessionSize({ session, size: catchUpSessionSize(state, night) });
+  }
+  const sequenceCount =
+    isCatchUp && sessionSize?.session === session ? sessionSize.size : 1;
   /** Land one wish's burn per call — the overlay fires it after each
    *  moment, including the last. The ledger opens on the first call so
    *  the snapshot is the session's opening state; the draft accumulates
@@ -369,7 +472,7 @@ export default function RitualApp({
       ? WRITING.sealedConfirmationLateJoiner
       : WRITING.sealedConfirmation
     : isCatchUp
-      ? catchUpCount(state, night) > 1
+      ? sequenceCount > 1
         ? CATCH_UP.severalMissedHeadline
         : CATCH_UP.oneMissed
       : action === "burn"
@@ -384,7 +487,7 @@ export default function RitualApp({
     <div className={previewEnabled ? "preview-pad" : undefined}>
       <WindowsillScene
         burnedCount={burned}
-        foldedCount={waiting.length}
+        foldedCount={foldedInJar}
         skyline={skyline}
         settling={justSealed}
         // Allie's reorder: no steady flame until the strike has earned one
@@ -429,7 +532,7 @@ export default function RitualApp({
                 const seq = seqRef.current;
                 const endBurned = seq ? seq.startBurned + seq.applied : burned + 1;
                 if (endBurned < night) {
-                  setSession((s) => s + 1); // fresh overlay, fresh pick
+                  resetSession(); // fresh overlay, fresh pick, fresh ledger
                   return;
                 }
                 setPostBurnHold(true);
@@ -445,8 +548,8 @@ export default function RitualApp({
       >
         {headline ? <p className="invitation">{headline}</p> : null}
         {isCatchUp ? (
-          catchUpCount(state, night) > 1 ? (
-            <p className="remaining">{CATCH_UP.severalMissed}</p>
+          sequenceCount > 1 ? (
+            <p className="remaining">{severalMissedLine(sequenceCount)}</p>
           ) : (
             <p className="remaining">{CATCH_UP.oneMissedFollowUp}</p>
           )
@@ -458,8 +561,31 @@ export default function RitualApp({
         ) : null}
         {showRemaining ? (
           <p className="remaining">
-            {remainingLine(Math.max(0, BURN_NIGHTS - burned))}
+            {remainingLine(foldedInJar)}
           </p>
+        ) : null}
+        {state.sealedAt !== null && !postBurnHold ? (
+          // The post-seal review's entry from the jar screens: every quiet
+          // moment through the edit window — including while tonight's
+          // burn waits (the burn overlay sits in the slot above), never
+          // over the post-burn hold (that beat stays imagery and one
+          // line, her tab-6 rule). Before the Night 1 burn the view opens
+          // editable; after it, read-only.
+          <>
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={() => setReviewOpen(true)}
+            >
+              {REVIEW_CONTROL}
+            </button>
+            {/* The optional calendar add (Allie's approved upgrade): two
+                quiet download links beside the review control — same
+                quiet-control pattern, never automatic, no state change.
+                It rides the same hold rule: the post-burn beat above
+                keeps its silence. */}
+            <CalendarAdd />
+          </>
         ) : null}
       </WindowsillScene>
       {saveFailed ? (

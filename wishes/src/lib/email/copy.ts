@@ -1,18 +1,30 @@
+import { firstFirePhrase } from "@/lib/copy";
+import { firstFireTiming } from "@/lib/nights";
+
 /**
- * Email copy, sourced verbatim from the Copy Deck (workbook wb_pDW9VH6S,
- * sheet sh_uNhlflEW — read fresh at build time; this file was written from
- * the deck as of Dec 18, 2026). The content-fidelity principle: the deck is
- * the source of truth, and the snapshot tests diff this module against it,
- * so a copyedit that lands mid-build shows up as a loud test failure, not
- * silent drift.
+ * Email copy. The nightly series rides Allie's Dec 21 body rewrite (her
+ * review of the full series): every night's body is hers verbatim, curly
+ * apostrophes per this file's style, and each body carries EXACTLY ONE
+ * hyperlinked phrase, wrapped in «guillemets» in the source strings. The
+ * markers are copy metadata, never rendered — the renderer swaps the
+ * wrapped phrase for a real <a> (html) and appends the URL in
+ * parentheses (text). Each night's href rides the copy itself (linkUrl)
+ * so the anchor and the body can never drift apart; the URLs are hers,
+ * recorded in the copy-deck fixture's link fields.
  *
- * Rows the deck flags as Allie's open calls are honored as written and
- * listed in the PR; none block the engine.
+ * The content-fidelity principle stands: the Copy Deck (workbook
+ * wb_pDW9VH6S, sheet sh_uNhlflEW) is the source of truth, and the
+ * snapshot tests diff this module against the deck fixture, so a
+ * copyedit that lands mid-build shows up as a loud test failure, not
+ * silent drift. Rows the deck flags as Allie's open calls are honored as
+ * written and listed in the PR; none block the engine.
  */
 
 export interface EmailCopy {
   subject: string;
   body: string;
+  /** Href for the body's «»-wrapped phrase; null when the body links nothing. */
+  linkUrl: string | null;
 }
 
 /** The with-name variant, when the deck provides one; null means base only. */
@@ -22,51 +34,75 @@ export interface NamedCopy {
   named: EmailCopy | null;
 }
 
-const nightlySubjects: readonly string[] = [
-  "Night 1 of 12: the first fire",
-  "Night 2 of 12",
-  "A wish is ready for the fire",
-  "Night 4 of 12",
-  "Five stars over the sill",
-  "Night 6 of 12: halfway",
-  "The seventh night",
-  "Eight up in smoke",
-  "Night 9 of 12",
-  "Ten down",
-  "Almost there",
-  "The last fire",
+/**
+ * Uniform nightly subjects, Allie's rule (Dec 21, superseding the deck's
+ * varied subjects): every nightly reminder reads "Night N Reminder" —
+ * nights 1–12 are the nightlies, night 13 (the reveal) is "Night 13
+ * Reminder" too. Onboarding and beginning subjects are not nightlies and
+ * keep their own copy.
+ */
+export function nightlySubject(night: number): string {
+  if (night < 1 || night > 13) {
+    throw new Error(`nightlySubject: night ${night} out of range 1–13`);
+  }
+  return `Night ${night} Reminder`;
+}
+
+/** Each night's linked-phrase href, Allie's picks. Index 0 is night 1. */
+const nightlyLinkUrls: readonly string[] = [
+  "https://www.youtube.com/watch?v=faG8RiaANek",
+  "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2FlZ2w4cXd3N2h5ZXVlbXBmbjZibGZ1ZHR0ZDEzbHpmYWllOWdvcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RrkDSwBlrkGYU118oJ/giphy.gif",
+  "https://www.youtube.com/watch?v=hJlwFvVrW50",
+  "https://philadelphiaprintworks.com/cdn/shop/collections/Yoga_24.jpg?v=1715794064&width=1070",
+  "https://getyarn.io/yarn-clip/f46eb52c-6d71-4ce7-9567-e7c54056f817",
+  "https://www.youtube.com/watch?v=2ATpP9lgseM",
+  "https://www.youtube.com/watch?v=TJU_HGZFjgo",
+  "https://www.youtube.com/watch?v=kle2xHhRHg4",
+  "https://qph.fs.quoracdn.net/main-qimg-751fff4c8841d04c082bc9e63fa852b3",
+  // Her paste carried search-referral tracking params; kept verbatim,
+  // percent-encoding intact (the href attribute escapes the ampersands).
+  "https://www.youtube.com/watch?v=trTyxHm4H5w&time_continue=22&source_ve_path=MTM5MTE3LDIxNDI4Mw&embeds_referring_euri=https%3A%2F%2Fwww.google.com%2Fsearch%3Fq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2Bepisode%26oq%3Djoke%2Bfrom%2Bfriends%2Babout%2Bthe%2Bplanetarium%2B%26gs_l",
+  "https://www.youtube.com/watch?v=PZidLxbMa54",
+  "https://i.etsystatic.com/47372266/r/il/b535be/7025306893/il_fullxfull.7025306893_7ie8.jpg",
 ];
 
+// Allie's Dec 21 series rewrite, verbatim — the «»-wrapped phrase is the
+// one that becomes the night's link. Her capitals after the name clause
+// (nights 6, 7, 8, 13) are intentional style; night 6 carries no comma
+// after the name because she wrote none; night 8's '{Name]' typo is
+// normalized to the name clause.
 const nightlyBodies: readonly string[] = [
-  "The jar is sealed, and in it waits a wish folded by your own hand. Tonight one of the thirteen goes to the fire, unread, and becomes the first star in your sky.",
-  "One slip already rides the night sky. Tonight another joins it. Fold, flame, done.",
-  "Third night. Eleven slips folded on the sill, two stars in the dark. One tap, one flame, and the exchange goes on.",
-  "Four nights in, the ritual knows itself. Sit, breathe once, let it burn.",
-  "Five down, seven to go. The wishes still wait their turns, and one of them waits longer than the rest.",
-  "Halfway through the burn. Six wishes surrendered, six still folded, and the sky over your sill fills in a little each night.",
-  "Seven flames, seven stars, and the jar still has its secrets. What tonight's slip says, only you ever knew.",
-  "In the good way. Four slips stand between you and the one you keep.",
-  "Nine stars now. The window looks borrowed from a planetarium.",
-  "Ten wishes in the wind. Three left in the jar, and it feels lighter every night.",
-  "Eleven of twelve. Tomorrow night brings the last fire. The night after that brings the one you open.",
-  "Tonight brings the twelfth and final burn. When the smoke clears, one wish stays folded in the jar, and it has your name on it. Come back tomorrow night to open it.",
+  "Your jar is «sealed and waiting for you» to light your first wish.",
+  "«One night closer» to New Year’s.",
+  "Another wish is ready for the fire. Tonight makes «three».",
+  "By now you’re in the «flow». Sit, breathe once, let it burn.",
+  "«Five stars». For your night & your year ahead.",
+  "Happy Boxing Day! Keep up the «good work».",
+  "A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+  "Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+  "Nine stars already! Your window looks borrowed from a «planetarium».",
+  "Ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+  "11 nights already. On your way to your own celestial milestone. «Bravo».",
+  "Tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
 ];
 
-// The deck's with-name variants for nights 1–12. A null means the deck
-// gives no variant and the base body is used for both.
+// The deck's with-name variants for nights 1–12. A null means the line
+// has no name greeting and the base body is used for both.
 const nightlyNamedBodies: readonly (string | null)[] = [
-  "{first name}, the jar is sealed, and in it waits a wish folded by your own hand.",
-  "{first name}, one slip already rides the night sky.",
-  "{first name}, a wish is ready for the fire.",
-  "{first name}, by now the ritual knows itself. Sit, breathe once, let it burn.",
-  "{first name}, five down, seven to go.",
-  "{first name}, halfway through the burn.",
-  "{first name}, what tonight's slip says, only you ever knew.",
-  "{first name}, in the good way. Four slips stand between you and the one you keep.",
-  "{first name}, nine stars now. The window looks borrowed from a planetarium.",
-  "{first name}, ten wishes in the wind.",
-  "{first name}, eleven of twelve. Tomorrow night brings the last fire.",
-  "{first name}, tonight brings the twelfth and final burn. One wish stays folded when the smoke clears, and it has your name on it.",
+  "{first name}, your jar is «sealed and waiting for you» to light your first wish.",
+  "{first name}, «one night closer» to New Year’s.",
+  "{first name}, another wish is ready for the fire. Tonight makes «three».",
+  "{first name}, by now you’re in the «flow». Sit, breathe once, let it burn.",
+  // Night 5's approved line carries no name greeting — Allie's copy, kept
+  // as written; the base line serves both variants.
+  null,
+  "{first name} Happy Boxing Day! Keep up the «good work».",
+  "{first name}, A week under your belt. Over halfway there. Any way you look at it, look with «wonder».",
+  "{first name}, Welcome «to the week» when you’re either going to sort your entire life or meld to your couch. In a good way.",
+  "{first name}, nine stars already! Your window looks borrowed from a «planetarium».",
+  "{first name}, ten wishes in the wind. «Remember who you are» as you manifest who you’re going to be.",
+  "{first name}, 11 nights already. On your way to your own celestial milestone. «Bravo».",
+  "{first name}, tonight brings the «twelfth» and final burn. Next year, we’ll all use a fancy matchbox.",
 ];
 
 /** Nights 1–12, deck surface 7. Index 0 is night 1. */
@@ -76,33 +112,46 @@ export function nightlyEmail(night: number): NamedCopy {
   }
   const i = night - 1;
   const namedBody = nightlyNamedBodies[i];
+  const subject = nightlySubject(night);
+  const linkUrl = nightlyLinkUrls[i];
   return {
-    base: { subject: nightlySubjects[i], body: nightlyBodies[i] },
-    named: namedBody
-      ? { subject: nightlySubjects[i], body: namedBody }
-      : null,
+    base: { subject, body: nightlyBodies[i], linkUrl },
+    named: namedBody ? { subject, body: namedBody, linkUrl } : null,
   };
 }
 
-/** Night 13, deck surface 8. */
+/** Night 13, deck surface 8. Subject rides the uniform nightly rule. */
 export function revealEmail(): NamedCopy {
+  const revealBody =
+    "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has «all been worthwhile».";
   return {
     base: {
-      subject: "One wish is left. This one is yours to nurture.",
-      body: "Twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
+      subject: nightlySubject(13),
+      body: revealBody,
+      linkUrl: "https://www.youtube.com/watch?v=t365MuktYQs",
     },
     named: {
-      subject: "{first name}, one wish is left. This one is yours to nurture.",
-      body: "{first name}, twelve went into the fire, unread and out into the universe. Tonight, your thirteenth wish glows instead of burning. Come open the wish you'll keep close for 2027.",
+      // Subjects never carry the name (see pick in templates.ts) — the
+      // named variant changes the body only.
+      subject: nightlySubject(13),
+      body: `{first name}, ${revealBody}`,
+      linkUrl: "https://www.youtube.com/watch?v=t365MuktYQs",
     },
   };
 }
 
-/** Button labels, deck surfaces 7–8. */
-export const EMAIL_BUTTONS = {
-  nightly: "Set it alight",
-  reveal: "Open the last wish",
-} as const;
+/**
+ * Button copy, Allie's rule (Dec 21, superseding her earlier "Let's
+ * begin" for Night 1 and answering the open reveal question): every
+ * nightly button — nights 1 through 13, the reveal included — simply
+ * reads "Night N", matching the email's night number.
+ */
+export function nightlyButton(night: number): string {
+  if (night < 1 || night > 13) {
+    throw new Error(`nightlyButton: night ${night} out of range 1–13`);
+  }
+  return `Night ${night}`;
+}
 
 /**
  * Catch-up nudges, deck surface 6. The deck writes these as ritual-page
@@ -122,40 +171,72 @@ export function catchUpEmail(nightsBehind: number): string {
 
 /** Magic-link fallback, deck surface 11 + expired-key line from surface 12. */
 export const MAGIC_LINK_COPY = {
-  subject: "Your key to tonight's ritual",
+  // Allie's onboarding-email review (Dec 21): her subject, her period.
+  subject: "Your solstice ritual is ready for you.",
   prompt: "Where should we send your key?",
-  button: "Send my key",
-  sent: "A key is on its way. The link opens tonight's ritual.",
+  button: "Let’s goooo!",
+  sent: "Your first step is to write out your 13 wishes for the year.",
   expired: "That key went stale. Keys last 48 hours, and this one sat past its welcome.",
 } as const;
 
 /**
  * The beginning email, deck surface 7a: one email at the seal holding all
  * thirteen wishes exactly as she wrote them — the deck's single exception
- * to its "no wish content" rule (nightly emails keep the rule). Body
- * copy rides Riley's approved draft (art_lEmlw0iK) with the two flagged
- * timing edits the fold-time seal forces; the wish list itself is not
- * copy — it is the participant's own words, inserted by the template at
- * the deck's list row (the placeholder seam between opening and closing).
+ * to its "no wish content" rule (nightly emails keep the rule). Body copy
+ * rides Allie's Dec 21 onboarding-review rewrite, verbatim, in her two
+ * paragraphs (the break after "begin their journey soon." is hers; her
+ * fragments "For memories. For reference." are intentional); the wish
+ * list itself is not copy — it is the participant's own words, rendered
+ * one bullet per wish at the deck's list row (between her two opening
+ * paragraphs and the ritual paragraph).
  */
 export const BEGINNING_EMAIL_COPY = {
-  subject: "Your thirteen, to keep",
+  // Allie's onboarding-email review (Dec 21): her subject, verbatim.
+  subject: "Your thirteen wishes",
   greeting: "Hey,",
   namedGreeting: "{first name},",
+  // Allie's Dec 21 rewrite, verbatim, TWO paragraphs with the break
+  // exactly where she put it (after "begin their journey soon."). Her
+  // fragments ("For memories. For reference.") are intentional — kept.
+  // The wish list itself is not copy — it is the participant's own words,
+  // rendered one bullet per wish at the deck's list row (the seam between
+  // the two opening paragraphs and the ritual paragraph).
   opening:
-    "Your jar is sealed, and the first fire lights soon; your thirteen wishes begin their twelve nights then. Before any of that happens, here they all are, exactly as you wrote them, in the order you wrote them. This email is yours to keep.",
+    "Your jar is sealed! I’m so excited that you’re giving this a try. Your thirteen wishes begin their journey soon.\n\nBefore any of that happens, here they all are. For memories. For reference. For you, if you are like me, and have an ephemeral angel on one shoulder and a too-sentimental devil on the other. My devil won out and decided you might want to look back at your full list at some point.",
   closing:
-    "The ritual will never tell you which wish went to the fire, or when. On the last night, the app shows you the one wish that stayed folded. Until then, the whole picture lives here.",
-  lastLine:
-    "Check the list before the first flame. After that, the fire does the editing.",
+    "In the nights ahead, you’ll tap a wish in your jar and watch it travel out into the universe after a match sets it on fire. On the last night, you’ll receive your charge for the year ahead.",
+  // The post-seal edit invitation (Allie's Dec 21 review, approved
+  // verbatim): the one call to action this keepsake email carries, linked
+  // to the ritual's magic-link entry. Templates renders it below the wish
+  // list with "edit every wish" hyperlinked; the edit window closes when
+  // the Night 1 burn completes.
+  editLine:
+    "Want to change any of these? You can edit every wish right up until your first one burns tonight at 8.",
 } as const;
+
+/**
+ * The beginning email's edit invitation with the true first-fire moment,
+ * computed at render from the participant's stored timezone (Allie's
+ * "You can change this!" approval — the evergreen-date fix). Sealing
+ * before 8pm on the Night-1 date keeps her approved sentence verbatim
+ * ("tonight at 8"); after, the same shape carries "tomorrow at 8"; before
+ * the ritual begins, the spoken Night-1 date. A late joiner never reads
+ * a stale date. Templates renders it with "edit every wish" hyperlinked.
+ */
+export function beginningEditLine(now: Date, timeZone: string): string {
+  return BEGINNING_EMAIL_COPY.editLine.replace(
+    "tonight at 8",
+    firstFirePhrase(firstFireTiming(now, timeZone)),
+  );
+}
 
 /** Deck surface 14 — the footer every app email carries. */
 export const EMAIL_FOOTER = {
   senderName: "13 Wishes, a gift from Allie",
-  why: "You're getting this because Allie built you a solstice ritual. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
-  unsubscribe: "Stop the nightly emails",
-  credit: "Made by Olive Juice Digital",
+  // Allie's approved footer (Dec 21 Night-1 review, verbatim — "definitely"
+  // is hers): retires PR #94's "did not ask for" / "You can also opt out."
+  why: "You’re getting this because Allie built you a solstice ritual that you definitely didn’t ask for. You can reply with a hello, questions, feedback... whatever strikes your fancy!",
+  unsubscribe: "Or you can opt out. No hard feelings.",
 } as const;
 
 /** Fill the deck's {first name} placeholder; no name means the base copy. */

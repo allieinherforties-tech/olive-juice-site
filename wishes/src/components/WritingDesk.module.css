@@ -4,6 +4,10 @@
   align-items: center;
   gap: 1.2rem;
   width: min(92vw, 34rem);
+  /* Auto inline margins center the fixed-width column in any parent —
+   * flex-column (the walkthrough page) and block (the app shell) alike —
+   * instead of sitting at flex-start (Allie's Dec 20 feedback). */
+  margin-inline: auto;
   padding: clamp(16px, 4vw, 40px);
   text-align: center;
 }
@@ -89,6 +93,15 @@
   font-size: 0.8rem;
   color: var(--moon);
   margin: 0;
+}
+
+/* The post-Night-1 read-only slip (ReviewDesk): her words as folded,
+ * rendered as text — no input affordance anywhere. */
+.readOnlySlip {
+  margin: 0;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
 }
 
 .confirmation {
