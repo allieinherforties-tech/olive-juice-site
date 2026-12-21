@@ -40,7 +40,9 @@ export const SAMPLE_WISHES: readonly string[] = [
   "I am resting without guilt when rest is what I need.",
   "I am ready for luck that shows up early and stays late.",
   "I am happiest at a table full of people I love.",
-  "I am already enough, and still becoming.",
+  // Keeper swapped Dec 21 (reveal-surface review, Allie): the kept wish the
+  // violet-ink keepsake typesets on the reveal screen.
+  "I am joyful, even when I am tired.",
 ];
 
 /** Every screen the walkthrough can jump to, in tour order. */

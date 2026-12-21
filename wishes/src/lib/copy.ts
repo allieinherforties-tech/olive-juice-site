@@ -144,8 +144,15 @@ export const REVEAL = {
   // above the violet-ink headline, which stays per her Dec 20 decision.
   greeting: "Happy New Year!",
   headline: "This one's yours.",
+  // Allie's Dec 21 revision (reveal-surface review): the surrendered
+  // sentence restored with "Although ... be diligent with this one", the
+  // closing lines softened to "hard to comprehend", and a HARD line break
+  // after 'far away.' — her explicit override of the natural-wrap
+  // convention; the break renders via white-space: pre-line (see
+  // RevealScreen.module.css). Copy Deck cell pending update — flagged in
+  // the fixture notes.
   invitation:
-    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away. The difference taking action will make in your life is more than can be comprehended. Which is also true of inaction.",
+    "This is the wish that you’re responsible for this year. Keep it close, even when it feels far away.\nAlthough you’ve surrendered much of your wish list to the universe, be diligent with this one. The difference taking action will make in your life is hard to comprehend. Which is also true of inaction.",
   saveAsImage: "Save it as an image",
   emailMeACopy: "Email me a copy",
   emailConfirmation: "Sent. Check your inbox.",

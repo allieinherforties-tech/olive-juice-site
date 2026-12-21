@@ -2,6 +2,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Auto inline margins center the fixed-width column in any parent —
+   * flex-column (the walkthrough page) and block (the app shell) alike —
+   * instead of sitting at flex-start (Allie's Dec 21 feedback; same
+   * parent-layout drift PR #88 fixed on the desk). */
+  margin-inline: auto;
   gap: 1.2rem;
   /* border-box: the padding must sit inside min(92vw, 34rem), or a 390px
      viewport scrolls sideways by the padding's width (content-box did). */
@@ -34,6 +39,11 @@
 .invitation {
   color: var(--moon);
   margin: 0;
+  /* Allie's Dec 21 revision: the invitation carries a hard break after
+   * 'far away.' that must show at every width — pre-line honors the \n
+   * in the copy string (the confirmation line has none, so it is
+   * unaffected). */
+  white-space: pre-line;
 }
 
 .keepsake {
