@@ -70,6 +70,7 @@ export default function ReviewDesk({
   wishes,
   editable,
   saveFailed,
+  calendarToken,
   onSave,
   onBack,
   initialView = { kind: "list" },
@@ -80,6 +81,9 @@ export default function ReviewDesk({
   editable: boolean;
   /** The last save failed (network or 5xx): surfaced, never swallowed. */
   saveFailed?: boolean;
+  /** The participant's calendar token (OD-9), passed through to the
+   *  sealed screens' download pair — null keeps the session-cookie href. */
+  calendarToken?: string | null;
   onSave: (wishes: string[]) => void;
   onBack: () => void;
   /** The walkthrough pins views; the ritual lands on the full list. */
@@ -206,7 +210,7 @@ export default function ReviewDesk({
       {/* The optional calendar add (Allie's approved upgrade): the same
           download pair the jar screens show, here beside the review's own
           back control — optional by construction, no state change. */}
-      <CalendarAdd />
+      <CalendarAdd token={calendarToken ?? null} />
     </main>
   );
 }

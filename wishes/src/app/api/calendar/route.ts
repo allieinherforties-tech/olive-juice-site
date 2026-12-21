@@ -3,6 +3,7 @@ import { PostgresWishStore } from "@/lib/db/postgres-store";
 import { verifyCalendarToken } from "@/lib/email/tokens";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 import { buildRitualIcs, ICS_FILENAME } from "@/lib/calendar";
+import { calendarFallbackHtml } from "@/lib/calendarFallback";
 
 /**
  * The optional calendar add's download (Allie's approved upgrade):
@@ -14,13 +15,27 @@ import { buildRitualIcs, ICS_FILENAME } from "@/lib/calendar";
  * expires and never consumes: the download is re-offered for the
  * ritual's whole life, and a Dec 30 calendar click must still land.
  * Anything invalid — malformed, tampered, wrong namespace — is 404,
- * the same screen the deep links fall back to, with no oracle about
- * which part failed.
+ * the same screen the deep links fall back to (surface 11, rendered
+ * server-side into a minimal shell), with no oracle about which part
+ * failed.
  *
  * Prod-safety guards ride with the other API routes: without a
  * DATABASE_URL the route 500s exactly like unsubscribe; there is no
  * send path here, so SENDING_ENABLED has nothing to gate.
  */
+
+/**
+ * The deep links' fallback screen (surface 11) as a standalone HTML
+ * response. The route cannot redirect to /ritual — the download
+ * attribute means the browser treats any redirect as the file — so the
+ * screen renders here, in the app's own dark-sky palette.
+ */
+function fallbackResponse(): NextResponse {
+  return new NextResponse(calendarFallbackHtml(), {
+    status: 404,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+}
 
 export async function GET(request: Request): Promise<NextResponse> {
   // Two keys to the same door: the session cookie (the jar screens'
@@ -43,7 +58,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       ? { participantId: session.participantId }
       : null;
   if (!claims) {
-    return NextResponse.json({ error: "invalid token" }, { status: 404 });
+    return fallbackResponse();
   }
 
   const databaseUrl = process.env.DATABASE_URL;
@@ -60,7 +75,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   try {
     const participant = await store.getParticipant(claims.participantId);
     if (!participant) {
-      return NextResponse.json({ error: "invalid token" }, { status: 404 });
+      return fallbackResponse();
     }
   } finally {
     await store.close();

@@ -68,8 +68,15 @@ interface SessionBurns {
  */
 export default function RitualApp({
   previewEnabled,
+  calendarToken = null,
 }: {
   previewEnabled: boolean;
+  /** The participant's calendar token (OD-9), minted server-side by
+   *  app/page.tsx from the session cookie — the sealed screens' download
+   *  links carry it so a cookie-less in-app webview still lands. Null
+   *  (tests, the walkthrough) keeps the session-cookie href, whose
+   *  failures land on the route's friendly fallback. */
+  calendarToken?: string | null;
 }) {
   // Server-backed persistence (D3): wishes live behind the authenticated
   // WishStore; a 401 load lands on the welcome/fallback flow.
@@ -367,6 +374,7 @@ export default function RitualApp({
           wishes={state.wishes.map((w) => w.content)}
           editable={editWindowOpenNow}
           saveFailed={saveFailed}
+          calendarToken={calendarToken}
           onSave={(wishes) => {
             update({
               ...state,
@@ -584,7 +592,7 @@ export default function RitualApp({
                 quiet-control pattern, never automatic, no state change.
                 It rides the same hold rule: the post-burn beat above
                 keeps its silence. */}
-            <CalendarAdd />
+            <CalendarAdd token={calendarToken ?? ""} />
             {/* The send-to-a-friend invite (work order OD-8): the same
                 quiet-control pattern, closed until tapped — a form behind
                 its button, never an automatic send. Rides the same hold
