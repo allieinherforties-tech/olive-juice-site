@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import WalkthroughChrome from "@/components/walkthrough/WalkthroughChrome";
+import WalkthroughIndex from "@/app/walkthrough/page";
 
 // Allie, Dec 21: "this should never be live for users" — the staging
 // banner ("Staging walkthrough … nothing here is real") rendered in the
@@ -29,5 +30,23 @@ describe("walkthrough chrome (claim-free footer, Allie Dec 21)", () => {
     expect(chrome.childElementCount).toBe(1);
     const back = screen.getByRole("link", { name: "← Walkthrough index" });
     expect(back.getAttribute("href")).toBe("/walkthrough");
+  });
+
+  it("renders no staging claim on the index page", () => {
+    // The index is the one walkthrough surface outside the shared
+    // chrome; it carried its own "Staging only — this page does not
+    // exist in production." line until the same Dec 21 removal.
+    const previous = process.env.BURN_PREVIEW;
+    process.env.BURN_PREVIEW = "1";
+    try {
+      render(<WalkthroughIndex />);
+      expect(screen.queryByText(/staging only/i)).toBeNull();
+      expect(screen.queryByText(/does not exist in production/i)).toBeNull();
+      // The index itself stays usable: stage links still render.
+      expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
+    } finally {
+      if (previous === undefined) delete process.env.BURN_PREVIEW;
+      else process.env.BURN_PREVIEW = previous;
+    }
   });
 });

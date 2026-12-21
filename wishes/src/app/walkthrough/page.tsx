@@ -23,8 +23,7 @@ export default function WalkthroughIndex() {
     <main className="welcome">
       <h1 className="headline">Walkthrough</h1>
       <p className="explanation">
-        Staging only — this page does not exist in production. Each link
-        renders a screen of the ritual with a synthetic preview
+        Each link renders a screen of the ritual with a synthetic preview
         participant; submitting, saving, or burning here changes nothing.
       </p>
       <ol className="remaining" style={{ textAlign: "left", maxWidth: "34rem" }}>
