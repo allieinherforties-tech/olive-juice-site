@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { decryptWishContent, encryptWishContent } from "./encryption";
 import type {
+  DeletionAudit,
   ParticipantRecord,
   SendLogRecord,
   WishRecord,
@@ -297,10 +298,20 @@ export class PostgresWishStore implements WishStore {
     return (result.rowCount ?? 0) > 0;
   }
 
-  async deleteParticipant(id: string): Promise<boolean> {
+  async deleteParticipant(id: string, audit?: DeletionAudit): Promise<boolean> {
     const client = await this.pool.connect();
     try {
       await client.query("begin");
+      // OD-7 D4: the audit record rides the SAME transaction — no commit
+      // exists in which a jar vanished unrecorded. The table has no FK to
+      // participants (migration 0011), so the cascade that removes the
+      // jar never removes the record of it.
+      if (audit) {
+        await client.query(
+          "insert into deletion_audit (participant_id, session_participant_id, host) values ($1, $2, $3)",
+          [id, audit.sessionParticipantId, audit.host],
+        );
+      }
       // wishes, ritual_state, and send_log cascade from participants, so
       // one delete removes every trace in one transaction.
       const result = await client.query(

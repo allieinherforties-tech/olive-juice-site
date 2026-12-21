@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import RitualApp from "@/components/RitualApp";
 import type { RitualState } from "@/lib/ritual";
 import { BURN_ORDER } from "@/lib/ritual";
-import { CATCH_UP, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine, severalMissedLine } from "@/lib/copy";
+import { CATCH_UP, DELETE_FLOW, ERRORS, MAGIC_LINK, NIGHTLY, SIGNUP, remainingLine, severalMissedLine } from "@/lib/copy";
 import { CATCH_UP_SEQUENCE } from "@/lib/burnMachine";
 
 // The k-loop's beat advance: the landing beat's clock plus a tick of headroom.
@@ -555,11 +555,52 @@ describe("RitualApp burn preview gate", () => {
     window.localStorage.removeItem("wishes.nightAnchor");
   });
 
-  it("Start fresh deletes the account through the one-tap deletion and reloads", async () => {
+  it("Start fresh is two-step: the first tap names the cost and sends nothing", async () => {
     const user = userEvent.setup();
     stubStore(sealedState());
     render(<RitualApp previewEnabled={true} />);
     await screen.findByRole("button", { name: "Step to a later night" });
+    await user.click(screen.getByRole("button", { name: /Start fresh/ }));
+
+    // The cost is on screen before any confirm is possible — verbatim,
+    // and the confirm button's visible label is the cost-accepting copy
+    // (its accessible name stays the Start-fresh aria-label).
+    expect(screen.getByText(DELETE_FLOW.confirmation)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Start fresh/ }).textContent,
+    ).toBe(DELETE_FLOW.confirmButton);
+    // No network: the DELETE waits for the second tap.
+    expect(
+      vi.mocked(window.fetch).mock.calls.some(
+        ([, init]) => init?.method === "DELETE",
+      ),
+    ).toBe(false);
+  });
+
+  it("cancelling Start fresh leaves the jar and the state untouched", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    await screen.findByRole("button", { name: "Step to a later night" });
+    await user.click(screen.getByRole("button", { name: /Start fresh/ }));
+    await user.click(screen.getByRole("button", { name: DELETE_FLOW.cancelButton }));
+
+    expect(screen.queryByText(DELETE_FLOW.confirmation)).toBeNull();
+    expect(
+      vi.mocked(window.fetch).mock.calls.some(
+        ([, init]) => init?.method === "DELETE",
+      ),
+    ).toBe(false);
+    // The machine is still live — a fresh arm can still fire.
+    expect(screen.getByRole("button", { name: /Start fresh/ })).toBeTruthy();
+  });
+
+  it("the confirm tap fires the one-tap deletion and reloads", async () => {
+    const user = userEvent.setup();
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={true} />);
+    await screen.findByRole("button", { name: "Step to a later night" });
+    await user.click(screen.getByRole("button", { name: /Start fresh/ }));
     await user.click(screen.getByRole("button", { name: /Start fresh/ }));
     await waitFor(() =>
       expect(vi.mocked(window.fetch).mock.calls.at(-1)?.[0]).toBe("/api/ritual"),

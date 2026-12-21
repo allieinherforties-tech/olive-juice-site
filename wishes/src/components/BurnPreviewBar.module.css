@@ -43,3 +43,22 @@
   border-color: var(--moon);
   color: var(--moon);
 }
+
+/* OD-7 D2: the armed confirm state. The bar grows into a small card so
+   the cost-naming copy can wrap; still tooling, not ritual. */
+.armed {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(24rem, calc(100vw - 2rem));
+  border-radius: 1.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.confirmText {
+  color: var(--moon);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: normal;
+  text-align: center;
+  flex-basis: 100%;
+}
