@@ -190,6 +190,13 @@ export const MAGIC_LINK = {
   firstStep:
     "First step is to write out your wishes. The link works for 48 hours.",
   goBack: "Wrong address? Go back.",
+  // Allie's fallback support line, approved verbatim Dec 21. She chose to
+  // publish her email but NOT her phone number on this publicly reachable
+  // screen — 'whoever has this experience will have my #' — so the text
+  // invitation stays plain words, never a link.
+  supportLead: "Something still wrong? Write to Allie: ",
+  supportEmail: "allie@olivejuice.digital",
+  supportTail: " or, better yet, shoot her a text!",
   // Deck row 'Sent button' (added Dec 20 copy pass): the deck's rule
   // removes this control wherever it cannot click through to the
   // participant's own Writing Desk — before redemption it never can, so

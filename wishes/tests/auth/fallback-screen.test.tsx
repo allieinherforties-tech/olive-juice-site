@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import FallbackScreen from "@/components/FallbackScreen";
+import FallbackScreen, { supportLineText } from "@/components/FallbackScreen";
 import { ERRORS, MAGIC_LINK } from "@/lib/copy";
 
 /**
@@ -55,6 +55,43 @@ describe("magic-link fallback screen", () => {
     expect(
       screen.getByRole("heading", { name: MAGIC_LINK.stalePrompt }),
     ).toBeTruthy();
+  });
+
+  it("renders the support line once in both states — no phone, no sms:", async () => {
+    // Regression guard for Allie's Dec 21 no-number decision: the email is
+    // the only link; no phone number or sms: URI may ever reach this DOM.
+    for (const stale of [false, true]) {
+      const { container, unmount } = render(<FallbackScreen staleKey={stale} />);
+      const lines = Array.from(container.querySelectorAll("p")).filter(
+        (node) => node.textContent === supportLineText(),
+      );
+      expect(lines).toHaveLength(1);
+      expect(lines[0].className).toMatch(/supportLine/);
+      expect(container.querySelector('a[href^="mailto:"]')).toHaveProperty(
+        "textContent",
+        MAGIC_LINK.supportEmail,
+      );
+      expect(container.innerHTML).not.toContain("sms:");
+      expect(container.innerHTML).not.toContain("tel:");
+      expect(container.textContent).not.toMatch(/\+?\d[\d().\s-]{8,}/);
+      unmount();
+    }
+    // The sent state keeps the line too — it sits below the confirmation
+    // block, reachable from every state of the screen.
+    fetchMock.mockResolvedValue({ ok: true, status: 200 });
+    const user = userEvent.setup();
+    render(<FallbackScreen />);
+    await user.type(screen.getByLabelText(/email/i), "friend@example.com");
+    await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
+    await waitFor(() => {
+      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+    });
+    const sentLines = Array.from(
+      document.querySelectorAll("p[class*=supportLine]"),
+    );
+    expect(sentLines).toHaveLength(1);
+    expect(document.body.innerHTML).not.toContain("sms:");
+    expect(document.body.innerHTML).not.toContain("tel:");
   });
 
   it("returns to the form from the confirmation via 'Go back'", async () => {
