@@ -5,6 +5,7 @@ import type {
   WishRecord,
   WishStore,
 } from "@/lib/db/store";
+import { FRIEND_INVITE_CAP } from "@/lib/db/store";
 
 /**
  * In-memory WishStore for email-engine tests. The Postgres implementation
@@ -182,6 +183,25 @@ export class FakeWishStore implements WishStore {
 
   async deleteParticipant(): Promise<boolean> {
     throw new Error("deleteParticipant is not part of email-engine tests");
+  }
+
+  /** Same cap semantics as Postgres: the count gates the write. */
+  friendInvites: Array<{ participantId: string; friendEmail: string }> = [];
+
+  async recordFriendInvite(
+    participantId: string,
+    friendEmail: string,
+    sentAt: Date,
+  ): Promise<{ allowed: boolean }> {
+    // The timestamp is part of the seam; the fake's ledger tracks only
+    // what the cap needs (the count per participant).
+    void sentAt;
+    const count = this.friendInvites.filter(
+      (i) => i.participantId === participantId,
+    ).length;
+    if (count >= FRIEND_INVITE_CAP) return { allowed: false };
+    this.friendInvites.push({ participantId, friendEmail });
+    return { allowed: true };
   }
 
   ritualMeta = new Map<

@@ -757,3 +757,137 @@ describe("the optional calendar add (Allie's approved upgrade)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("the send-to-a-friend invite (work order OD-8)", () => {
+  it("rides the sealed jar screens beside the other quiet controls — never automatic", async () => {
+    stubStore(sealedState());
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Back to the jar" }));
+    expect(
+      await screen.findByRole("button", { name: "Send this to a friend" }),
+    ).toBeTruthy();
+    // Closed until tapped: no form fields in the quiet state.
+    expect(
+      screen.queryByRole("button", { name: "Send the invite" }),
+    ).toBeNull();
+  });
+
+  it("is absent before the seal — a writing jar carries no invite", async () => {
+    // An unsealed jar (fewer than thirteen wishes) lands on the Writing
+    // Desk; nothing on that surface invites anyone.
+    stubStore({
+      ...sealedState(),
+      sealedAt: null,
+      wishes: sealedState().wishes.slice(0, 2).map((w) => ({
+        ...w,
+        status: "writing" as const,
+      })),
+    });
+    render(<RitualApp previewEnabled={false} />);
+    // The Writing Desk lands on the stepper (one slip at a time).
+    expect(await screen.findByPlaceholderText("I am ...")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Send this to a friend" }),
+    ).toBeNull();
+  });
+
+  it("opens the form, posts to /api/invite, and confirms without follow-up copy", async () => {
+    const user = userEvent.setup();
+    const post = vi.fn(async (url: string) => {
+      expect(url).toContain("/api/invite");
+      return Response.json({ sent: true }, { status: 200 });
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("/api/invite")
+          ? post(url)
+          : Response.json({ state: sealedState() }, { status: 200 }),
+      ),
+    );
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Send this to a friend" }),
+    );
+    await user.type(
+      screen.getByLabelText("Friend's email"),
+      "friend@example.com",
+    );
+    await user.type(
+      screen.getByLabelText("A note from you (optional)"),
+      "Thinking of you",
+    );
+    await user.click(screen.getByRole("button", { name: "Send the invite" }));
+
+    // The confirmation promises one email and no more.
+    expect(
+      await screen.findByText(
+        "Sent. One email, no follow-ups — what they do next is up to them.",
+      ),
+    ).toBeTruthy();
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("surfaces the cap (429) inline without pretending the send happened", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("/api/invite")
+          ? Response.json({ error: "invite limit reached" }, { status: 429 })
+          : Response.json({ state: sealedState() }, { status: 200 }),
+      ),
+    );
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Send this to a friend" }),
+    );
+    await user.type(
+      screen.getByLabelText("Friend's email"),
+      "friend@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: "Send the invite" }));
+    expect(
+      await screen.findByText("That's the last of this jar's five invites."),
+    ).toBeTruthy();
+  });
+
+  it("surfaces a 5xx/network failure inline — surfaced, never swallowed", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("/api/invite")
+          ? Response.json({ error: "boom" }, { status: 500 })
+          : Response.json({ state: sealedState() }, { status: 200 }),
+      ),
+    );
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText("Your thirteen wishes.");
+    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Send this to a friend" }),
+    );
+    await user.type(
+      screen.getByLabelText("Friend's email"),
+      "friend@example.com",
+    );
+    await user.click(screen.getByRole("button", { name: "Send the invite" }));
+    expect(
+      await screen.findByText(
+        "The invite didn't send. Nothing is lost — try again in a minute.",
+      ),
+    ).toBeTruthy();
+  });
+});

@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { decryptWishContent, encryptWishContent } from "./encryption";
+import { FRIEND_INVITE_CAP } from "./store";
 import type {
   DeletionAudit,
   ParticipantRecord,
@@ -381,6 +382,27 @@ export class PostgresWishStore implements WishStore {
         meta.beginningEmailSentAt ?? null,
       ],
     );
+  }
+
+  async recordFriendInvite(
+    participantId: string,
+    friendEmail: string,
+    sentAt: Date,
+  ): Promise<{ allowed: boolean }> {
+    // The cap lives in the INSERT, not around it: count and write race
+    // only against themselves here, so a burst of concurrent requests
+    // can never push a participant past FRIEND_INVITE_CAP — one row per
+    // invite that actually went out.
+    const result = await this.pool.query(
+      `insert into friend_invites (participant_id, friend_email, sent_at)
+       select $1, $2, $3
+       where (
+         select count(*) from friend_invites
+         where participant_id = $1
+       ) < $4`,
+      [participantId, friendEmail, sentAt, FRIEND_INVITE_CAP],
+    );
+    return { allowed: (result.rowCount ?? 0) > 0 };
   }
 }
 

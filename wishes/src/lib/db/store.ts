@@ -34,6 +34,13 @@ export interface SendLogRecord {
   status: "sent" | "failed" | "skipped" | "unsubscribed";
 }
 
+/**
+ * The friend-invite cap (work order OD-8): the most invites one
+ * participant can send, for the jar's lifetime. Enforced server-side by
+ * the store's insert, never by the route alone.
+ */
+export const FRIEND_INVITE_CAP = 5;
+
 export interface WishStore {
   /** Create or update the participant row keyed by the auth id. */
   upsertParticipant(participant: {
@@ -152,6 +159,19 @@ export interface WishStore {
       beginningEmailSentAt?: string | null;
     },
   ): Promise<void>;
+
+  /**
+   * Record one friend invite (work order OD-8) — atomically against the
+   * lifetime cap: resolves "allowed" only when the write landed under
+   * FRIEND_INVITE_CAP, "capped" when the participant is already at the
+   * cap (nothing is written). The count is the ledger — one row per
+   * invite actually sent; the address feeds no sweep and no follow-up.
+   */
+  recordFriendInvite(
+    participantId: string,
+    friendEmail: string,
+    sentAt: Date,
+  ): Promise<{ allowed: boolean }>;
 }
 
 /** The SENDING_ENABLED gate (spec invariant): defaults false. Nothing sends while it is false. */

@@ -239,6 +239,26 @@ export const EMAIL_FOOTER = {
   unsubscribe: "Or you can opt out. No hard feelings.",
 } as const;
 
+/**
+ * The send-to-a-friend invite email (work order OD-8). New surface, NOT a
+ * Copy Deck row — flagged in the PR for Allie's copyedit, like every
+ * flagged constant. One-shot by design: no reminders, no follow-ups, no
+ * sweep — so no unsubscribe control either (there is nothing to
+ * unsubscribe from; the work order's criterion 4). The {note} slot is
+ * filled only when the participant wrote one; the rendered body must
+ * never carry wish content — the types below admit none.
+ *
+ * The «»-wrapped phrase is the house convention for the body's one link —
+ * here the plain site URL, the only URL the email may carry.
+ */
+export const FRIEND_INVITE_COPY = {
+  subject: "A little ritual for your new year",
+  bodyWithoutNote:
+    "Someone you know is doing a little ritual for the turn of the year: writing thirteen wishes, burning twelve of them one by one, and keeping the thirteenth close. You can read about it «and try it yourself» here:",
+  bodyWithNote:
+    "{note}\n\nP.S. That «ritual» is a public one — you can try it yourself here:",
+} as const;
+
 /** Fill the deck's {first name} placeholder; no name means the base copy. */
 export function personalize(copy: EmailCopy, firstName: string | null): string {
   if (!firstName) return copy.body;

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
 import CalendarAdd from "@/components/CalendarAdd";
+import FriendInvite from "@/components/FriendInvite";
 import RevealScreen from "@/components/RevealScreen";
 import ReviewDesk from "@/components/ReviewDesk";
 import WelcomeScreen from "@/components/WelcomeScreen";
@@ -584,6 +585,11 @@ export default function RitualApp({
                 It rides the same hold rule: the post-burn beat above
                 keeps its silence. */}
             <CalendarAdd />
+            {/* The send-to-a-friend invite (work order OD-8): the same
+                quiet-control pattern, closed until tapped — a form behind
+                its button, never an automatic send. Rides the same hold
+                rule as the other sealed-screen controls. */}
+            <FriendInvite />
           </>
         ) : null}
       </WindowsillScene>
