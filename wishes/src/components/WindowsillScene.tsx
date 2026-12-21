@@ -172,7 +172,7 @@ export default function WindowsillScene({
   children,
 }: WindowsillSceneProps) {
   return (
-    <div className={styles.scene}>
+    <div className={styles.scene} data-burn-scene="">
       <div
         className={styles.window}
         role="img"
@@ -260,6 +260,7 @@ export default function WindowsillScene({
           className={`${styles.jar} ${settling ? styles.jarSettling : ""} ${
             canTapWish && onTapWish ? styles.jarArmed : ""
           }`}
+          data-burn-jar=""
           // Option B: when the jar is armed, its slip buttons ARE the
           // assistive-tech path — the jar must stay reachable. Unarmed
           // (sealed, reveal, catch-up hold), the pile is decoration again.
