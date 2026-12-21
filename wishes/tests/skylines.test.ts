@@ -12,7 +12,8 @@ import { SKYLINES, resolveSkyline } from "@/lib/skyline";
  */
 
 /** Every catalog id that must carry a landmark view (the eleven OD-3 rows
- *  plus the Catskills and San Francisco views Allie added Dec 19). */
+ *  plus the Catskills and San Francisco views Allie added Dec 19, and the
+ *  Cincinnati, Pittsburgh and Huntsville views Allie added Dec 21). */
 const LANDMARK_CATALOG_IDS = [
   "us-new-york",
   "us-new-york-brooklyn",
@@ -27,6 +28,9 @@ const LANDMARK_CATALOG_IDS = [
   "us-wayland",
   "us-catskills",
   "us-san-francisco",
+  "us-cincinnati",
+  "us-pittsburgh",
+  "us-huntsville",
 ] as const;
 
 /** The bar city: the one real resolved key that keeps the plain-bar
@@ -35,7 +39,7 @@ const LANDMARK_CATALOG_IDS = [
 const BAR_CATALOG_IDS = ["us-chicago"] as const;
 
 describe("landmark registry", () => {
-  it("registers all thirteen landmark views", () => {
+  it("registers all sixteen landmark views", () => {
     for (const id of LANDMARK_CATALOG_IDS) {
       const landmarks = landmarksFor(id);
       expect(landmarks, `missing landmark file for ${id}`).toBeDefined();
@@ -97,7 +101,7 @@ describe("landmark registry", () => {
 });
 
 describe("skyline catalog integration", () => {
-  it("wires the thirteen landmark views into catalog rows", () => {
+  it("wires the sixteen landmark views into catalog rows", () => {
     for (const id of LANDMARK_CATALOG_IDS) {
       const row = SKYLINES.find((s) => s.id === id);
       expect(row, `catalog row missing for ${id}`).toBeDefined();

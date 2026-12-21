@@ -12,6 +12,9 @@ import { SARASOTA } from "./sarasota";
 import { WAYLAND } from "./wayland";
 import { CATSKILLS } from "./catskills";
 import { SAN_FRANCISCO } from "./san-francisco";
+import { CINCINNATI } from "./cincinnati";
+import { PITTSBURGH } from "./pittsburgh";
+import { HUNTSVILLE } from "./huntsville";
 
 export type { Landmarks, LandmarkPath } from "./types";
 export { LANDMARK_VIEWBOX } from "./types";
@@ -35,6 +38,9 @@ export const LANDMARKS: Record<string, Landmarks> = {
   "us-wayland": WAYLAND,
   "us-catskills": CATSKILLS,
   "us-san-francisco": SAN_FRANCISCO,
+  "us-cincinnati": CINCINNATI,
+  "us-pittsburgh": PITTSBURGH,
+  "us-huntsville": HUNTSVILLE,
 };
 
 export function landmarksFor(cityKey: string): Landmarks | undefined {
