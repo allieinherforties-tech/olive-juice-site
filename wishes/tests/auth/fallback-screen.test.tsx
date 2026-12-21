@@ -57,7 +57,7 @@ describe("magic-link fallback screen", () => {
     ).toBeTruthy();
   });
 
-  it("renders the support line once in both states — no phone, no sms:", () => {
+  it("renders the support line once in both states — no phone, no sms:", async () => {
     // Regression guard for Allie's Dec 21 no-number decision: the email is
     // the only link; no phone number or sms: URI may ever reach this DOM.
     for (const stale of [false, true]) {
@@ -76,6 +76,22 @@ describe("magic-link fallback screen", () => {
       expect(container.textContent).not.toMatch(/\+?\d[\d().\s-]{8,}/);
       unmount();
     }
+    // The sent state keeps the line too — it sits below the confirmation
+    // block, reachable from every state of the screen.
+    fetchMock.mockResolvedValue({ ok: true, status: 200 });
+    const user = userEvent.setup();
+    render(<FallbackScreen />);
+    await user.type(screen.getByLabelText(/email/i), "friend@example.com");
+    await user.click(screen.getByRole("button", { name: MAGIC_LINK.button }));
+    await waitFor(() => {
+      expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+    });
+    const sentLines = Array.from(
+      document.querySelectorAll("p[class*=supportLine]"),
+    );
+    expect(sentLines).toHaveLength(1);
+    expect(document.body.innerHTML).not.toContain("sms:");
+    expect(document.body.innerHTML).not.toContain("tel:");
   });
 
   it("returns to the form from the confirmation via 'Go back'", async () => {
