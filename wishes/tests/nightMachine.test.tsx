@@ -88,7 +88,11 @@ describe("the two-step Start fresh (OD-7 D2)", () => {
     renderMachine();
     await userEvent.click(startFreshButton());
     const bar = screen.getByRole("group", { name: "Night machine controls" });
-    fireEvent.blur(bar, { relatedTarget: screen.getByRole("button", { name: "Back to the real night" }) });
+    // The cancel button is inside the machine — focus moving there is
+    // not a blur OUT, and the cost copy stays up.
+    fireEvent.blur(bar, {
+      relatedTarget: screen.getByRole("button", { name: DELETE_FLOW.cancelButton }),
+    });
     expect(screen.getByRole("note")).toBeTruthy();
   });
 

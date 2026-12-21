@@ -60,33 +60,46 @@ export default function NightMachine({
         if (leaving) disarm();
       }}
     >
-      <button
-        type="button"
-        className={styles.button}
-        onClick={() => onStep(-1)}
-        aria-label="Step to an earlier night"
-      >
-        −
-      </button>
+      {/*
+        While armed the machine strips to the decision: label, cost,
+        confirm, cancel. The stepping controls would only be noise — and
+        the entry button keeps its DOM node (see the keyed children below).
+      */}
+      {!armed && (
+        <>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => onStep(-1)}
+            aria-label="Step to an earlier night"
+          >
+            −
+          </button>
+        </>
+      )}
       <span className={styles.label}>
         Night {night} of 13 · {folded} folded · {stars} {stars === 1 ? "star" : "stars"}
       </span>
-      <button
-        type="button"
-        className={styles.button}
-        onClick={() => onStep(1)}
-        aria-label="Step to a later night"
-      >
-        +
-      </button>
-      <button
-        type="button"
-        className={styles.reset}
-        onClick={onNow}
-        aria-label="Back to the real night"
-      >
-        now
-      </button>
+      {!armed && (
+        <>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => onStep(1)}
+            aria-label="Step to a later night"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className={styles.reset}
+            onClick={onNow}
+            aria-label="Back to the real night"
+          >
+            now
+          </button>
+        </>
+      )}
       {[
         // Keyed so the entry button survives arming as the SAME DOM node —
         // arming must not unmount the focused element (its blur would
