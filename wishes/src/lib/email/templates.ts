@@ -1,6 +1,7 @@
 import {
   BEGINNING_EMAIL_COPY,
   EMAIL_FOOTER,
+  FRIEND_INVITE_COPY,
   MAGIC_LINK_COPY,
   type EmailCopy,
   type NamedCopy,
@@ -37,9 +38,14 @@ export interface TemplateLinks {
 
 function renderHtml(opts: {
   body: string;
-  buttonLabel: string;
-  buttonUrl: string;
-  unsubscribeUrl: string;
+  /** Null renders no button at all — the friend invite (OD-8) has none. */
+  button: { label: string; url: string } | null;
+  /**
+   * Null renders the footer WITHOUT the unsubscribe link — the one-shot
+   * friend invite (OD-8) carries no token-bearing URL of any kind, and
+   * there are no ongoing sends to opt out of.
+   */
+  unsubscribeUrl: string | null;
   /** Href for the body's «»-wrapped phrase; null/undefined links nothing. */
   linkUrl?: string | null;
 }): string {
@@ -50,7 +56,7 @@ function renderHtml(opts: {
       escapeHtml(opts.body).replace(/\n/g, "<br />"),
       opts.linkUrl ?? null,
     ),
-    button: { label: opts.buttonLabel, url: opts.buttonUrl },
+    button: opts.button,
     unsubscribeUrl: opts.unsubscribeUrl,
   });
 }
@@ -109,13 +115,22 @@ function linkifyPlainText(body: string, linkUrl: string | null): string {
 function renderLayout(opts: {
   bodyHtml: string;
   button: { label: string; url: string } | null;
-  unsubscribeUrl: string;
+  /** Null omits the footer's unsubscribe link (the OD-8 one-shot invite). */
+  unsubscribeUrl: string | null;
 }): string {
   const buttonRow = opts.button
     ? `          <tr><td style="padding-top:24px;" align="center">
             <a href="${opts.button.url}" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">${escapeHtml(opts.button.label)}</a>
           </td></tr>
 `
+    : "";
+  // The unsubscribe row rides only when an unsubscribe URL exists: the
+  // one-shot friend invite (OD-8) ends the footer after the "why" line —
+  // there is nothing to opt out of, and no token to embed. When present,
+  // the row reproduces the original markup byte-for-byte (the templates'
+  // snapshot tests pin it).
+  const unsubscribeRow = opts.unsubscribeUrl
+    ? `            <p style="margin:0 0 8px;"><a href="${opts.unsubscribeUrl}" style="color:#8b93b8;">${escapeHtml(EMAIL_FOOTER.unsubscribe)}</a></p>\n`
     : "";
   return `<!doctype html>
 <html lang="en">
@@ -131,8 +146,7 @@ ${starField()}
           </td></tr>
 ${buttonRow}          <tr><td style="padding-top:32px;border-top:1px solid #2a3560;color:#8b93b8;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;">
             <p style="margin:0 0 8px;">${escapeHtml(EMAIL_FOOTER.why)}</p>
-            <p style="margin:0 0 8px;"><a href="${opts.unsubscribeUrl}" style="color:#8b93b8;">${escapeHtml(EMAIL_FOOTER.unsubscribe)}</a></p>
-          </td></tr>
+${unsubscribeRow}          </td></tr>
         </table>
       </td></tr>
     </table>
@@ -243,11 +257,47 @@ export function renderMagicLinkEmail(opts: {
     subject: MAGIC_LINK_COPY.subject,
     html: renderHtml({
       body,
-      buttonLabel: MAGIC_LINK_COPY.button,
-      buttonUrl,
+      button: { label: MAGIC_LINK_COPY.button, url: buttonUrl },
       unsubscribeUrl,
     }),
     text: `${body}\n\n${MAGIC_LINK_COPY.button}: ${buttonUrl}\n\n${EMAIL_FOOTER.why}\n${EMAIL_FOOTER.unsubscribe}: ${unsubscribeUrl}`,
+  };
+}
+
+/**
+ * The friend-invite email (work order OD-8): a one-shot note from a
+ * participant to a friend, carrying the PLAIN site URL and nothing else —
+ * never a magic link, never a signed token, never wish content. The
+ * parameter types admit no wish text, and the URL is the caller's
+ * baseUrl: the token-minting functions never run on this path. No
+ * unsubscribe control: there are no ongoing sends to opt out of — the
+ * one-shot guarantee is the layout's null button AND null footer link.
+ *
+ * The optional note is participant input. It is escaped exactly once,
+ * here — the single escape point, the same discipline as the beginning
+ * email's wish list — so no HTML injection reaches the rendered body.
+ */
+export function renderFriendInviteEmail(opts: {
+  /** The plain site URL, e.g. https://wishes.olivejuice.digital. */
+  siteUrl: string;
+  /** The participant's optional note; null/empty renders without it. */
+  note?: string | null;
+}): RenderedEmail {
+  const note = opts.note?.trim() ? opts.note.trim() : null;
+  const body = note
+    ? FRIEND_INVITE_COPY.bodyWithNote.replaceAll("{note}", note)
+    : FRIEND_INVITE_COPY.bodyWithoutNote;
+  return {
+    subject: FRIEND_INVITE_COPY.subject,
+    html: renderHtml({
+      body,
+      button: null,
+      unsubscribeUrl: null,
+      // The body's plain URL rides the «»-anchored link treatment: one
+      // linked phrase, the app's own convention for a linked body.
+      linkUrl: opts.siteUrl,
+    }),
+    text: `${linkifyPlainText(body, opts.siteUrl)}\n\n${opts.siteUrl}\n\n${EMAIL_FOOTER.why}`,
   };
 }
 
@@ -270,8 +320,7 @@ function renderWithButtons(opts: {
     subject: opts.copy.subject,
     html: renderHtml({
       body,
-      buttonLabel: opts.buttonLabel,
-      buttonUrl,
+      button: { label: opts.buttonLabel, url: buttonUrl },
       unsubscribeUrl,
       linkUrl,
     }),

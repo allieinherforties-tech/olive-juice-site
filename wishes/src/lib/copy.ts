@@ -223,6 +223,30 @@ export const REVEAL = {
   emailConfirmation: "Sent. Check your inbox.",
 } as const;
 
+/**
+ * The send-to-a-friend invite (work order OD-8): the sealed jar's quiet
+ * control, beside "Review my wishes" and the calendar add. New surface,
+ * NOT a Copy Deck row — flagged in the PR for Allie's copyedit (the
+ * flagged-constants precedent). The invite email is one-shot: no
+ * reminders, no follow-ups, so its states are sent, failed, and capped —
+ * nothing about scheduling or undo.
+ */
+export const INVITE = {
+  openControl: "Send this to a friend",
+  emailLabel: "Friend's email",
+  noteLabel: "A note from you (optional)",
+  send: "Send the invite",
+  sending: "Sending…",
+  sentConfirmation:
+    "Sent. One email, no follow-ups — what they do next is up to them.",
+  // 429 (the jar's lifetime cap) and validation failures share the
+  // inline-error treatment; the cap's line says what happened without
+  // promising a workaround.
+  capped: "That's the last of this jar's five invites.",
+  invalidEmail: "That address didn't look right. Try again?",
+  failed: "The invite didn't send. Nothing is lost — try again in a minute.",
+} as const;
+
 export const KEEPSAKE = {
   wishPlaceholder: "[the wish, in their own words]",
   dateLine: "Opened January 1, 2027",

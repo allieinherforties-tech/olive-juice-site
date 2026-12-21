@@ -1,0 +1,55 @@
+/* The friend-invite form (work order OD-8): the input treatment mirrors
+   WelcomeScreen's form (the Door's signup fields), scoped to this form.
+   The wrap stacks under the sealed screens' other quiet controls. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(92vw, 22rem);
+  text-align: left;
+}
+
+/* Same label treatment as the Door's signup: --text, not --paper (paper
+   is a surface token and vanishes on the light-mode page). */
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+/* Same field treatment as the Door's signup inputs. */
+.input {
+  background: var(--sky-lift);
+  border: 1px solid var(--moon);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+}
+
+/* Inline error text stays --text for AA in both modes; the flame edge
+   carries the alarm without failing contrast (SC 3.3.1). */
+.error {
+  color: var(--text);
+  border-left: 3px solid var(--flame-tongue);
+  padding-left: 0.7rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* The sent line reads quiet and settled — a status, not an alert. */
+.confirmation {
+  color: var(--text);
+  margin: 0;
+  font-size: 0.9rem;
+}
