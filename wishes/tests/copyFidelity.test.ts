@@ -148,8 +148,8 @@ const sanctionedInDeckProse: [string, string][] = [
     "Surface 2, 'Story / explanation' verbatim except the apostrophe fix (punch list item 9, Moreno 13, Dec 20 sweep): late ‘90’s → late ‘90s. Not yet reflected in the deck cell; flagged in the PR",
   ],
   [
-    "Write it like it’s already true.\nMake it about you — not what you want others to do or change.\nBe specific enough that you’ll know when it shows up.",
-    "Surface 4, 'Desk whisper' — same three instructions, split into three short lines (punch list item 9, Moreno 9, Dec 20 sweep). Not yet a deck-row split; flagged in the PR",
+    "Write your wishes as if they’re already true. (Use the present tense, like I am or I have to embody the reality that you want.) Focus on yourself, not what you want others to do or change. And be specific enough that you’ll recognize when they come true.",
+    "Surface 4, 'Desk whisper' — Allie's Dec 20 rewrite (walkthrough review): present-tense framing made explicit, self-focus and specificity kept. Not yet a deck-row update; flagged in the PR",
   ],
   [
     "Quick catch-up:",
