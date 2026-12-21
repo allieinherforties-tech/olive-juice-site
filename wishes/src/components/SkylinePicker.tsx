@@ -12,7 +12,7 @@ interface SkylinePickerProps {
 }
 
 /**
- * The Copy Deck's surface 13: a tiny "Not my view" link near the window that
+ * The Copy Deck's surface 13: a tiny "Update my window scene" link near the window that
  * opens the one-tap city picker. Tapping a view applies it immediately —
  * one tap, no confirm step — and marks the current one.
  *
