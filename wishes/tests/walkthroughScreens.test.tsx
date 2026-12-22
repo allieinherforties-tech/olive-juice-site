@@ -210,10 +210,10 @@ describe("walkthrough burn stage (review finding 4)", () => {
     render(<WalkthroughScreen stage={nightlyBurn} />);
 
     // The bug Allie hit at 375px: with the burn scene mounted, the
-    // "Not my view" trigger was unreachable behind the tap-to-burn hit
+    // "Update my window scene" trigger was unreachable behind the tap-to-burn hit
     // area and the overlay sheet. The trigger must be clickable with the
     // scene mounted, and the open dialog must reach its options.
-    fireEvent.click(screen.getByRole("button", { name: "Not my view" }));
+    fireEvent.click(screen.getByRole("button", { name: "Update my window scene" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeTruthy();
 
@@ -273,6 +273,7 @@ describe("walkthrough magic-link sent screen (review finding 7)", () => {
     if (!magicSent || !magicSent.available) throw new Error("stage missing");
     render(<WalkthroughScreen stage={magicSent} />);
     expect(screen.getByText(MAGIC_LINK.sentConfirmation)).toBeTruthy();
+    expect(screen.getByText(MAGIC_LINK.spamNote)).toBeTruthy();
     expect(screen.getByText(MAGIC_LINK.firstStep)).toBeTruthy();
     expect(screen.getByRole("button", { name: MAGIC_LINK.goBack })).toBeTruthy();
     // Deck rule (Dec 20 copy pass): 'Get started with your wishes' exists

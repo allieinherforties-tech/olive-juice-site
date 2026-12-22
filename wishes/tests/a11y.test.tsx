@@ -161,10 +161,10 @@ describe("WCAG AA structure (axe-core)", () => {
   });
 });
 
-/** The picker's persistent "Not my view" trigger button. */
+/** The picker's persistent "Update my window scene" trigger button. */
 function screen_pickerTrigger(container: HTMLElement): HTMLButtonElement {
   const trigger = container.querySelector("button");
-  if (!trigger || trigger.textContent !== "Not my view") {
+  if (!trigger || trigger.textContent !== "Update my window scene") {
     throw new Error("picker trigger not found");
   }
   return trigger;
