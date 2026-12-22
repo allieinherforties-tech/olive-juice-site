@@ -81,7 +81,8 @@ export default function RitualApp({
   // Server-backed persistence (D3): wishes live behind the authenticated
   // WishStore; a 401 load lands on the welcome/fallback flow.
   const store = useMemo(() => new ApiRitualStore(), []);
-  const { state, ready, loadFailed, reload, saveFailed, update } = useRitualStore(store);
+  const { state, ready, loadFailed, reload, saveFailed, retryFailed, retrySave, update } =
+    useRitualStore(store);
   /** The jar is armed from arrival: the machine OPENS in `pick` (Allie's
    *  corrected order — the participant picks first, then the strike
    *  plays for the wish they chose). */
@@ -603,14 +604,26 @@ export default function RitualApp({
         ) : null}
       </WindowsillScene>
       {saveFailed ? (
-        // PR #68's flagged follow-up: the networkFailDuringBurn copy was
-        // stranded in copy.ts — a failed save only logged to the console.
-        // The optimistic state stands (the UI never rolls the burned wish
-        // back); this notice says the server paused, nothing burned twice,
-        // and the next tap retries the save.
-        <p className={welcomeStyles.error} role="alert">
-          {ERRORS.networkFailDuringBurn}
-        </p>
+        // The save-failure notice, rewritten Dec 22 after Allie's verdict
+        // on the smoke paragraph ("that error message is terrible"): one
+        // plain line, no lore. The store retries the save on its own and
+        // clears this on success; a retry that still fails earns the
+        // Retry control — the participant decides, with a reconnect
+        // still retrying on its own.
+        <>
+          <p className={welcomeStyles.error} role="alert">
+            {ERRORS.saveRetry}
+          </p>
+          {retryFailed ? (
+            <button
+              type="button"
+              className="btn-quiet"
+              onClick={retrySave}
+            >
+              {ERRORS.retry}
+            </button>
+          ) : null}
+        </>
       ) : null}
       {startFreshError ? (
         // The time machine's failure line: the deletion didn't land, so

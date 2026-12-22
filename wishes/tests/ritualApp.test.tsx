@@ -894,3 +894,102 @@ describe("the send-to-a-friend invite (work order OD-8)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("the save-failure notice self-heals on the sealed screens (todo_DX8OmAps)", () => {
+  /** A PUT that fails a configurable number of times, then succeeds —
+   *  the flaky-network shape behind Allie's stuck-alert screenshots. */
+  function flakyRitualFetch(failFirstPuts: number): {
+    mock: ReturnType<typeof vi.fn>;
+    puts: () => number;
+    heal: () => void;
+  } {
+    let failed = 0;
+    let healed = false;
+    const mock = vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
+      const url = String(args[0]);
+      const method = args[1]?.method ?? "GET";
+      if (url.includes("/api/ritual") && method === "PUT") {
+        failed += 1;
+        if (!healed && failed <= failFirstPuts) {
+          return Response.json({ error: "boom" }, { status: 500 });
+        }
+        return Response.json({ state: sealedState() }, { status: 200 });
+      }
+      return Response.json({ state: sealedState() }, { status: 200 });
+    });
+    return { mock, puts: () => failed, heal: () => { healed = true; } };
+  }
+
+  async function burnASlip(): Promise<void> {
+    const slips = await screen.findAllByRole("button", {
+      name: /^Burn tonight's wish/,
+    });
+    fireEvent.click(slips[2]);
+    // The moment plays (no video metadata in jsdom): the sanity bound
+    // walks the machine to settled, which lands the burn (and its save).
+    for (let tick = 0; tick < 9; tick += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+    }
+  }
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/?night=1");
+    vi.useRealTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("a failed burn save shows the short plain line, retries itself, and clears on success", async () => {
+    const { mock, puts, heal } = flakyRitualFetch(1);
+    vi.stubGlobal("fetch", mock);
+    render(<RitualApp previewEnabled={true} />);
+    await burnASlip();
+
+    // The failed save lights the notice — the rewritten line, no smoke
+    // lore — and no Retry control yet: the store's own retry is plan A.
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(ERRORS.saveRetry);
+    expect(screen.queryByText(/smoke paused/)).toBeNull();
+    expect(screen.queryByRole("button", { name: ERRORS.retry })).toBeNull();
+
+    // Five seconds in, the automatic retry lands and the notice clears
+    // itself — no tap required (Allie's 8:15pm/8:22pm stuck-alert shape).
+    heal();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(puts()).toBe(2);
+  });
+
+  it("a retry that still fails arms the Retry control on the sealed screen", async () => {
+    const { mock, puts, heal } = flakyRitualFetch(99);
+    vi.stubGlobal("fetch", mock);
+    render(<RitualApp previewEnabled={true} />);
+    await burnASlip();
+    await screen.findByRole("alert");
+
+    // The automatic retry fails too: the honest line gains its control.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    expect(
+      await screen.findByRole("button", { name: ERRORS.retry }),
+    ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe(ERRORS.saveRetry);
+    expect(puts()).toBe(2);
+
+    // The participant taps Retry once the network is back: the notice
+    // clears.
+    heal();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: ERRORS.retry }));
+    });
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  });
+});
