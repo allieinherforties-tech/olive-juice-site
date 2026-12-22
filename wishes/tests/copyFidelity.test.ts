@@ -179,6 +179,14 @@ const sanctionedInDeckProse: [string, string][] = [
     "wishes to catch up on. Send them up one at a time.",
     "Surface 6, 'Several nights behind' — the deck cell's second line prefixed with the real missed count (severalMissedLine, k > 2). Deck cell not yet updated; flagged in the PR",
   ],
+  // ——— Dec 22 save-failure rewrite (Allie: "that error message is
+  // terrible. Is it necessary? It makes no sense."): the deck's surface-12
+  // row held the smoke paragraph; the code now leads with one plain line
+  // the app can actually keep honest (it retries the save itself). ———
+  [
+    ERRORS.saveRetry,
+    "Surface 12, 'Network fail during the burn' — Dec 22 rewrite: one plain line replacing the smoke paragraph (Allie's verdict quoted above); the store retries the save automatically and clears the notice on success. Deck cell still holds the old line; flagged for Allie's copyedit",
+  ],
 ];
 
 // The count lines are deck rows: the 11-fill stands for the per-night
