@@ -25,10 +25,19 @@ function baseUrl(): string {
 export async function GET(request: Request): Promise<NextResponse> {
   // Vercel's cron calls this with the CRON_SECRET bearer token; the check
   // keeps the route from being fired by anyone on the public internet.
+  // Fail closed: an unset CRON_SECRET would otherwise make this check
+  // vanish, so an unauthenticated caller must never reach the engine.
   const secret = process.env.CRON_SECRET;
   const authorization = request.headers.get("authorization");
-  if (secret && authorization !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!secret || authorization !== `Bearer ${secret}`) {
+    return NextResponse.json(
+      {
+        error: secret
+          ? "unauthorized"
+          : "server misconfigured: CRON_SECRET is not set",
+      },
+      { status: secret ? 401 : 503 },
+    );
   }
 
   if (process.env.SENDING_ENABLED !== "true") {
