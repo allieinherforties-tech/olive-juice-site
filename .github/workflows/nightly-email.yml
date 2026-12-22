@@ -3,13 +3,17 @@
 # the endpoint itself decides which participants are in their local 8pm hour
 # (see wishes/src/app/api/cron/nightly).
 #
-# Scheduled workflows can drift a few minutes — acceptable for a sweep that
-# serves a one-hour window.
+# Night One's :00 run was dropped by GitHub's scheduler, so every hour now
+# fires twice (:00 and :30). The sweep is idempotent per participant via
+# send_log, so a second ping re-sends nothing already delivered; it only
+# catches stragglers. A companion workflow (nightly-email-watchdog.yml) runs
+# between these pings and dispatches a retry if neither completed — this
+# workflow alone cannot detect its own runs being dropped by the scheduler.
 name: Nightly email sweep
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "0,30 * * * *"
   workflow_dispatch:
 
 permissions:
