@@ -22,10 +22,12 @@
    (~1024×636) the player rendered the clip ~1820px tall and cropped two
    thirds of the frame — the jar neck cut off, match and candle enormous
    (Allie's fl_dM0fWfTH). `contain` letterboxes instead, and the element
-   background is the clip's own night black, so the bars are invisible at
-   every viewport shape. The baked Safari bar was cropped out at encode
-   time (see BURN_MOMENT.cropTop in burnMachine.ts) — no live chrome needs
-   to hide it. */
+   background is a vertical gradient matched to the graded clip's edges
+   (sky-deep navy up top, dark floor below), so the bars disappear into
+   the frame at every viewport shape and the crossfade out lands on the
+   scene's navy without a flash. The baked Safari bar was cropped out at
+   encode time (see BURN_MOMENT.cropTop in burnMachine.ts) — no live
+   chrome needs to hide it. */
 .moment {
   position: fixed;
   inset: 0;
@@ -33,7 +35,7 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-  background: #0a0c12;
+  background: linear-gradient(180deg, var(--sky-deep), #0b0d12);
   z-index: 1;
   animation: moment-in 600ms ease-out both;
 }
