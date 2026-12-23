@@ -302,14 +302,14 @@ export const MAGIC_LINK = {
 export const ERRORS = {
   expiredLink:
     "Each link lasts 48 hours. A new one helps you pick up right where you left off.",
-  // Dec 22 rewrite (Allie: "that error message is terrible. Is it
-  // necessary? It makes no sense."): one plain line replacing the smoke
-  // paragraph, in the deck's plain error voice (cf. serverStuck). The
-  // store now retries the save itself — timed, on load, on reconnect —
-  // and clears this notice on success; a retry that still fails adds
-  // the Retry control (ERRORS.retry).
+  // Dec 23 rewrite (Allie's pick, task todo_GhnKHkx5): "That didn't
+  // quite save properly. Your wish is safe! Tap Retry." — one plain
+  // line in the deck's plain error voice (cf. serverStuck). The store
+  // now retries the save itself — timed, on load, on reconnect — and
+  // clears this notice on success; a retry that still fails adds the
+  // Retry control (ERRORS.retry).
   saveRetry:
-    "Your wish didn’t save. We’re trying again — it’s still on this screen.",
+    "That didn’t quite save properly. Your wish is safe! Tap Retry.",
   // Punch list item 3 (Dec 20 debate): the load-side server failure. A 5xx
   // is the jar's problem, never a logged-out participant — the screen that
   // shows it offers a retry that re-runs the load, and the signup flow
