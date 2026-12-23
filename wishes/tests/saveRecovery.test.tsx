@@ -6,12 +6,19 @@ import { emptyState, type RitualState } from "@/lib/ritual";
 import { ERRORS } from "@/lib/copy";
 
 /**
- * The save-failure self-heal (todo_DX8OmAps) at the store seam: a failed
- * save must never strand its notice on screen. The hook retries the
- * pending save on its own — once on a short timer, again on load and on
- * reconnect — clears the notice when a save lands, and only then hands
- * the decision to the participant (the Retry control).
+ * The save-failure self-heal (todo_DX8OmAps, hardened in todo_9opQqTMS):
+ * a failed save must never strand its notice on screen — and a transient
+ * blip must never show one at all. The hook retries the pending save in
+ * a silent backoff window (~2s/7s/15s/30s, plus reconnect and load) and
+ * only lights the notice — with its Retry control — once the automatic
+ * attempts are spent. The newest unconfirmed state is mirrored into
+ * localStorage, so a tab closed mid-window resumes instead of losing
+ * the save.
  */
+
+/** The persisted-pending key (pinned here so an accidental rename fails
+ *  a test rather than silently orphaning saved work). */
+const PENDING_KEY = "wishes.pendingSave";
 
 /** The minimum hook surface the tests observe. */
 function Harness({ store }: { store: RitualStore }) {
@@ -61,13 +68,32 @@ async function renderAndEdit(store: RitualStore): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "edit" }));
 }
 
+/** Advance the (fake) clock until the pending save count reaches
+ *  `expected` — the silent backoff schedule spans ~30s, so a single
+ *  fixed advance would bake in when the first failure happened. */
+async function advanceUntilSaveCount(
+  store: RitualStore & { save: ReturnType<typeof vi.fn> },
+  expected: number,
+  budgetMs = 60_000,
+): Promise<void> {
+  let remaining = budgetMs;
+  while (store.save.mock.calls.length < expected && remaining > 0) {
+    const step = Math.min(5_000, remaining);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(step);
+    });
+    remaining -= step;
+  }
+}
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  window.localStorage.clear();
 });
 
-describe("the save-failure notice self-heals", () => {
-  it("a failed save alerts, and the automatic retry clears the notice when it lands", async () => {
+describe("the silent save-failure window", () => {
+  it("a transient failure never alerts: the quiet retry lands and clears everything silently", async () => {
     let failures = 1;
     const store = fakeStore(() => {
       if (failures-- > 0) throw new Error("network down");
@@ -75,34 +101,42 @@ describe("the save-failure notice self-heals", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await renderAndEdit(store);
 
-    // The failure lights the notice — and no Retry control yet: the
-    // store's own retry is plan A.
-    await screen.findByRole("alert");
+    // First failure: nothing on screen — the recovery is automatic.
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(
       screen.queryByRole("button", { name: ERRORS.retry }),
     ).toBeNull();
+    // The unconfirmed state is persisted against a tab close.
+    expect(window.localStorage.getItem(PENDING_KEY)).toContain("saved-");
 
-    // Five seconds in, the automatic retry lands and the notice clears.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
-    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    // The backoff retry (first at ~2s) lands: still no alert, ever.
+    await advanceUntilSaveCount(store, 2);
     expect(store.save).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+    // A confirmed save clears the persisted copy.
+    expect(window.localStorage.getItem(PENDING_KEY)).toBeNull();
   });
 
-  it("an automatic retry that still fails arms the Retry control, and tapping it clears a recovered save", async () => {
+  it("the alert and Retry control appear only after the silent attempts are spent, and stay honest", async () => {
     let healthy = false;
     const store = fakeStore(() => {
       if (!healthy) throw new Error("still down");
     });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await renderAndEdit(store);
-    await screen.findByRole("alert");
 
-    // The retry runs and fails too: the participant gets the control.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
+    // Mid-window (three of the four quiet retries already failed):
+    // still silent — no notice, no control.
+    await advanceUntilSaveCount(store, 4);
+    expect(store.save).toHaveBeenCalledTimes(4);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: ERRORS.retry }),
+    ).toBeNull();
+
+    // The last automatic attempt fails: now the participant is told,
+    // with the manual Retry control alongside the notice.
+    await advanceUntilSaveCount(store, 5);
     expect(screen.getByRole("alert")).toBeTruthy();
     expect(screen.getByRole("button", { name: ERRORS.retry })).toBeTruthy();
 
@@ -112,7 +146,7 @@ describe("the save-failure notice self-heals", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
-    expect(store.save.mock.calls.length).toBe(callsAfterArm);
+    expect(store.save).toHaveBeenCalledTimes(callsAfterArm);
 
     // The participant taps Retry once the network is back: the notice
     // clears and the pending save lands.
@@ -122,45 +156,44 @@ describe("the save-failure notice self-heals", () => {
     });
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(store.save).toHaveBeenCalledTimes(callsAfterArm + 1);
+    expect(window.localStorage.getItem(PENDING_KEY)).toBeNull();
   });
 
-  it("reconnecting retries the pending save on its own", async () => {
+  it("a reconnect retries the pending save on its own — silently, mid-window", async () => {
     let healthy = false;
     const store = fakeStore(() => {
       if (!healthy) throw new Error("offline");
     });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await renderAndEdit(store);
-    await screen.findByRole("alert");
 
-    // The network returns (the browser fires `online`): the pending save
-    // goes up without the participant touching anything.
+    // Still inside the silent window when the network returns: the
+    // browser fires `online`, the pending save goes up without the
+    // participant touching anything, and no alert ever appears.
+    expect(screen.queryByRole("alert")).toBeNull();
     healthy = true;
     await act(async () => {
       window.dispatchEvent(new Event("online"));
     });
-    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-    expect(store.save).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(store.save).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("a retry after the Retry control is armed still fires on reconnect", async () => {
+  it("after exhaustion a reconnect is a fresh fact: it retries, and success clears notice and control", async () => {
     let healthy = false;
     const store = fakeStore(() => {
       if (!healthy) throw new Error("offline");
     });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await renderAndEdit(store);
-    await screen.findByRole("alert");
 
-    // First the automatic retry fails and arms the control...
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
-    expect(screen.getByRole("button", { name: ERRORS.retry })).toBeTruthy();
+    // Spend the whole silent window: the notice and control appear.
+    await advanceUntilSaveCount(store, 5);
+    expect(screen.getByRole("alert")).toBeTruthy();
     const callsAfterArm = store.save.mock.calls.length;
 
-    // ...but a reconnect is a fresh fact: it retries the pending save,
-    // and success clears both the notice and the control.
+    // The network returns: a fresh silent budget, a fresh attempt —
+    // and a landing save clears both the notice and the control.
     healthy = true;
     await act(async () => {
       window.dispatchEvent(new Event("online"));
@@ -180,7 +213,6 @@ describe("the save-failure notice self-heals", () => {
     });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     function Harness() {
-      // (no annotation needed — JSX return type is inferred)
       const { state, ready, saveFailed, update } = useRitualStore(store);
       if (!ready) return null as never;
       return (
@@ -201,19 +233,10 @@ describe("the save-failure notice self-heals", () => {
 
     // First save fails; a second edit follows before the retry fires.
     fireEvent.click(screen.getByRole("button", { name: "edit" }));
-    await screen.findByRole("alert");
+    expect(screen.queryByRole("alert")).toBeNull(); // still in the silent window
     fireEvent.click(screen.getByRole("button", { name: "edit" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
-    // The retry timer's scheduling rides React's commit, which flushes
-    // at act exit — advance in steps until the automatic retry (which
-    // succeeds here) lands and the notice clears.
-    for (let i = 0; i < 3 && screen.queryByRole("alert"); i += 1) {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(6_000);
-      });
-    }
+    await advanceUntilSaveCount(store, 3);
+
     expect(screen.queryByRole("alert")).toBeNull();
 
     // The retried save carries the LATEST state — edit-2 — and no save
@@ -224,5 +247,87 @@ describe("the save-failure notice self-heals", () => {
     expect(bodies[0]).toBe("edit-1");
     expect(bodies[bodies.length - 1]).toBe("edit-2");
     expect(bodies.slice(1)).not.toContain("edit-1");
+  });
+});
+
+describe("the persisted pending save", () => {
+  it("resumes on reopen: a fresh store instance sends the saved state after load, silently", async () => {
+    const pendingState: RitualState = { ...emptyState(), firstName: "persisted" };
+    window.localStorage.setItem(PENDING_KEY, JSON.stringify(pendingState));
+
+    const store = fakeStore();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<Harness store={store} />);
+
+    // After the load completes, the pending save is resumed without the
+    // participant touching anything — and without an alert.
+    await waitFor(() => expect(store.save).toHaveBeenCalledTimes(1));
+    expect(store.save.mock.calls[0][0]).toEqual(pendingState);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+    // The confirmed save clears the persisted copy.
+    expect(window.localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it("a corrupted persisted entry is dropped, not rendered or sent", async () => {
+    window.localStorage.setItem(PENDING_KEY, "{not json");
+    const store = fakeStore();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<Harness store={store} />);
+    await screen.findByTestId("name");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6_000);
+    });
+    expect(store.save).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(window.localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
+  it("a failed persist (private mode) never breaks the save itself", async () => {
+    const setItem = window.localStorage.setItem.bind(window.localStorage);
+    vi.spyOn(window.localStorage, "setItem").mockImplementation((key, value) => {
+      if (key === PENDING_KEY) throw new Error("quota");
+      setItem(key, value);
+    });
+
+    const store = fakeStore();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await renderAndEdit(store);
+
+    // The save ran, landed, and cleared the notice path as usual.
+    await waitFor(() => expect(store.save).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("deletion removes the persisted copy so a reload cannot resurrect it", async () => {
+    let failures = 1;
+    const store = fakeStore(() => {
+      if (failures-- > 0) throw new Error("network down");
+    });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    function DeletableHarness() {
+      const { state, ready, reset, update } = useRitualStore(store);
+      if (!ready) return null as never;
+      return (
+        <div>
+          <p data-testid="name">{state?.firstName ?? "none"}</p>
+          <button type="button" onClick={() => update({ ...emptyState(), firstName: "doomed" })}>
+            edit
+          </button>
+          <button type="button" onClick={reset}>
+            delete
+          </button>
+        </div>
+      );
+    }
+    render(<DeletableHarness />);
+    await screen.findByTestId("name");
+    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    expect(window.localStorage.getItem(PENDING_KEY)).toContain("doomed");
+
+    fireEvent.click(screen.getByRole("button", { name: "delete" }));
+    expect(window.localStorage.getItem(PENDING_KEY)).toBeNull();
   });
 });
