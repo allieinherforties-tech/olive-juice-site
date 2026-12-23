@@ -944,45 +944,60 @@ describe("the save-failure notice self-heals on the sealed screens (todo_DX8OmAp
     cleanup();
   });
 
-  it("a failed burn save shows the short plain line, retries itself, and clears on success", async () => {
+  it("a transient burn-save failure stays silent: the quiet retries land and no alert ever shows", async () => {
     const { mock, puts, heal } = flakyRitualFetch(1);
     vi.stubGlobal("fetch", mock);
     render(<RitualApp previewEnabled={true} />);
     await burnASlip();
 
-    // The failed save lights the notice — the rewritten line, no smoke
-    // lore — and no Retry control yet: the store's own retry is plan A.
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toBe(ERRORS.saveRetry);
-    expect(screen.queryByText(/smoke paused/)).toBeNull();
+    // The first save failed, but recovery is automatic: nothing on
+    // screen, no Retry control — the participant never sees the blip.
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("button", { name: ERRORS.retry })).toBeNull();
 
-    // Five seconds in, the automatic retry lands and the notice clears
-    // itself — no tap required (Allie's 8:15pm/8:22pm stuck-alert shape).
+    // The silent backoff retry (first at ~2s) runs; once healed, the
+    // pending save lands on its own — still no alert, ever.
     heal();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
-    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    let budget = 40_000;
+    while (puts() < 2 && budget > 0) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      budget -= 2_000;
+    }
     expect(puts()).toBe(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: ERRORS.retry })).toBeNull();
   });
 
-  it("a retry that still fails arms the Retry control on the sealed screen", async () => {
+  it("only after every silent retry fails does the alert gain its Retry control on the sealed screen", async () => {
     const { mock, puts, heal } = flakyRitualFetch(99);
     vi.stubGlobal("fetch", mock);
     render(<RitualApp previewEnabled={true} />);
     await burnASlip();
-    await screen.findByRole("alert");
 
-    // The automatic retry fails too: the honest line gains its control.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(6_000);
-    });
+    // The whole silent window is spent (initial save + 4 quiet retries,
+    // every one failing): only then does the honest line appear, with
+    // its control — Allie's rule that a transient blip never surfaces.
+    let budget = 60_000;
+    while (puts() < 5 && budget > 0) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      budget -= 2_000;
+    }
+    expect(puts()).toBe(5);
     expect(
       await screen.findByRole("button", { name: ERRORS.retry }),
     ).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toBe(ERRORS.saveRetry);
-    expect(puts()).toBe(2);
+
+    // No infinite loop once the control is armed.
+    const putsAfterArm = puts();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(puts()).toBe(putsAfterArm);
 
     // The participant taps Retry once the network is back: the notice
     // clears.

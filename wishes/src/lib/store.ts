@@ -76,6 +76,71 @@ export class ApiRitualStore implements RitualStore {
   }
 }
 
+/** localStorage key for the newest unconfirmed save (namespaced like
+ *  `wishes.nightAnchor`): closing the tab during the failure window must
+ *  not lose the participant's action — on reopen the save resumes where
+ *  it left off. Private mode and quota errors are best-effort: the
+ *  in-memory pending ref still carries the save for the live session. */
+const PENDING_SAVE_STORAGE_KEY = "wishes.pendingSave";
+
+function persistPendingSave(state: RitualState | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (state === null) window.localStorage.removeItem(PENDING_SAVE_STORAGE_KEY);
+    else window.localStorage.setItem(PENDING_SAVE_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Persistence is a safety net, not the save itself: in private mode
+    // (or over quota) the in-memory ref still carries this session's
+    // pending save, so there is nothing to surface.
+  }
+}
+
+/** A stored snapshot must be a plausible RitualState before the hook
+ *  trusts it — a corrupted or foreign entry is dropped, not rendered. */
+function isRitualStateShape(value: unknown): value is RitualState {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.firstName === "string" &&
+    Array.isArray(record.wishes) &&
+    Array.isArray(record.burnedOrdinals) &&
+    (record.sealedAt === null || typeof record.sealedAt === "string") &&
+    (record.revealedOrdinal === null || typeof record.revealedOrdinal === "number") &&
+    (record.cityKey === null || typeof record.cityKey === "string")
+  );
+}
+
+function readPendingSave(): RitualState | null {
+  if (typeof window === "undefined") return null;
+  const drop = (): void => {
+    try {
+      window.localStorage.removeItem(PENDING_SAVE_STORAGE_KEY);
+    } catch {
+      // Nothing to do: the entry is unreadable anyway.
+    }
+  };
+  try {
+    const raw = window.localStorage.getItem(PENDING_SAVE_STORAGE_KEY);
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (isRitualStateShape(parsed)) return parsed;
+    drop();
+    return null;
+  } catch {
+    // Unreadable or unparseable: drop it rather than re-reading forever.
+    drop();
+    return null;
+  }
+}
+
+/** The silent window a transient blip gets before the failure ever
+ *  reaches the screen: quiet retries at ~2s, 7s, 15s, 30s — roughly half
+ *  a minute of automatic recovery (plus reconnect) before the notice
+ *  and its Retry control appear. */
+const SILENT_RETRY_DELAYS_MS: readonly number[] = [2_000, 5_000, 8_000, 15_000];
+
 /** Hook binding the store into React state. */
 export function useRitualStore(store: RitualStore): {
   state: RitualState | null;
@@ -87,15 +152,16 @@ export function useRitualStore(store: RitualStore): {
   loadFailed: boolean;
   /** Re-run the load (the stuck screen's retry control). */
   reload: () => void;
-  /** The last save failed (network or 5xx): the ritual keeps its local
-   *  state and the screen shows the short save-failure line. The store
-   *  retries on its own — timed, on load, and on reconnect — and clears
-   *  the line the moment a save lands. */
+  /** The last save failed AND its automatic recovery is spent (timed
+   *  retries and reconnect alike): the ritual keeps its local state and
+   *  the screen shows the short save-failure line with the Retry
+   *  control. While the silent window is still running — a transient
+   *  blip — nothing appears at all. */
   saveFailed: boolean;
-  /** An automatic retry already ran and failed too: the notice has
-   *  earned its Retry control — the decision hands to the participant,
-   *  while a reconnect keeps retrying on its own. Any landing save
-   *  clears it. */
+  /** Set together with `saveFailed`: the automatic attempts exhausted,
+   *  so the notice gains its Retry control — the decision hands to the
+   *  participant, while a reconnect still retries on its own. Any
+   *  landing save clears both. */
   retryFailed: boolean;
   /** Re-run the pending save by hand (the notice's Retry control). */
   retrySave: () => void;
@@ -106,16 +172,20 @@ export function useRitualStore(store: RitualStore): {
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  /** The last save failed (network or 5xx). PR #68's flagged follow-up:
-   *  the optimistic state stands, and the save-failure line finally
-   *  renders instead of the failure living only in the console. */
+  /** The last save failed AND the silent recovery window is spent: the
+   *  notice finally renders, with its Retry control. A transient blip
+   *  never gets this far. */
   const [saveFailed, setSaveFailed] = useState(false);
-  /** An automatic retry failed too: the notice gains its Retry control
-   *  instead of the app retrying forever. */
+  /** Set with `saveFailed`: the automatic attempts exhausted, so the
+   *  notice gains its Retry control instead of the app retrying forever. */
   const [retryFailed, setRetryFailed] = useState(false);
+  /** True while any save is unconfirmed: keeps the reconnect listener
+   *  armed through the silent window, not just the visible notice. */
+  const [hasPendingSave, setHasPendingSave] = useState(false);
   /** The newest state the server has not confirmed. Every retry sends
    *  THIS — never the older snapshot that happened to fail first — and a
-   *  landing save nulls it. */
+   *  landing save nulls it. Mirrored into localStorage (wishes.pendingSave)
+   *  so a tab closed mid-window resumes instead of losing the save. */
   const pendingRef = useRef<RitualState | null>(null);
   /** Monotonic save sequence: only the newest attempt may move the
    *  flags, so a stale failure can never re-light a notice a newer save
@@ -123,6 +193,27 @@ export function useRitualStore(store: RitualStore): {
   const seqRef = useRef(0);
   /** A save is on the wire — retries must not stack on one. */
   const savingRef = useRef(false);
+  /** How many silent backoff attempts are spent. Reset on success, on a
+   *  fresh participant action, and on reconnect (a returning network is
+   *  a fresh fact worth a fresh window). */
+  const silentAttemptsRef = useRef(0);
+  /** The scheduled quiet retry, if one is pending. */
+  const silentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Stable indirection to the latest runSave: the backoff timer fires
+   *  long after render, and the callback cannot close over itself. */
+  const runSaveRef = useRef<(next: RitualState, kind: "user" | "retry") => void>(
+    () => undefined,
+  );
+
+  const clearSilentTimer = useCallback((): void => {
+    if (silentTimerRef.current !== null) {
+      clearTimeout(silentTimerRef.current);
+      silentTimerRef.current = null;
+    }
+  }, []);
+
+  // A retry scheduled inside runSave must not fire after unmount.
+  useEffect(() => clearSilentTimer, [clearSilentTimer]);
 
   /** One save attempt. A `user` save always runs (the participant's
    *  action must never be dropped; ApiRitualStore serializes the chain);
@@ -133,29 +224,54 @@ export function useRitualStore(store: RitualStore): {
       savingRef.current = true;
       const seq = ++seqRef.current;
       pendingRef.current = next;
+      setHasPendingSave(true);
+      persistPendingSave(next);
       store.save(next).then(
         () => {
           if (seqRef.current === seq) {
             pendingRef.current = null;
+            setHasPendingSave(false);
             setSaveFailed(false);
             setRetryFailed(false);
+            clearSilentTimer();
+            silentAttemptsRef.current = 0;
+            persistPendingSave(null);
           }
           savingRef.current = false;
         },
         (error: unknown) => {
-          // Surfaced, not swallowed: the optimistic local state stands
-          // and the failure lights the save-failure notice.
+          // Surfaced, not swallowed: the optimistic local state stands —
+          // but a transient blip gets its silent window first. Only when
+          // the quiet backoff is spent does the failure reach the screen.
           if (seqRef.current === seq) {
             console.error("Failed to persist ritual state", error);
-            setSaveFailed(true);
-            if (kind === "retry") setRetryFailed(true);
+            const attempt = silentAttemptsRef.current;
+            silentAttemptsRef.current = attempt + 1;
+            if (attempt < SILENT_RETRY_DELAYS_MS.length) {
+              clearSilentTimer();
+              silentTimerRef.current = setTimeout(() => {
+                silentTimerRef.current = null;
+                if (pendingRef.current && !savingRef.current) {
+                  runSaveRef.current(pendingRef.current, "retry");
+                }
+              }, SILENT_RETRY_DELAYS_MS[attempt]);
+            } else {
+              setSaveFailed(true);
+              setRetryFailed(true);
+            }
           }
           savingRef.current = false;
         },
       );
     },
-    [store],
+    [store, clearSilentTimer],
   );
+
+  // Keep the indirection pointing at the latest runSave (stable per
+  // store instance — it depends only on store and clearSilentTimer).
+  useEffect(() => {
+    runSaveRef.current = runSave;
+  }, [runSave]);
 
   useEffect(() => {
     // Hydration-safe load: the server renders nothing; the client loads
@@ -169,9 +285,17 @@ export function useRitualStore(store: RitualStore): {
           setState(loaded);
           setLoadFailed(false);
           setReady(true);
+          // Resume an unconfirmed save left by a previous session (the
+          // tab closed during the failure window): it is newer than what
+          // the server holds, and resending is an idempotent snapshot.
+          if (!pendingRef.current) {
+            const persisted = readPendingSave();
+            if (persisted) pendingRef.current = persisted;
+          }
           // "On load" self-heal: a pending save the server never took is
           // newer than what the server holds — push it up once the load
-          // lands (covers reload() after the stuck screen).
+          // lands (covers reload() after the stuck screen). Silent like
+          // every retry: the notice appears only if the window exhausts.
           if (pendingRef.current) runSave(pendingRef.current, "retry");
         }
       })
@@ -193,39 +317,35 @@ export function useRitualStore(store: RitualStore): {
 
   // Reconnect self-heal: the classic cause of a failed save is the
   // network leaving and coming back — the browser announces exactly
-  // that, and the pending save goes up the moment it does.
+  // that, and the pending save goes up the moment it does. Armed while
+  // any save is unconfirmed (the silent window included), and a
+  // returning network is a fresh fact: the silent budget restarts.
   useEffect(() => {
-    if (!saveFailed) return;
+    if (!hasPendingSave) return;
     const onOnline = (): void => {
-      if (pendingRef.current) runSave(pendingRef.current, "retry");
+      if (!pendingRef.current) return;
+      clearSilentTimer();
+      silentAttemptsRef.current = 0;
+      runSave(pendingRef.current, "retry");
     };
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);
-  }, [saveFailed, runSave]);
-
-  // Timed self-heal: one quiet automatic retry shortly after a failure.
-  // If it also fails, stop looping — the notice gains its Retry control
-  // and the participant decides (reconnects still retry on their own).
-  useEffect(() => {
-    if (!saveFailed || retryFailed) return;
-    const timer = setTimeout(() => {
-      if (pendingRef.current) runSave(pendingRef.current, "retry");
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [saveFailed, retryFailed, runSave]);
+  }, [hasPendingSave, runSave, clearSilentTimer]);
 
   const update = useCallback(
     (next: RitualState) => {
       setState(next);
       // The participant's newest action speaks: the notice clears now,
-      // and this save either lands (staying clear) or fails (the flag
-      // returns). runSave's sequence guard keeps a stale failure from
-      // re-lighting it afterwards.
+      // and this save either lands (staying clear) or fails (the silent
+      // window starts over). runSave's sequence guard keeps a stale
+      // failure from re-lighting it afterwards.
       setSaveFailed(false);
       setRetryFailed(false);
+      clearSilentTimer();
+      silentAttemptsRef.current = 0;
       runSave(next, "user");
     },
-    [runSave],
+    [runSave, clearSilentTimer],
   );
 
   const retrySave = useCallback(() => {
@@ -237,8 +357,15 @@ export function useRitualStore(store: RitualStore): {
     store.clear().catch((error: unknown) => {
       console.error("Failed to clear ritual state", error);
     });
+    // Deletion must leave nothing behind that a reload could resurrect:
+    // drop the pending save from memory and from localStorage.
+    pendingRef.current = null;
+    setHasPendingSave(false);
+    clearSilentTimer();
+    silentAttemptsRef.current = 0;
+    persistPendingSave(null);
     setState(emptyState());
-  }, [store]);
+  }, [store, clearSilentTimer]);
 
   return {
     state,
