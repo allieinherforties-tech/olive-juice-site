@@ -1,0 +1,39 @@
+# Companion to nightly-email.yml. GitHub's scheduler silently drops
+# scheduled runs — Night One's 8pm ET sweep never started and only a manual
+# dispatch saved the send. A watchdog job inside nightly-email.yml can never
+# catch that failure mode (if the run is dropped, none of its jobs run), so
+# this workflow runs on an offset schedule and checks the Actions API: when
+# no sweep run completed in the last ~75 minutes, it dispatches one. The
+# sweep is idempotent (per-participant send_log), so an extra dispatch
+# re-sends nothing already delivered.
+name: Nightly email sweep watchdog
+
+on:
+  schedule:
+    # Between the sweep's :00 and :30 pings — a dropped :00 run is caught
+    # here ~20 minutes into the hour, while the local 8pm window is open.
+    - cron: "20,50 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch a sweep when none completed in the last 75 minutes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          completed=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/nightly-email.yml/runs" \
+            --jq '[.workflow_runs[]
+                  | select(.status == "completed" or .status == "in_progress")
+                  | select((now - (.created_at | fromdate)) < 4500)]
+                  | length')
+          echo "recent sweep runs: ${completed}"
+          if [ "${completed}" -eq 0 ]; then
+            gh workflow run nightly-email.yml --repo "${GITHUB_REPOSITORY}" \
+              --ref "${GITHUB_REF_NAME}"
+            echo "no recent sweep run — dispatched a retry"
+          fi
