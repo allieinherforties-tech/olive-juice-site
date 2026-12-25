@@ -140,6 +140,51 @@ export function rejectedBurns(
 }
 
 /**
+ * The read seam for sealed content (Allie's Dec 24 report): a sealed
+ * slip's words never travel to the client — the jar is sealed, the
+ * beginning email holds her copy, and the app itself shows nothing. The
+ * one exception is the keeper (ordinal 13, never burned): its text is
+ * served once the reveal is open — twelve burns done and night thirteen
+ * lit, the same isRevealOpen definition the client gates the screen on —
+ * so the keepsake renders on a fresh load as well as in the session that
+ * landed the twelfth burn. (meta.revealedOrdinal has no writer anywhere
+ * in the app — the route persists it if a client sends it, and none does
+ * — so it cannot be the gate.) Pure so the redaction rule is testable
+ * apart from the route.
+ */
+export function redactWishContent(
+  wish: { ordinal: number; content: string | null; status: Wish["status"] },
+  burnedCount: number,
+  revealOpen = true,
+): string {
+  // A burned wish's content is null server-side; the client mirrors
+  // applyBurn by carrying an empty string in the burned slot.
+  if (wish.status === "burned") return "";
+  // The exemption is the KEEPER'S alone, and only with the twelve burns
+  // done and the calendar night lit (revealOpen) — never a sealed slip
+  // in general.
+  const keeperRevealed =
+    wish.ordinal === NIGHT_COUNT && burnedCount >= BURN_NIGHTS && revealOpen;
+  if (wish.status === "sealed" && !keeperRevealed) return "";
+  return wish.content ?? "";
+}
+
+/**
+ * Redaction-aware no-edit (seal redaction, Dec 24): a client-sent EMPTY
+ * content for a slip the server holds SEALED (unburned) is the client
+ * mirroring the redacted GET state — never an edit attempt, never a
+ * write. Any non-empty difference on sealed content stays an edit.
+ * Pure so both the 409 guard and the edit-window write path can share
+ * the rule.
+ */
+export function isRedactionEcho(
+  incoming: { content: string },
+  server: Pick<Wish, "status">,
+): boolean {
+  return incoming.content === "" && server.status === "sealed";
+}
+
+/**
  * Record a burn. The wish's content is dropped in the same step — the client
  * never keeps text the server has already nulled. Pure: returns a new state.
  */
@@ -203,7 +248,11 @@ export function editWindowOpen(
  *     requests — belt and suspenders), and
  *   - every content edit once the window is closed (the first burn's
  *     ceremony seals the jar's words for good — the original spec
- *     invariant).
+ *     invariant), and
+ *   - nothing at all for an EMPTY content on a still-sealed slip — that
+ *     is the client mirroring the redacted GET (isRedactionEcho), not an
+ *     edit. The route passes the UNREDACTED server truth as `current`,
+ *     so a pre-redaction client's full content still compares equal.
  *
  * A content difference is an edit UNLESS:
  *   - the ordinal is in the same PUT's burnedOrdinals (the burn drops the
@@ -229,6 +278,9 @@ export function rejectedSealedEdits(
     // still carries pre-burn text for a slip the server already burned.
     if (burning.has(wish.ordinal)) continue;
     if (current.burnedOrdinals.includes(wish.ordinal)) continue;
+    // Redaction-aware: an empty content for a sealed slip mirrors the
+    // redacted GET (isRedactionEcho) — no edit, no 409.
+    if (isRedactionEcho(wish, before)) continue;
     // Belt and suspenders: a slip already burned is never editable, no
     // matter what else is true (within the window nothing is burned, so
     // a status-burned slip with zero recorded burns is a crafted request

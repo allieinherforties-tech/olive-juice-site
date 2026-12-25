@@ -10,10 +10,12 @@ import type { RitualState } from "@/lib/ritual";
 import {
   BURN_NIGHTS,
   editWindowOpen,
+  isRedactionEcho,
+  redactWishContent,
   rejectedBurns,
   rejectedSealedEdits,
 } from "@/lib/ritual";
-import { litNight } from "@/lib/nights";
+import { isRevealOpen, litNight } from "@/lib/nights";
 
 /**
  * The authenticated ritual state API (spec D3's server persistence seam).
@@ -29,23 +31,43 @@ import { litNight } from "@/lib/nights";
  * no data: 401 and the page shows the magic-link fallback.
  */
 
-/** Reconstruct the ritual state from the store (server-side truth). */
+/**
+ * Reconstruct the ritual state from the store (server-side truth).
+ *
+ * `redact` (the default) applies the seal-redaction read seam
+ * (redactWishContent): sealed wishes' words never leave the server —
+ * burned slots are empty, the keeper's text returns only when the reveal
+ * is open. The PUT's guard snapshot passes `redact: false` and compares
+ * incoming content against the UNREDACTED truth, so a pre-redaction
+ * client's stale full content still compares equal instead of 409ing.
+ */
 async function reconstructState(
   store: WishStore,
   participantId: string,
+  options: { redact?: boolean } = {},
 ): Promise<RitualState> {
   const [participant, wishes, meta] = await Promise.all([
     store.getParticipant(participantId),
     store.getWishes(participantId),
     store.getRitualMeta(participantId),
   ]);
+  const burnedCount = wishes.filter((w) => w.status === "burned").length;
+  // The reveal's own precondition, on the server's clock — the same
+  // isRevealOpen the client gates the screen with (twelve burns done,
+  // night thirteen lit in the participant's stored timezone).
+  const revealOpen = isRevealOpen(
+    litNight(new Date(), participant?.timezone ?? "UTC"),
+    burnedCount,
+  );
   return {
     firstName: participant?.firstName ?? "",
     wishes: wishes.map((w: WishRecord) => ({
       ordinal: w.ordinal,
-      // A burned wish's content is null server-side; the client mirrors
-      // applyBurn by carrying an empty string in the burned slot.
-      content: w.content ?? "",
+      // Seal redaction (Allie's Dec 24 report): the client never sees a
+      // sealed slip's words; the beginning email holds her copy.
+      content: options.redact === false
+        ? (w.content ?? "")
+        : redactWishContent(w, burnedCount, revealOpen),
       status: w.status,
     })),
     sealedAt: meta.sealedAt ? meta.sealedAt.toISOString() : null,
@@ -103,7 +125,12 @@ export async function PUT(request: Request): Promise<NextResponse> {
     }
 
     const participantId = session.participantId;
-    const current = await reconstructState(store, participantId);
+    // The guard snapshot is the UNREDACTED truth: the sealed-edit guard
+    // and the edit-window write path compare incoming content against
+    // what is actually stored, never the redacted projection.
+    const current = await reconstructState(store, participantId, {
+      redact: false,
+    });
     const wasSealed = current.sealedAt !== null;
     const nowSealed = typeof incoming.sealedAt === "string";
 
@@ -197,6 +224,9 @@ export async function PUT(request: Request): Promise<NextResponse> {
             (c) => c.ordinal === wish.ordinal,
           );
           if (!before || before.content === wish.content) continue;
+          // Redaction-aware: an empty content for a sealed slip mirrors
+          // the redacted GET — never written over the stored words.
+          if (isRedactionEcho(wish, before)) continue;
           await store.editSealedWish(participantId, wish.ordinal, wish.content);
         }
       }
