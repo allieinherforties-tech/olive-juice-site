@@ -10,6 +10,7 @@ import {
   emptyState,
   keptWish,
   nextAction,
+  redactWishContent,
   rejectedBurns,
   rejectedSealedEdits,
   waitingWishes,
@@ -347,5 +348,84 @@ describe("rejectedSealedEdits", () => {
       burnedOrdinals: [],
     };
     expect(rejectedSealedEdits(inconsistent, incoming)).toEqual([13]);
+  });
+});
+
+describe("redactWishContent (seal redaction, Allie's Dec 24 report)", () => {
+  // Once the jar seals, a slip's words never travel to the client: the
+  // beginning email holds her copy, and the app itself shows nothing —
+  // not even in the network tab. The one exception is the keeper, whose
+  // text returns only once the reveal is open.
+  it("redacts a sealed, unburned slip to the empty string — reveal flag or not", () => {
+    // Three burns done: nothing sealed is readable, and the reveal flag
+    // cannot change that — the exemption is the keeper's alone.
+    expect(
+      redactWishContent({ ordinal: 4, content: "Wish 4", status: "sealed" }, 3),
+    ).toBe("");
+    expect(
+      redactWishContent({ ordinal: 4, content: "Wish 4", status: "sealed" }, 3, true),
+    ).toBe("");
+  });
+
+  it("keeps a burned slot empty (the burn nulled it server-side)", () => {
+    expect(
+      redactWishContent({ ordinal: 7, content: null, status: "burned" }, 3),
+    ).toBe("");
+  });
+
+  it("redacts the keeper until the twelve burns are done, then serves it in full", () => {
+    const keeper = { ordinal: NIGHT_COUNT, content: "Wish 13", status: "sealed" as const };
+    expect(redactWishContent(keeper, BURN_NIGHTS - 1, true)).toBe("");
+    expect(redactWishContent(keeper, BURN_NIGHTS, true)).toBe("Wish 13");
+    // The calendar gate can hold it closed even at twelve burns.
+    expect(redactWishContent(keeper, BURN_NIGHTS, false)).toBe("");
+  });
+
+  it("never touches a writing-status wish — the desk survives a reload", () => {
+    expect(
+      redactWishContent({ ordinal: 1, content: "Draft", status: "writing" }, 0),
+    ).toBe("Draft");
+  });
+});
+
+describe("rejectedSealedEdits: the redaction echo (Dec 24)", () => {
+  it("accepts an EMPTY content for a sealed slip once the window is closed — the redacted GET mirrored back, not an edit", () => {
+    const current = applyBurn(sealedState(), BURN_ORDER[0]);
+    const incoming = {
+      wishes: current.wishes.map((w) => ({ ...w, content: "" })),
+      burnedOrdinals: [...current.burnedOrdinals],
+    };
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
+  });
+
+  it("accepts an empty echo within the window too", () => {
+    const current = sealedState();
+    const incoming = {
+      wishes: current.wishes.map((w) => ({ ...w, content: "" })),
+      burnedOrdinals: [],
+    };
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
+  });
+
+  it("still rejects a non-empty difference on sealed content after the window", () => {
+    const current = applyBurn(sealedState(), BURN_ORDER[0]);
+    const incoming = {
+      wishes: current.wishes.map((w) =>
+        w.ordinal === 2 ? { ...w, content: "changed" } : w,
+      ),
+      burnedOrdinals: [...current.burnedOrdinals],
+    };
+    // The echo rule covers only the empty mirror: a full-content rewrite
+    // of a sealed slip stays a 409.
+    expect(rejectedSealedEdits(current, incoming)).toEqual([2]);
+  });
+
+  it("accepts a full-content PUT that matches the server truth (a pre-redaction client)", () => {
+    const current = applyBurn(sealedState(), BURN_ORDER[0]);
+    const incoming = {
+      wishes: current.wishes.map((w) => ({ ...w, content: w.content })),
+      burnedOrdinals: [...current.burnedOrdinals],
+    };
+    expect(rejectedSealedEdits(current, incoming)).toEqual([]);
   });
 });

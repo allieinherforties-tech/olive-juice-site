@@ -1,12 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import NightMachine from "@/components/NightMachine";
 import BurnOverlay from "@/components/BurnOverlay";
 import CalendarAdd from "@/components/CalendarAdd";
 import FriendInvite from "@/components/FriendInvite";
 import RevealScreen from "@/components/RevealScreen";
-import ReviewDesk from "@/components/ReviewDesk";
 import WelcomeScreen from "@/components/WelcomeScreen";
 import WindowsillScene from "@/components/WindowsillScene";
 import WritingDesk from "@/components/WritingDesk";
@@ -17,9 +16,9 @@ import { isRevealOpen, litNight, NIGHT_COUNT } from "@/lib/nights";
 import {
   applyBurn,
   applySeal,
+  BURN_NIGHTS,
   catchUpCount,
   catchUpSessionSize,
-  editWindowOpen,
   keptWish,
   nextAction,
   waitingWishes,
@@ -39,11 +38,6 @@ import { MAGIC_LINK } from "@/lib/copy";
 // the deck has no signup-failure surface. (MAGIC_LINK.firstStep /
 // goBack / sentButton — the sent screen's copy — live in copy.ts now.)
 const SIGNUP_ERROR = "That didn’t send. Check the address and try again.";
-
-// Not a Copy Deck row (the flagged-constants precedent): the jar screens'
-// quiet entry into the post-seal review — read-only once the Night 1 burn
-// has completed. Flagged in the PR for Allie's copyedit.
-const REVIEW_CONTROL = "Review my wishes";
 
 /**
  * One burn session's ledger: the state snapshot the session opened from,
@@ -129,14 +123,6 @@ export default function RitualApp({
     setPickedSlip(null);
     setSession((s) => s + 1);
   };
-  /** The post-seal review (Allie's Dec 21 rule 1): a sealed jar with zero
-   *  burns LANDS on the thirteen-together view — every email link points
-   *  here — unless the seal just happened in this session (the windowsill
-   *  confirmation keeps its beat) or she dismissed it. `reviewOpen` opens
-   *  the same view from the ritual screens; after the Night 1 burn the
-   *  view renders read-only (ReviewDesk's editable flag). */
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [reviewDismissed, setReviewDismissed] = useState(false);
   /** Staging-only time machine: which night the app believes is "tonight".
    *  A ?night=N URL param wins for the visit; otherwise the persisted
    *  anchor (NightMachine steps write it, so it survives a plain reload
@@ -153,6 +139,27 @@ export default function RitualApp({
       typeof window === "undefined" ? null : window.localStorage,
     );
   });
+
+  // Seal redaction (Dec 24) self-heal: the kept wish's text is served
+  // only once the reveal is open server-side (twelve burns done, night
+  // thirteen lit — the server's own isRevealOpen). A session that lands
+  // the twelfth burn in-tab still holds the redacted empty string
+  // locally — one refetch brings the reveal-open state. Guarded to fire
+  // once: a failing fetch surfaces through the store's stuck screen.
+  const revealKept = state ? keptWish(state) : undefined;
+  const revealNeedsRefetch =
+    !!state &&
+    !!revealKept &&
+    state.sealedAt !== null &&
+    state.burnedOrdinals.length >= BURN_NIGHTS &&
+    revealKept.content === "";
+  const revealRefetched = useRef(false);
+  useEffect(() => {
+    if (revealNeedsRefetch && !revealRefetched.current) {
+      revealRefetched.current = true;
+      reload();
+    }
+  }, [revealNeedsRefetch, reload]);
 
   if (!ready) return null; // hydration-safe: nothing renders before the store loads
 
@@ -355,50 +362,6 @@ export default function RitualApp({
     );
   }
 
-  // The post-seal review (Allie's Dec 21 rule 1): a sealed jar with zero
-  // burns that is CAUGHT UP — the night-0 wait, nothing burns before the
-  // first fire — lands on the thirteen entries together, each editable.
-  // That is exactly the pre-8pm state her email links point at. When the
-  // ritual is calling (a burn or catch-up on the table), the jar keeps
-  // its stage and the review rides the quiet control below — editing
-  // stays reachable right up until the first burn lands (rule 2). The
-  // server re-checks the window on every save, so a stale view can never
-  // write into a closed one; after the Night 1 burn the view renders
-  // read-only (ReviewDesk's flag).
-  const editWindowOpenNow = editWindowOpen(state);
-  const onReview =
-    reviewOpen ||
-    (editWindowOpenNow && !justSealed && !reviewDismissed && action === "wait");
-  if (onReview) {
-    return (
-      <>
-        <ReviewDesk
-          wishes={state.wishes.map((w) => w.content)}
-          editable={editWindowOpenNow}
-          saveFailed={saveFailed}
-          calendarToken={calendarToken}
-          onSave={(wishes) => {
-            update({
-              ...state,
-              wishes: state.wishes.map((w, i) => ({
-                ...w,
-                content: wishes[i] ?? w.content,
-              })),
-            });
-            // The jar is the home surface: a landed save returns her to it.
-            setReviewOpen(false);
-            setReviewDismissed(true);
-          }}
-          onBack={() => {
-            setReviewOpen(false);
-            setReviewDismissed(true);
-          }}
-        />
-        {previewBar}
-      </>
-    );
-  }
-
   if (action === "reveal" && isRevealOpen(night, burned)) {
     const kept = keptWish(state);
     if (kept) {
@@ -575,25 +538,16 @@ export default function RitualApp({
           </p>
         ) : null}
         {state.sealedAt !== null && !postBurnHold ? (
-          // The post-seal review's entry from the jar screens: every quiet
-          // moment through the edit window — including while tonight's
-          // burn waits (the burn overlay sits in the slot above), never
-          // over the post-burn hold (that beat stays imagery and one
-          // line, her tab-6 rule). Before the Night 1 burn the view opens
-          // editable; after it, read-only.
+          // The sealed screens' quiet controls. The review is gone (Allie's
+          // Dec 24 rule: a sealed jar is sealed — no wish is ever re-read
+          // in-app; the beginning email is her copy), but the optional
+          // pair stays: while tonight's burn waits, the burn overlay sits
+          // in the slot above; never over the post-burn hold (that beat
+          // stays imagery and one line, her tab-6 rule).
           <>
-            <button
-              type="button"
-              className="btn-quiet"
-              onClick={() => setReviewOpen(true)}
-            >
-              {REVIEW_CONTROL}
-            </button>
             {/* The optional calendar add (Allie's approved upgrade): two
-                quiet download links beside the review control — same
-                quiet-control pattern, never automatic, no state change.
-                It rides the same hold rule: the post-burn beat above
-                keeps its silence. */}
+                quiet download links — same quiet-control pattern, never
+                automatic, no state change. */}
             <CalendarAdd token={calendarToken ?? ""} />
             {/* The send-to-a-friend invite (work order OD-8): the same
                 quiet-control pattern, closed until tapped — a form behind

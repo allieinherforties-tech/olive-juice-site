@@ -165,9 +165,9 @@ describe("punch list item 3: a server failure is never a logged-out participant"
     failing = false;
     await user.click(screen.getByRole("button", { name: ERRORS.retry }));
     await waitFor(() =>
-      // A sealed jar recovers onto its post-seal review landing (Allie's
-      // Dec 21 rule 1) — a real ritual surface, not the signup flow.
-      expect(screen.getByText("Your thirteen wishes.")).toBeTruthy(),
+      // A sealed jar recovers onto its jar screens — a real ritual
+      // surface, not the signup flow.
+      expect(screen.getByText(remainingLine(13))).toBeTruthy(),
     );
     // Retry only ever hit the state endpoint: no signup POST in the path.
     const calls = fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit?]>;
@@ -495,11 +495,10 @@ describe("RitualApp burn preview gate", () => {
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
     // Real clock is pinned before the first fire (night 0): a sealed,
-    // caught-up jar lands on the post-seal review (Allie's Dec 21 rule 1)
-    // — thirteen editable entries, no burn button, no catch-up state, and
-    // never night 13's machine.
-    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
-    expect(screen.getAllByRole("textbox")).toHaveLength(13);
+    // caught-up jar lands on the jar screens — no burn button, no
+    // catch-up state, no review surface, and never night 13's machine.
+    expect(await screen.findByText(remainingLine(13))).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: NIGHTLY.burnButton })).toBeNull();
     expect(screen.queryByText(/Night \d+ of 13/)).toBeNull();
     expect(screen.queryByRole("group", { name: "Night machine controls" })).toBeNull();
@@ -613,112 +612,50 @@ describe("RitualApp burn preview gate", () => {
   });
 });
 
-describe("the post-seal review (Allie's Dec 21 rules 1 and 2)", () => {
-  it("a sealed, caught-up jar lands on all thirteen entries, editable, and a save rides the store path", async () => {
-    const user = userEvent.setup();
-    const puts: Array<{
-      wishes?: Array<{ ordinal: number; content: string }>;
-      burnedOrdinals?: number[];
-    }> = [];
-    let served = sealedState();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (...args: [RequestInfo | URL, RequestInit?]) => {
-        const url = String(args[0]);
-        const method = args[1]?.method ?? "GET";
-        if (url.includes("/api/ritual") && method === "PUT") {
-          const body = JSON.parse((args[1]?.body as string) ?? "{}");
-          puts.push(body.state);
-          // Echo the server's reconstruction: her edit, sealed status.
-          served = {
-            ...served,
-            wishes: served.wishes.map((w, i) => ({
-              ...w,
-              content: body.state.wishes[i].content,
-            })),
-          };
-        }
-        return Response.json({ state: served }, { status: 200 });
-      }),
-    );
-    render(<RitualApp previewEnabled={false} />);
-
-    // The landing: all thirteen together, her own words in the fields.
-    await screen.findByText("Your thirteen wishes.");
-    const slips = screen.getAllByRole("textbox");
-    expect(slips).toHaveLength(13);
-    expect((slips[0] as HTMLTextAreaElement).value).toBe("Wish 1.");
-
-    // She edits her first wish and saves — the PUT carries the changed
-    // content with zero burns (the edit window stands).
-    await user.type(slips[0], " — revised");
-    await user.click(screen.getByRole("button", { name: "Save my changes" }));
-    await waitFor(() => expect(puts).toHaveLength(1));
-    expect(puts[0].burnedOrdinals).toEqual([]);
-    const edited = puts[0].wishes?.find((w) => w.ordinal === 1);
-    expect(edited?.content).toBe("Wish 1. — revised");
-    // A landed save returns her to the jar.
-    expect(await screen.findByText(remainingLine(13))).toBeTruthy();
-  });
-
-  it("after the Night 1 burn the same view is read-only — no input, no save", async () => {
-    const user = userEvent.setup();
-    stubStore(sealedState([BURN_ORDER[0]]));
-    render(<RitualApp previewEnabled={false} />);
-
-    // Night 0 with one burn is still the wait: the jar screens show, and
-    // the review rides the quiet control.
-    await screen.findByText(remainingLine(12));
-    await user.click(screen.getByRole("button", { name: "Review my wishes" }));
-
-    // Read-only: her thirteen words as folded — text, not inputs — with
-    // no save control anywhere.
-    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.getByText("Wish 1.")).toBeTruthy();
-    expect(screen.getByText("The kept one.")).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "Save my changes" }),
-    ).toBeNull();
-    expect(
-      screen.getByText(
-        "Your wishes are sealed in as written — the jar keeps them for you.",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("with the window open, the review opens editable from the jar screens", async () => {
-    const user = userEvent.setup();
+describe("the sealed jar never re-reads the wishes (Allie's Dec 24 rule)", () => {
+  it("a sealed jar lands on the jar screens with no review surface anywhere", async () => {
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
 
-    await screen.findByText("Your thirteen wishes.");
-    // Back to the jar (the review is the landing; Back dismisses it).
-    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
-    expect(await screen.findByText(remainingLine(13))).toBeTruthy();
-    // The quiet control re-opens the same view, still editable.
-    await user.click(screen.getByRole("button", { name: "Review my wishes" }));
-    expect(await screen.findByText("Your thirteen wishes.")).toBeTruthy();
-    expect(screen.getAllByRole("textbox")).toHaveLength(13);
+    await screen.findByText(remainingLine(13));
+    // No review control, no thirteen-together view, no text anywhere:
+    // once the jar seals, the participant never re-reads a wish in-app —
+    // the beginning email is her copy.
     expect(
-      screen.getByText(
-        "Edit right up until your first wish burns — after that, the jar keeps them exactly as written.",
-      ),
+      screen.queryByRole("button", { name: "Review my wishes" }),
+    ).toBeNull();
+    expect(screen.queryByText("Your thirteen wishes.")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("the same holds after the Night 1 burn — the optional pair rides without it", async () => {
+    stubStore(sealedState([BURN_ORDER[0]]));
+    render(<RitualApp previewEnabled={false} />);
+
+    await screen.findByText(remainingLine(12));
+    expect(
+      screen.queryByRole("button", { name: "Review my wishes" }),
+    ).toBeNull();
+    expect(screen.queryByText("Your thirteen wishes.")).toBeNull();
+    // The calendar pair and the friend invite still ride the sealed
+    // screens — neither carries wish text.
+    expect(
+      screen.getByRole("link", { name: "Add the ritual to your calendar" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Send this to a friend" }),
     ).toBeTruthy();
   });
 });
 
+
 describe("the optional calendar add (Allie's approved upgrade)", () => {
-  it("rides the sealed jar screens beside 'Review my wishes' — never automatic", async () => {
-    const user = userEvent.setup();
+  it("rides the sealed jar screens — never automatic", async () => {
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
 
-    // The review is the landing for a caught-up sealed jar; Back returns
-    // to the jar screens where both controls sit together — the review
-    // control and the calendar pair, each optional, each a plain link.
-    await screen.findByText("Your thirteen wishes.");
-    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    // The sealed jar screens carry the calendar pair — each optional,
+    // each a plain link.
     await screen.findByText(remainingLine(13));
     const calendar = await screen.findByRole("link", {
       name: "Add the ritual to your calendar",
@@ -732,22 +669,6 @@ describe("the optional calendar add (Allie's approved upgrade)", () => {
     expect((subtle as HTMLAnchorElement).getAttribute("href")).toBe(
       "/api/calendar",
     );
-    expect(
-      screen.getByRole("button", { name: "Review my wishes" }),
-    ).toBeTruthy();
-  });
-
-  it("shows in the review view beside its back control", async () => {
-    stubStore(sealedState());
-    render(<RitualApp previewEnabled={false} />);
-
-    await screen.findByText("Your thirteen wishes.");
-    expect(
-      screen.getByRole("link", { name: "Add the ritual to your calendar" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "or download the .ics file" }),
-    ).toBeTruthy();
   });
 
   it("stands down over the post-burn hold — the beat keeps its silence", async () => {
@@ -766,10 +687,7 @@ describe("the send-to-a-friend invite (work order OD-8)", () => {
     stubStore(sealedState());
     render(<RitualApp previewEnabled={false} />);
 
-    await screen.findByText("Your thirteen wishes.");
-    await userEvent
-      .setup()
-      .click(screen.getByRole("button", { name: "Back to the jar" }));
+    await screen.findByText(remainingLine(13));
     expect(
       await screen.findByRole("button", { name: "Send this to a friend" }),
     ).toBeTruthy();
@@ -814,8 +732,7 @@ describe("the send-to-a-friend invite (work order OD-8)", () => {
     );
     render(<RitualApp previewEnabled={false} />);
 
-    await screen.findByText("Your thirteen wishes.");
-    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await screen.findByText(remainingLine(13));
     await user.click(
       await screen.findByRole("button", { name: "Send this to a friend" }),
     );
@@ -850,8 +767,7 @@ describe("the send-to-a-friend invite (work order OD-8)", () => {
     );
     render(<RitualApp previewEnabled={false} />);
 
-    await screen.findByText("Your thirteen wishes.");
-    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await screen.findByText(remainingLine(13));
     await user.click(
       await screen.findByRole("button", { name: "Send this to a friend" }),
     );
@@ -877,8 +793,7 @@ describe("the send-to-a-friend invite (work order OD-8)", () => {
     );
     render(<RitualApp previewEnabled={false} />);
 
-    await screen.findByText("Your thirteen wishes.");
-    await user.click(screen.getByRole("button", { name: "Back to the jar" }));
+    await screen.findByText(remainingLine(13));
     await user.click(
       await screen.findByRole("button", { name: "Send this to a friend" }),
     );
