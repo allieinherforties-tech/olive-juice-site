@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "send:night7": "tsx scripts/send-night7.ts"
   },
   "dependencies": {
     "next": "16.3.7",
@@ -29,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.7",
     "jsdom": "^27",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^3.2.4",
     "yaml": "^2.9.1"
