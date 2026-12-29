@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "send:night7": "tsx scripts/send-night7.ts"
+    "send:night": "tsx scripts/send-night.ts"
   },
   "dependencies": {
     "next": "16.3.7",
