@@ -1,8 +1,8 @@
 /**
- * Night 7 manual send (todo_xCTdhfXI). The Dec 27 8pm ET sweep window was
- * missed to a GitHub scheduler outage, and decideCatchUp only ever sends
- * the CURRENT night — so without this script Night 7 never reaches the ET
- * cohort: the next sweep sends Night 8 with a catch-up line instead.
+ * Manual nightly send, any ritual night (generalizes PR #129's Night 7
+ * rescue). The scheduled sweep only ever sends the CURRENT night, so a
+ * missed window strands a night forever — this script re-sends any single
+ * night on demand.
  *
  * Everything is read from the environment (platform secret injection is
  * unavailable). Required env vars:
@@ -25,27 +25,27 @@
  * performs no sends and no send_log writes. `--send` goes live: paced
  * Resend sends (transportFromEnv wires the PR #123 PacedTransport — a
  * 200ms floor plus one 429 retry) followed by a send_log row
- * (night=7, status=sent) per successful send, with the engine's
+ * (night=N, status=sent) per successful send, with the engine's
  * per-participant failure isolation.
  *
  * Usage:
- *   npm run send:night7             # dry run (default)
- *   npm run send:night7 -- --send   # live send
+ *   npm run send:night -- --night=9                            # dry run (default)
+ *   npm run send:night -- --night=9 --tz=America/New_York      # one cohort
+ *   npm run send:night -- --night=9 --send                     # live send
  */
 
+import { resolve } from "path";
+import { fileURLToPath } from "url";
+
+import { NIGHT_COUNT } from "@/lib/nights";
 import { PostgresWishStore } from "@/lib/db/postgres-store";
 import type { ParticipantRecord, SendLogRecord } from "@/lib/db/store";
 import { createDeepLinkToken, createUnsubscribeToken } from "@/lib/email/tokens";
 import { renderNightlyEmail, type RenderedEmail, type TemplateLinks } from "@/lib/email/templates";
 import { transportFromEnv } from "@/lib/email/transport";
 
-export const NIGHT = 7;
-export const ET_TIMEZONE = "America/New_York";
-/** The ET roster as of the Dec 27 miss — drift is a warning, not a stop. */
-export const EXPECTED_ET_COUNT = 15;
-
 /**
- * QA/staging accounts that must never receive the manual send. Prefix
+ * QA/staging accounts that must never receive a manual send. Prefix
  * match on the full email (the markers live in the local part), so
  * anything carrying them is a test fixture, not a participant.
  */
@@ -61,31 +61,92 @@ export function isQaEmail(email: string): boolean {
   return QA_EMAIL_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 }
 
+export interface NightSelection {
+  /** The ritual night to send (1–NIGHT_COUNT). */
+  night: number;
+  /**
+   * Optional IANA timezone filter. The scheduled sweep scopes every
+   * decision to the participant's local 8pm window; a manual run derives
+   * its cohort the same way — pass --tz to target one window, omit it to
+   * reach every cohort.
+   */
+  timezone?: string;
+}
+
 export type SkipReason =
   | "qa-email"
   | "unsubscribed"
-  | "outside-et-cohort"
-  | "night-7-already-sent";
+  | "outside-tz-filter"
+  | "night-already-sent";
 
 export interface SelectionResult {
   recipients: ParticipantRecord[];
-  /** Recipients who already received night 8 — included, but warned. */
-  night8Ahead: ParticipantRecord[];
+  /** Recipients who already received the NEXT night — included, but warned. */
+  nextNightAhead: ParticipantRecord[];
   skipped: Array<{ email: string; reason: SkipReason }>;
+}
+
+export class InvalidNightFlag extends Error {}
+
+/**
+ * Parse the --night flag's value. Requiring the flag (rather than deriving
+ * tonight's night from the clock) keeps a manual send deliberate: the
+ * operator states which night they are rescuing, and the range check
+ * against NIGHT_COUNT keeps the ritual's own bounds authoritative.
+ */
+export function parseNight(value: string): number {
+  const night = Number(value);
+  if (!Number.isInteger(night) || night < 1 || night > NIGHT_COUNT) {
+    throw new InvalidNightFlag(`--night must be an integer 1–${NIGHT_COUNT}, got "${value}"`);
+  }
+  return night;
+}
+
+export interface CliFlags extends NightSelection {
+  send: boolean;
+}
+
+export function parseFlags(argv: readonly string[]): CliFlags {
+  const selection = { night: undefined as number | undefined, timezone: undefined as string | undefined };
+  let send = false;
+  for (const arg of argv) {
+    if (arg === "--send") {
+      send = true;
+      continue;
+    }
+    if (arg === "--dry-run") continue;
+    if (arg.startsWith("--night=")) {
+      selection.night = parseNight(arg.slice("--night=".length));
+      continue;
+    }
+    if (arg.startsWith("--tz=")) {
+      selection.timezone = arg.slice("--tz=".length);
+      continue;
+    }
+    throw new Error(
+      `unknown flag: ${arg} (supported: --night=N, --tz=IANA_ZONE, --send, --dry-run)`,
+    );
+  }
+  if (selection.night === undefined) {
+    throw new Error(`--night=N is required (1–${NIGHT_COUNT}) — state which night you are rescuing`);
+  }
+  return { night: selection.night, timezone: selection.timezone, send };
 }
 
 /**
  * The participant-selection filter (unit-tested in
- * tests/email/sendNight7.test.ts). Checks run cheapest-and-hardest
+ * tests/email/sendNight.test.ts). Checks run cheapest-and-hardest
  * first: QA accounts are excluded before anything else, so a staging
  * fixture is never even considered for a send.
  */
-export function selectNight7Recipients(
+export function selectNightRecipients(
   participants: ParticipantRecord[],
+  selection: NightSelection,
   sendLogOf: (participantId: string) => SendLogRecord[],
 ): SelectionResult {
+  const { night, timezone } = selection;
   const recipients: ParticipantRecord[] = [];
-  const night8Ahead: ParticipantRecord[] = [];
+  const nextNightAhead: ParticipantRecord[] = [];
   const skipped: SelectionResult["skipped"] = [];
 
   for (const participant of participants) {
@@ -97,27 +158,27 @@ export function selectNight7Recipients(
       skipped.push({ email: participant.email, reason: "unsubscribed" });
       continue;
     }
-    if (participant.timezone !== ET_TIMEZONE) {
-      skipped.push({ email: participant.email, reason: "outside-et-cohort" });
+    if (timezone && participant.timezone !== timezone) {
+      skipped.push({ email: participant.email, reason: "outside-tz-filter" });
       continue;
     }
-    // Idempotency lock: an existing sent row for night 7 means the email
-    // went out (a partial manual run, or a recovery) — never resend.
+    // Idempotency lock: an existing sent row for this night means the
+    // email went out (a partial manual run, or a recovery) — never resend.
     const log = sendLogOf(participant.id);
-    if (log.some((e) => e.night === NIGHT && e.status === "sent")) {
-      skipped.push({ email: participant.email, reason: "night-7-already-sent" });
+    if (log.some((e) => e.night === night && e.status === "sent")) {
+      skipped.push({ email: participant.email, reason: "night-already-sent" });
       continue;
     }
-    if (log.some((e) => e.night === NIGHT + 1 && e.status === "sent")) {
-      // The sweep already moved them to night 8. Night 7 still goes out —
-      // Allie asked for the whole cohort to receive it — but the operator
-      // sees the anomaly before committing.
-      night8Ahead.push(participant);
+    if (log.some((e) => e.night === night + 1 && e.status === "sent")) {
+      // The sweep already moved them to the next night. This night still
+      // goes out — the whole cohort receives it — but the operator sees
+      // the anomaly before committing.
+      nextNightAhead.push(participant);
     }
     recipients.push(participant);
   }
 
-  return { recipients, night8Ahead, skipped };
+  return { recipients, nextNightAhead, skipped };
 }
 
 function appBaseUrl(): string {
@@ -131,22 +192,13 @@ function tokenSecretConfigured(): boolean {
 function requiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`${name} is required (see the header of scripts/send-night7.ts)`);
+    throw new Error(`${name} is required (see the header of scripts/send-night.ts)`);
   }
   return value;
 }
 
-function parseFlags(argv: readonly string[]): { send: boolean } {
-  for (const arg of argv) {
-    if (arg !== "--send" && arg !== "--dry-run") {
-      throw new Error(`unknown flag: ${arg} (supported: --send, --dry-run)`);
-    }
-  }
-  return { send: argv.includes("--send") };
-}
-
-async function run(): Promise<number> {
-  const { send } = parseFlags(process.argv.slice(2));
+async function run(argv: readonly string[]): Promise<number> {
+  const { send, night, timezone } = parseFlags(argv);
 
   // Env contract before anything touches the network or the database.
   const databaseUrl = requiredEnv("DATABASE_URL");
@@ -168,21 +220,21 @@ async function run(): Promise<number> {
       logs.set(participant.id, await store.getSendLog(participant.id));
     }
 
-    const result = selectNight7Recipients(participants, (id) => logs.get(id) ?? []);
+    const result = selectNightRecipients(
+      participants,
+      { night, timezone },
+      (id) => logs.get(id) ?? [],
+    );
 
+    const cohortLabel = timezone ? ` (${timezone})` : " (all cohorts)";
     console.log(`participants considered: ${participants.length}`);
-    console.log(`night ${NIGHT} recipients: ${result.recipients.length}`);
-    if (result.recipients.length !== EXPECTED_ET_COUNT) {
-      console.warn(
-        `note: expected ~${EXPECTED_ET_COUNT} ET recipients, found ${result.recipients.length} — check the roster before --send`,
-      );
-    }
+    console.log(`night ${night} recipients${cohortLabel}: ${result.recipients.length}`);
     for (const { email, reason } of result.skipped) {
       console.log(`  skip ${email}: ${reason}`);
     }
-    for (const participant of result.night8Ahead) {
+    for (const participant of result.nextNightAhead) {
       console.warn(
-        `  note: ${participant.email} already received night ${NIGHT + 1} (the sweep moved them on); night ${NIGHT} still goes out so the sequence stays complete`,
+        `  note: ${participant.email} already received night ${night + 1} (the sweep moved them on); night ${night} still goes out so the sequence stays complete`,
       );
     }
 
@@ -208,13 +260,13 @@ async function run(): Promise<number> {
         const links: TemplateLinks = {
           baseUrl,
           deepLinkToken: createDeepLinkToken(
-            { participantId: participant.id, night: NIGHT },
+            { participantId: participant.id, night },
             now,
           ),
           unsubscribeToken: createUnsubscribeToken(participant.id),
         };
         const rendered: RenderedEmail = renderNightlyEmail({
-          night: NIGHT,
+          night,
           firstName: participant.firstName,
           links,
           catchUpLine: null,
@@ -234,7 +286,7 @@ async function run(): Promise<number> {
           text: rendered.text,
         });
         await store.logSend({
-          night: NIGHT,
+          night,
           participantId: participant.id,
           sentAt: now,
           status: "sent",
@@ -271,8 +323,12 @@ async function run(): Promise<number> {
 }
 
 // Script entry only — the test suite imports the pure functions above.
-if (process.argv[1]?.endsWith("send-night7.ts")) {
-  run()
+// Compare real paths, not the argv basename, so renamed copies of this
+// script still execute (the Night 8 rescue needed a guard patch under the
+// old endsWith check). Under the vitest runner argv[1] is vitest's own
+// binary, so the guard stays silent during tests.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  run(process.argv.slice(2))
     .then((code) => process.exit(code))
     .catch((error: unknown) => {
       console.error(error instanceof Error ? error.message : String(error));
