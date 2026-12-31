@@ -78,11 +78,17 @@ export function litNight(now: Date, timeZone: string): number {
 }
 
 /**
- * The night-13 reveal opens only once all twelve burns are done
- * and the thirteenth night (or later) has arrived.
+ * The reveal opens on night TWELVE — local Jan 1 at 8pm, one night earlier
+ * than the calendar's night 13 (Allie's Dec 31 spec change) — once the
+ * twelve burns are done. The burn count stays a necessary condition: a
+ * participant behind on burns keeps the standard locked/catch-up state
+ * and meets the keeper only after burning down to the final wish, so two
+ * sealed slips never sit beside a revealed keepsake. Night arithmetic
+ * rides litNight's IANA zones (Pacific/Chatham included), and the
+ * night-13 email keeps its own Jan 2 schedule.
  */
 export function isRevealOpen(night: number, burnedCount: number): boolean {
-  return night >= NIGHT_COUNT && burnedCount >= NIGHT_COUNT - 1;
+  return night >= NIGHT_COUNT - 1 && burnedCount >= NIGHT_COUNT - 1;
 }
 
 /** How the first fire names itself in copy, in the participant's own clock. */

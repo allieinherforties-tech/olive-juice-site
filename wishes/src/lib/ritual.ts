@@ -53,8 +53,8 @@ export type NextAction =
   | "write" // jar not sealed: finish the thirteen slips
   | "catch-up" // sealed, behind the calendar: burn the next waiting wish in burn order
   | "burn" // sealed, on pace: tonight's burn
-  | "reveal" // twelve burns done, night 13 arrived
-  | "wait"; // everything written and burned on schedule; reveal not yet open
+  | "reveal" // twelve burns done and the reveal night lit (night 12, Jan 1 8pm)
+  | "wait"; // everything written, nothing owed, no burn open yet
 
 /**
  * Which action is next, given the state and tonight's ritual night number
@@ -64,8 +64,14 @@ export function nextAction(state: RitualState, night: number): NextAction {
   const allWritten = state.wishes.length === NIGHT_COUNT;
   if (!allWritten) return "write";
   const burned = state.burnedOrdinals.length;
+  // Allie's Dec 31 spec change: the keeper unlocks on night TWELVE —
+  // local Jan 1 at 8pm, one night earlier than the calendar's reveal —
+  // once the twelve burns are done. isRevealOpen (nights.ts) carries the
+  // clock-and-burns gate the screen and the server both read; a
+  // participant behind on burns takes the catch-up flow first and meets
+  // the keepsake only after burning down to the final wish.
   if (burned >= BURN_NIGHTS) {
-    return night >= NIGHT_COUNT ? "reveal" : "wait";
+    return night >= NIGHT_COUNT - 1 ? "reveal" : "wait";
   }
   // Hard gate (spec): nothing burns before the first fire lights — a
   // sealed jar waits out the pre-ritual days (night 0).
@@ -122,9 +128,9 @@ export function catchUpSessionSize(
  *     wish is the keeper and can never burn — not even by a crafted PUT),
  *   - the burns would exceed the twelve burnable wishes, or
  *   - the burns would exceed `maxTotalBurns` — the nights that have
- *     actually closed (night − 1) in production; the staging time machine
- *     (BURN_PREVIEW=1) passes BURN_NIGHTS, standing the calendar clause
- *     down while the other two still hold.
+ *     lit, tonight's own wish included (night) in production; the
+ *     staging time machine (BURN_PREVIEW=1) passes BURN_NIGHTS,
+ *     standing the calendar clause down while the other two still hold.
  */
 export function rejectedBurns(
   current: RitualState,
@@ -144,13 +150,13 @@ export function rejectedBurns(
  * slip's words never travel to the client — the jar is sealed, the
  * beginning email holds her copy, and the app itself shows nothing. The
  * one exception is the keeper (ordinal 13, never burned): its text is
- * served once the reveal is open — twelve burns done and night thirteen
- * lit, the same isRevealOpen definition the client gates the screen on —
- * so the keepsake renders on a fresh load as well as in the session that
- * landed the twelfth burn. (meta.revealedOrdinal has no writer anywhere
- * in the app — the route persists it if a client sends it, and none does
- * — so it cannot be the gate.) Pure so the redaction rule is testable
- * apart from the route.
+ * served once the reveal is open — twelve burns done and night twelve
+ * lit (local Jan 1 8pm), the same isRevealOpen definition the client
+ * gates the screen on — so the keepsake renders on a fresh load as well
+ * as in the session that landed the twelfth burn. (meta.revealedOrdinal
+ * has no writer anywhere in the app — the route persists it if a client
+ * sends it, and none does — so it cannot be the gate.) Pure so the
+ * redaction rule is testable apart from the route.
  */
 export function redactWishContent(
   wish: { ordinal: number; content: string | null; status: Wish["status"] },
@@ -161,7 +167,7 @@ export function redactWishContent(
   // applyBurn by carrying an empty string in the burned slot.
   if (wish.status === "burned") return "";
   // The exemption is the KEEPER'S alone, and only with the twelve burns
-  // done and the calendar night lit (revealOpen) — never a sealed slip
+  // done and the reveal night lit (revealOpen) — never a sealed slip
   // in general.
   const keeperRevealed =
     wish.ordinal === NIGHT_COUNT && burnedCount >= BURN_NIGHTS && revealOpen;

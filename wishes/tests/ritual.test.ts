@@ -82,12 +82,17 @@ describe("nextAction", () => {
     expect(nextAction(caught, 2)).toBe("burn");
   });
 
-  it("gates the reveal on twelve burns AND night thirteen", () => {
+  it("gates the reveal on twelve burns AND night twelve (local Jan 1 8pm)", () => {
     const allBurned = burned(sealedState(), BURN_NIGHTS);
-    expect(nextAction(allBurned, 12)).toBe("wait"); // burned out, date not arrived
+    // Allie's Dec 31 spec change: the keeper unlocks one night early —
+    // night 12, local Jan 1 at 8pm — but the clock still gates it: night
+    // 11 (before 8pm Jan 1) keeps the wait standing, and burn completion
+    // stays necessary (a behind participant keeps the catch-up flow).
+    expect(nextAction(allBurned, 11)).toBe("wait"); // burned out, 8pm Jan 1 not arrived
+    expect(nextAction(allBurned, 12)).toBe("reveal");
     expect(nextAction(allBurned, 13)).toBe("reveal");
     const eleven = burned(sealedState(), BURN_NIGHTS - 1);
-    expect(nextAction(eleven, 13)).toBe("catch-up"); // date arrived, burns outstanding
+    expect(nextAction(eleven, 13)).toBe("catch-up"); // burns outstanding, any night
   });
 });
 

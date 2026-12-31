@@ -270,22 +270,26 @@ describe("reveal email rendering", () => {
   it("renders the base night-13 copy without a name", () => {
     const email = renderRevealEmail({ firstName: null, links: LINKS });
     expect(email.subject).toBe("Night 13 Reminder");
-    // Allie's Dec 21 series rewrite, base variant: the old "Twelve went
-    // into the fire, unread..." lead is gone entirely — hers verbatim.
+    // Allie's Dec 31 reframe: the keepsake has been open in-app since
+    // Jan 1 8pm local, so the send is a warm reminder to come back —
+    // never a reveal announcement, never naming the wish.
     expect(email.text).toContain(
-      "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027.",
+      "Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began.",
     );
     expect(email.text).toContain(
-      "I hope you feel like this has all been worthwhile (https://www.youtube.com/watch?v=t365MuktYQs).",
+      "come sit with your jar and see what remains (https://www.youtube.com/watch?v=t365MuktYQs).",
     );
     expect(email.text).toContain("Night 13");
+    // The reframe's no-spoiler rule: nothing that quotes the reveal
+    // screen or the wish itself.
+    expect(email.text).not.toContain("glows");
+    expect(email.text).not.toContain("open your wish");
   });
 
   it("renders the with-name night-13 variant", () => {
     const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
-    // Her capital T after the name clause is intentional style — kept.
     expect(email.text).toContain(
-      "Robin, Tonight, your thirteenth wish glows instead of burning.",
+      "Robin, Your jar is still holding one wish",
     );
     expect(email.text).not.toContain("{first name}");
   });
@@ -306,7 +310,7 @@ describe("reveal email rendering", () => {
   it("renders the reveal's full anchor exactly (evidence night)", () => {
     const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
     expect(email.html).toContain(
-      anchor("https://www.youtube.com/watch?v=t365MuktYQs", "all been worthwhile"),
+      anchor("https://www.youtube.com/watch?v=t365MuktYQs", "what remains"),
     );
   });
 

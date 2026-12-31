@@ -116,27 +116,35 @@ describe("litNight — inside the window and its close", () => {
 });
 
 describe("isRevealOpen", () => {
-  it("stays closed before the thirteenth night", () => {
-    expect(isRevealOpen(12, 12)).toBe(false);
+  it("stays closed before night twelve — before local Jan 1 at 8pm", () => {
+    // Allie's Dec 31 spec change: night 12 lights at 8pm local Jan 1 —
+    // one night earlier than the calendar's night 13. Night 11 (Dec 31
+    // past 8pm) still holds the keeper closed, even with twelve burns.
+    expect(isRevealOpen(11, 12)).toBe(false);
   });
 
-  it("the thirteenth wish stays sealed through Jan 1's night", () => {
-    // Jan 1 8pm local lights night 12 — even with all twelve burns done,
-    // the keeper stays sealed until the reveal night.
+  it("the thirteenth wish stays sealed until night 12 lights locally", () => {
+    // Jan 1 7pm local still runs night 11 — the keeper stays sealed.
+    // Night 12 lights at 8pm local Jan 1 (2027-01-02T01:00 New York):
+    // the same moment, twelve burns done, the keepsake opens.
     const zone = "America/New_York";
-    expect(litNight(localAt("2027-01-01T20:00", zone), zone)).toBe(12);
-    expect(isRevealOpen(12, 12)).toBe(false);
+    expect(litNight(localAt("2027-01-01T19:00", zone), zone)).toBe(11);
+    expect(litNight(localAt("2027-01-02T01:00", zone), zone)).toBe(12);
+    expect(isRevealOpen(11, 12)).toBe(false);
+    expect(isRevealOpen(12, 12)).toBe(true);
   });
 
-  it("stays closed with burns outstanding", () => {
+  it("stays closed with burns outstanding — even on the reveal night", () => {
+    expect(isRevealOpen(12, 11)).toBe(false);
     expect(isRevealOpen(13, 11)).toBe(false);
   });
 
-  it("opens on the thirteenth night after twelve burns", () => {
-    expect(isRevealOpen(13, 12)).toBe(true);
+  it("opens on night twelve after twelve burns", () => {
+    expect(isRevealOpen(12, 12)).toBe(true);
   });
 
-  it("stays open after the thirteenth night", () => {
+  it("stays open after night twelve", () => {
+    expect(isRevealOpen(13, 12)).toBe(true);
     expect(isRevealOpen(14, 12)).toBe(true);
   });
 });

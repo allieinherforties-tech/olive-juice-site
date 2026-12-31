@@ -385,3 +385,50 @@ describe("beginning-email safety net", () => {
     });
   });
 });
+
+describe("night 13 reminder (Allie's Dec 31 rule)", () => {
+  /** 2027-01-02 20:00 ET — night 13's send window in New York. */
+  const NIGHT13_NY = new Date("2027-01-03T01:00:00Z");
+
+  it("skips a participant who has already opened the keepsake", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT13_NY);
+      await store.upsertParticipant(
+        fakeParticipant({ id: "p-1", email: "friend@example.com" }),
+      );
+      // The read receipt (reveal_viewed_at) is the skip lock — stamped
+      // when the reveal screen actually served the keeper's text.
+      await store.saveRitualMeta("p-1", {
+        revealViewedAt: "2027-01-01T21:00:00.000Z",
+      });
+
+      const result = await runNightlySends(deps);
+      expect(result.sent).toBe(0);
+      const outcome = result.outcomes.find((o) => o.participantId === "p-1");
+      expect(outcome?.outcome).toBe("skipped");
+      expect(outcome?.detail).toBe("keepsake already accessed");
+      expect(transport.sent()).toHaveLength(0);
+      expect(store.sendLog).toHaveLength(0);
+    });
+  });
+
+  it("sends the reminder copy — not a reveal announcement — to everyone else", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT13_NY);
+      // Twelve burns done but the keepsake never opened: still reminded.
+      await store.upsertParticipant(
+        fakeParticipant({ id: "p-1", email: "friend@example.com" }),
+      );
+
+      const result = await runNightlySends(deps);
+      expect(result.sent).toBe(1);
+      const email = transport.sent()[0];
+      expect(email.subject).toBe("Night 13 Reminder");
+      // The reminder register: a warm nudge back to the jar, never the
+      // reveal announcement the old copy carried.
+      expect(email.text).toContain("Your jar is still holding one wish");
+      expect(email.text).not.toContain("glows instead of burning");
+      expect(email.text).not.toContain("Come open your wish for 2027");
+    });
+  });
+});

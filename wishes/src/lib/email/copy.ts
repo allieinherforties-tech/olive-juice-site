@@ -120,10 +120,16 @@ export function nightlyEmail(night: number): NamedCopy {
   };
 }
 
-/** Night 13, deck surface 8. Subject rides the uniform nightly rule. */
+/**
+ * Night 13, deck surface 8 — reframed Dec 31 (Allie's decision): the
+ * keepsake has been open in-app since Jan 1, 8pm local, so the send is a
+ * warm reminder to come back, not a reveal announcement — it never names
+ * the wish or quotes the screen. Subject still rides the uniform nightly
+ * rule. Deck cell pending update; flagged in the PR.
+ */
 export function revealEmail(): NamedCopy {
   const revealBody =
-    "Tonight, your thirteenth wish glows instead of burning. Come open your wish for 2027. I hope you feel like this has «all been worthwhile».";
+    "Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began. Whenever you’re ready, come sit with your jar and see «what remains».";
   return {
     base: {
       subject: nightlySubject(13),
