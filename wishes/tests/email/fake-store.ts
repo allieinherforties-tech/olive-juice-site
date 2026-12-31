@@ -210,6 +210,7 @@ export class FakeWishStore implements WishStore {
       sealedAt: Date | null;
       revealedOrdinal: number | null;
       beginningEmailSentAt: Date | null;
+      revealViewedAt: Date | null;
     }
   >();
 
@@ -217,11 +218,13 @@ export class FakeWishStore implements WishStore {
     sealedAt: Date | null;
     revealedOrdinal: number | null;
     beginningEmailSentAt: Date | null;
+    revealViewedAt: Date | null;
   }> {
     return this.ritualMeta.get(participantId) ?? {
       sealedAt: null,
       revealedOrdinal: null,
       beginningEmailSentAt: null,
+      revealViewedAt: null,
     };
   }
 
@@ -231,15 +234,17 @@ export class FakeWishStore implements WishStore {
       sealedAt?: string | null;
       revealedOrdinal?: number | null;
       beginningEmailSentAt?: string | null;
+      revealViewedAt?: string | null;
     },
   ): Promise<void> {
     const current = this.ritualMeta.get(participantId) ?? {
       sealedAt: null,
       revealedOrdinal: null,
       beginningEmailSentAt: null,
+      revealViewedAt: null,
     };
     // Same coalesce contract as Postgres: null keys keep the stored value
-    // (the seal never unseals, the marker is never unstamped).
+    // (the seal never unseals, the markers are never unstamped).
     this.ritualMeta.set(participantId, {
       sealedAt:
         meta.sealedAt !== undefined
@@ -257,6 +262,12 @@ export class FakeWishStore implements WishStore {
             ? new Date(meta.beginningEmailSentAt)
             : current.beginningEmailSentAt
           : current.beginningEmailSentAt,
+      revealViewedAt:
+        meta.revealViewedAt !== undefined
+          ? meta.revealViewedAt
+            ? new Date(meta.revealViewedAt)
+            : current.revealViewedAt
+          : current.revealViewedAt,
     });
   }
 }

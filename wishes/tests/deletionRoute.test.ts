@@ -173,8 +173,10 @@ describe("the preview burn-cap lift's wall (OD-7 D1)", () => {
 
   beforeEach(() => {
     stubSealedJar();
-    // Night 1 is lit (the first fire lit at 8pm Dec 21 UTC) — the closed
-    // calendar owes nothing: the cap is 0. Same time in both branches.
+    // Night 1 is lit (the first fire lit at 8pm Dec 21 UTC) — tonight's
+    // own wish may burn (cap 1, the PR #95 off-by-one fix); a second
+    // burn in the same window is one ahead of the calendar. Same time
+    // in both branches.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-22T00:00:00Z"));
   });
@@ -187,12 +189,15 @@ describe("the preview burn-cap lift's wall (OD-7 D1)", () => {
     expect(mocks.store.burnWish).not.toHaveBeenCalled();
   });
 
-  it("keeps the calendar cap without the flag even for one burn", async () => {
+  it("lands tonight's own burn without the lift — the PR #95 off-by-one fix", async () => {
     process.env.BURN_PREVIEW = "1";
     delete process.env.DELETE_ENABLED;
+    // Night 1's own wish burns in night 1's window: the cap is the
+    // nights that have lit (1), not the nights that have closed (0).
     const response = await PUT(putRequest([1]));
-    expect(response.status).toBe(409);
-    expect(mocks.store.burnWish).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(mocks.store.burnWish).toHaveBeenCalledTimes(1);
+    expect(mocks.store.burnWish).toHaveBeenCalledWith(PARTICIPANT, 1);
   });
 
   it("with the flag, staging QA burns the full pile out of calendar order", async () => {

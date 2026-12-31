@@ -335,13 +335,15 @@ export class PostgresWishStore implements WishStore {
     sealedAt: Date | null;
     revealedOrdinal: number | null;
     beginningEmailSentAt: Date | null;
+    revealViewedAt: Date | null;
   }> {
     const result = await this.pool.query<{
       sealed_at: Date | null;
       revealed_ordinal: number | null;
       beginning_email_sent_at: Date | null;
+      reveal_viewed_at: Date | null;
     }>(
-      "select sealed_at, revealed_ordinal, beginning_email_sent_at from ritual_state where participant_id = $1",
+      "select sealed_at, revealed_ordinal, beginning_email_sent_at, reveal_viewed_at from ritual_state where participant_id = $1",
       [participantId],
     );
     const row = result.rows[0];
@@ -350,6 +352,9 @@ export class PostgresWishStore implements WishStore {
       revealedOrdinal: row?.revealed_ordinal ?? null,
       beginningEmailSentAt: row?.beginning_email_sent_at
         ? new Date(row.beginning_email_sent_at)
+        : null,
+      revealViewedAt: row?.reveal_viewed_at
+        ? new Date(row.reveal_viewed_at)
         : null,
     };
   }
@@ -360,26 +365,31 @@ export class PostgresWishStore implements WishStore {
       sealedAt?: string | null;
       revealedOrdinal?: number | null;
       beginningEmailSentAt?: string | null;
+      revealViewedAt?: string | null;
     },
   ): Promise<void> {
     // Null keys keep the stored value: the seal never unseals, the
-    // revealed wish is never un-kept, and the beginning-email marker is
-    // never unstamped — there is no clear path for any of the three.
+    // revealed wish is never un-kept, the beginning-email marker is
+    // never unstamped, and the keepsake is never un-opened — there is
+    // no clear path for any of the four.
     await this.pool.query(
-      `insert into ritual_state (participant_id, sealed_at, revealed_ordinal, beginning_email_sent_at)
-       values ($1, $2::timestamptz, $3::smallint, $4::timestamptz)
+      `insert into ritual_state (participant_id, sealed_at, revealed_ordinal, beginning_email_sent_at, reveal_viewed_at)
+       values ($1, $2::timestamptz, $3::smallint, $4::timestamptz, $5::timestamptz)
        on conflict (participant_id) do update set
          sealed_at = coalesce(excluded.sealed_at, ritual_state.sealed_at),
          revealed_ordinal = coalesce(
            excluded.revealed_ordinal, ritual_state.revealed_ordinal),
          beginning_email_sent_at = coalesce(
            excluded.beginning_email_sent_at, ritual_state.beginning_email_sent_at),
+         reveal_viewed_at = coalesce(
+           excluded.reveal_viewed_at, ritual_state.reveal_viewed_at),
          updated_at = now()`,
       [
         participantId,
         meta.sealedAt ?? null,
         meta.revealedOrdinal ?? null,
         meta.beginningEmailSentAt ?? null,
+        meta.revealViewedAt ?? null,
       ],
     );
   }

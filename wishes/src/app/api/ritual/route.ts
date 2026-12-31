@@ -41,11 +41,15 @@ import { isRevealOpen, litNight } from "@/lib/nights";
  * incoming content against the UNREDACTED truth, so a pre-redaction
  * client's stale full content still compares equal instead of 409ing.
  */
-async function reconstructState(
+async function reconstructStateAndMeta(
   store: WishStore,
   participantId: string,
   options: { redact?: boolean } = {},
-): Promise<RitualState> {
+): Promise<{
+  state: RitualState;
+  revealOpen: boolean;
+  revealViewedAt: Date | null;
+}> {
   const [participant, wishes, meta] = await Promise.all([
     store.getParticipant(participantId),
     store.getWishes(participantId),
@@ -54,12 +58,13 @@ async function reconstructState(
   const burnedCount = wishes.filter((w) => w.status === "burned").length;
   // The reveal's own precondition, on the server's clock — the same
   // isRevealOpen the client gates the screen with (twelve burns done,
-  // night thirteen lit in the participant's stored timezone).
+  // night twelve lit — local Jan 1 8pm — in the participant's stored
+  // timezone).
   const revealOpen = isRevealOpen(
     litNight(new Date(), participant?.timezone ?? "UTC"),
     burnedCount,
   );
-  return {
+  const state: RitualState = {
     firstName: participant?.firstName ?? "",
     wishes: wishes.map((w: WishRecord) => ({
       ordinal: w.ordinal,
@@ -80,6 +85,39 @@ async function reconstructState(
     // login instead of resetting to Big Sky once server state takes over.
     cityKey: participant?.cityKey ?? null,
   };
+  return { state, revealOpen, revealViewedAt: meta.revealViewedAt };
+}
+
+async function reconstructState(
+  store: WishStore,
+  participantId: string,
+  options: { redact?: boolean } = {},
+): Promise<RitualState> {
+  return (await reconstructStateAndMeta(store, participantId, options)).state;
+}
+
+/**
+ * The keepsake's read receipt (Allie's Dec 31 reminder rule): the first
+ * session response that serves the keeper's text — the GET that loads
+ * the reveal screen, or the PUT response that lands the twelfth burn —
+ * stamps reveal_viewed_at. The Night 13 email reads this marker and
+ * skips anyone who has already met their keeper; those who finished
+ * twelve burns but never opened the screen still get the reminder.
+ * Idempotent: the store's coalesce never unstamps, and the stamp only
+ * fires while the marker is null.
+ */
+async function reconstructSessionState(
+  store: WishStore,
+  participantId: string,
+): Promise<RitualState> {
+  const { state, revealOpen, revealViewedAt } =
+    await reconstructStateAndMeta(store, participantId);
+  if (revealOpen && revealViewedAt === null) {
+    await store.saveRitualMeta(participantId, {
+      revealViewedAt: new Date().toISOString(),
+    });
+  }
+  return state;
 }
 
 export async function GET(): Promise<NextResponse> {
@@ -89,7 +127,7 @@ export async function GET(): Promise<NextResponse> {
     if (!session) {
       return NextResponse.json({ error: "no session" }, { status: 401 });
     }
-    const state = await reconstructState(store, session.participantId);
+    const state = await reconstructSessionState(store, session.participantId);
     return NextResponse.json({ state });
   } finally {
     await store.close();
@@ -249,17 +287,27 @@ export async function PUT(request: Request): Promise<NextResponse> {
       const previewMode = process.env.BURN_PREVIEW === "1";
       const timezone = await participantTimezone(store, participantId);
       const nightNow = litNight(new Date(), timezone);
-      // Production: the nights that have closed cap the burns. Staging
-      // preview: the cap is the full burnable pile (the ?night override
-      // is client-side; the server's real clock is not the ritual's).
-      // OD-7 D1: the lift is destructive the same way Start fresh is —
-      // it exists to serve staging QA, so it inherits the same wall.
-      // Fail closed: without DELETE_ENABLED the calendar cap stands even
-      // if BURN_PREVIEW ever leaks onto a production config.
+      // The calendar clause caps total burns at the nights that have LIT,
+      // tonight's own wish included: wish N burns during night N's window
+      // (the calendar invite's Dec 21–Jan 1 burns, the nightly copy's
+      // "tonight brings the twelfth and final burn", and the Jan 1 8pm
+      // keepsake all assume tonight's burn can land tonight). PR #95's
+      // "nights that have closed" cap (night − 1) made the on-pace state
+      // unreachable — every nightly tap 409'd, and each wish slipped a
+      // night behind as a permanent "catch-up"; it also produced the
+      // Dec 21 red-alert incident on Night One's window (cap 0). Staging
+      // QA never caught it: the preview flag stands this clause down.
+      // The staging time machine (BURN_PREVIEW=1) rides a client-side
+      // ?night override the server cannot see, so under that flag alone
+      // the calendar clause stands down — the range and cap clauses
+      // below still apply. OD-7 D1: the lift is destructive the same
+      // way Start fresh is — fail closed: without DELETE_ENABLED the
+      // calendar cap stands even if BURN_PREVIEW ever leaks onto a
+      // production config.
       const maxTotalBurns =
         previewMode && deletionEnabled()
           ? BURN_NIGHTS
-          : Math.max(0, nightNow - 1);
+          : Math.max(0, nightNow);
       if (rejectedBurns(current, incomingBurns, maxTotalBurns)) {
         return NextResponse.json(
           { error: "that burn is not owed tonight" },
@@ -297,7 +345,10 @@ export async function PUT(request: Request): Promise<NextResponse> {
       await store.setParticipantCityKey(participantId, incoming.cityKey);
     }
 
-    const state = await reconstructState(store, participantId);
+    // The session response serves the keeper's text once the reveal is
+    // open — the same hand-off reconstructSessionState stamps the read
+    // receipt on (the client renders the reveal screen from this state).
+    const state = await reconstructSessionState(store, participantId);
     // Staging-only preview (spec OD-5, mirroring RITUAL_PREVIEW_LINKS):
     // BEGINNING_EMAIL_PREVIEW=true returns the rendered email in the seal
     // response so gate review can read it without Resend. Production

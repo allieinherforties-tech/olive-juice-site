@@ -84,6 +84,7 @@ function storedWishes(burnedSoFar: readonly number[]): WishRecord[] {
 const meta = {
   sealedAt: new Date("2026-12-21T20:00:00Z"),
   revealedOrdinal: null,
+  revealViewedAt: null as Date | null,
 };
 
 function putRequest(state: Record<string, unknown>): Request {
@@ -177,22 +178,48 @@ describe("GET after the seal (seal redaction, Dec 24)", () => {
     }
   });
 
-  it("the keeper's text stays sealed through night 12 even with twelve burns", async () => {
+  it("serves the keeper's full text on night 12 — local Jan 1 at 8pm — with twelve burns", async () => {
     serveSealedJar(BURN_ORDER);
-    // Night 12 (the wait between the last burn and the reveal): the
-    // reveal is not open yet.
+    // Allie's Dec 31 spec change: night 12 lights at 8pm local Jan 1 —
+    // the keepsake's live moment. The same session that lands the
+    // twelfth burn reads the keeper from this response.
     vi.setSystemTime(new Date("2027-01-01T21:00:00Z"));
     const response = await GET();
     const body = (await response.json()) as {
       state: { wishes: Array<{ ordinal: number; content: string }> };
     };
     const keeper = body.state.wishes.find((w) => w.ordinal === NIGHT_COUNT);
+    expect(keeper?.content).toBe("Wish 13");
+    for (const wish of body.state.wishes) {
+      if (wish.ordinal !== NIGHT_COUNT) expect(wish.content).toBe("");
+    }
+    // The read receipt stamps on the same response — the reveal screen
+    // is what renders from it (Allie's Dec 31 reminder rule).
+    expect(mocks.store.saveRitualMeta).toHaveBeenCalledWith(PARTICIPANT, {
+      revealViewedAt: expect.any(String),
+    });
+  });
+
+  it("keeps the keeper sealed before night 12 lights, even with twelve burns", async () => {
+    serveSealedJar(BURN_ORDER);
+    // Night 11 (Dec 31 past 8pm): 8pm Jan 1 has not arrived — the time
+    // gate holds the keepsake closed. (Twelve burns before night 12 is
+    // unreachable in production under the calendar cap; the gate must
+    // hold regardless.)
+    vi.setSystemTime(new Date("2026-12-31T21:00:00Z"));
+    const response = await GET();
+    const body = (await response.json()) as {
+      state: { wishes: Array<{ ordinal: number; content: string }> };
+    };
+    const keeper = body.state.wishes.find((w) => w.ordinal === NIGHT_COUNT);
     expect(keeper?.content).toBe("");
+    // Closed reveal: no read receipt.
+    expect(mocks.store.saveRitualMeta).not.toHaveBeenCalled();
   });
 
   it("serves the keeper's full text once the reveal is open — the one exception", async () => {
     serveSealedJar(BURN_ORDER);
-    // Night 13 (2027-01-02 past 8pm): the reveal's own precondition.
+    // Night 13 (2027-01-02 past 8pm): stays open after the unlock night.
     vi.setSystemTime(new Date("2027-01-02T21:00:00Z"));
     const response = await GET();
     const body = (await response.json()) as {
@@ -203,6 +230,22 @@ describe("GET after the seal (seal redaction, Dec 24)", () => {
     for (const wish of body.state.wishes) {
       if (wish.ordinal !== NIGHT_COUNT) expect(wish.content).toBe("");
     }
+  });
+
+  it("stamps the read receipt once — a second reveal-open GET never re-stamps", async () => {
+    serveSealedJar(BURN_ORDER);
+    vi.setSystemTime(new Date("2027-01-01T21:00:00Z"));
+    await GET();
+    expect(mocks.store.saveRitualMeta).toHaveBeenCalledTimes(1);
+
+    // The marker now set: the store answers with it; no second stamp.
+    mocks.store.getRitualMeta.mockResolvedValue({
+      ...meta,
+      revealViewedAt: new Date("2027-01-01T21:00:30Z"),
+    });
+    mocks.store.saveRitualMeta.mockClear();
+    await GET();
+    expect(mocks.store.saveRitualMeta).not.toHaveBeenCalled();
   });
 
   it("leaves an unsealed jar untouched — the Writing Desk survives a reload", async () => {
@@ -300,9 +343,10 @@ describe("PUT against a sealed jar (the guards read the unredacted truth)", () =
   });
 });
 
-describe("the reveal gate is the burn count and the server's clock", () => {
-  it(`keeps the keeper sealed until ${BURN_NIGHTS} burns AND night ${NIGHT_COUNT}`, async () => {
-    // Eleven burns on reveal night: the last wish is still owed.
+describe("the reveal gate is the burn count and the local clock", () => {
+  it(`keeps the keeper sealed until ${BURN_NIGHTS} burns AND night ${NIGHT_COUNT - 1}`, async () => {
+    // Eleven burns on unlock night: the last wish is still owed — the
+    // catch-up flow meets the keeper first, never a spoiled keepsake.
     serveSealedJar(BURN_ORDER.slice(0, BURN_NIGHTS - 1));
     vi.setSystemTime(new Date("2027-01-02T21:00:00Z"));
     const eleven = await GET();
@@ -313,7 +357,7 @@ describe("the reveal gate is the burn count and the server's clock", () => {
       elevenBody.state.wishes.find((w) => w.ordinal === NIGHT_COUNT)?.content,
     ).toBe("");
 
-    // Twelve burns before the reveal date: the wait stands.
+    // Twelve burns on unlock night: the keepsake serves.
     serveSealedJar(BURN_ORDER);
     vi.setSystemTime(new Date("2027-01-01T21:00:00Z"));
     const twelve = await GET();
@@ -322,6 +366,40 @@ describe("the reveal gate is the burn count and the server's clock", () => {
     };
     expect(
       twelveBody.state.wishes.find((w) => w.ordinal === NIGHT_COUNT)?.content,
-    ).toBe("");
+    ).toBe("Wish 13");
+  });
+});
+
+describe("the burn cap lets tonight's own wish land (PR #95 off-by-one)", () => {
+  it(`accepts the on-pace ${BURN_NIGHTS}th burn during night 12's window — Jan 1 past 8pm`, async () => {
+    serveSealedJar(BURN_ORDER.slice(0, BURN_NIGHTS - 1));
+    vi.setSystemTime(new Date("2027-01-01T21:00:00Z"));
+    const response = await PUT(
+      putRequest(
+        putState((w) => (w.content ?? ""), [BURN_ORDER[BURN_NIGHTS - 1]]),
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(mocks.store.burnWish).toHaveBeenCalledWith(
+      PARTICIPANT,
+      BURN_ORDER[BURN_NIGHTS - 1],
+    );
+  });
+
+  it("still refuses burns past tonight's own wish — no burning ahead of the calendar", async () => {
+    // Ten burned during night 11's window: tonight's own (the 11th) is
+    // owed; a crafted PUT claiming a twelfth is one wish too many.
+    serveSealedJar(BURN_ORDER.slice(0, 10));
+    vi.setSystemTime(new Date("2026-12-31T21:00:00Z"));
+    const response = await PUT(
+      putRequest(
+        putState(
+          (w) => (w.content ?? ""),
+          [BURN_ORDER[10], BURN_ORDER[11]],
+        ),
+      ),
+    );
+    expect(response.status).toBe(409);
+    expect(mocks.store.burnWish).not.toHaveBeenCalled();
   });
 });

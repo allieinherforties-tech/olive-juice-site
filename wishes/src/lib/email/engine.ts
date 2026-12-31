@@ -201,6 +201,15 @@ async function sendToParticipant(
     const catchUpLine =
       catchUp.nightsBehind > 0 ? catchUpEmail(catchUp.nightsBehind) : null;
     if (catchUp.night === 13) {
+      // Allie's Dec 31 reminder rule: the Night 13 email is a warm nudge
+      // for people who have NOT yet met their keeper — the
+      // reveal_viewed_at marker (stamped when the reveal screen actually
+      // served the keeper's text) skips them. Everyone else — twelve
+      // burns done or still catching up — gets the reminder.
+      const meta = await deps.store.getRitualMeta(participant.id);
+      if (meta.revealViewedAt) {
+        return { outcome: "skipped", detail: "keepsake already accessed" };
+      }
       rendered = renderRevealEmail({
         firstName: participant.firstName,
         links,

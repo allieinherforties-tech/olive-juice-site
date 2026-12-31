@@ -136,9 +136,11 @@ export interface WishStore {
 
   /**
    * Ritual meta beyond the wishes themselves: when the jar sealed, which
-   * wish the reveal kept, and whether the one-time beginning email went
+   * wish the reveal kept, whether the one-time beginning email went
    * out (spec OD-5's idempotency marker — never a send_log row, so
-   * decideCatchUp cannot see it). Nulls when nothing is recorded yet.
+   * decideCatchUp cannot see it), and whether the keepsake has been
+   * opened (Allie's Dec 31 reminder rule — the Night 13 email skips
+   * anyone the marker covers). Nulls when nothing is recorded yet.
    */
   getRitualMeta(
     participantId: string,
@@ -146,17 +148,20 @@ export interface WishStore {
     sealedAt: Date | null;
     revealedOrdinal: number | null;
     beginningEmailSentAt: Date | null;
+    revealViewedAt: Date | null;
   }>;
 
   /** Persist ritual meta. Null keys leave the stored value unchanged —
-   *  the seal never unseals, the reveal is never un-kept, and the
-   *  beginning-email marker is never unstamped. */
+   *  the seal never unseals, the reveal is never un-kept, the
+   *  beginning-email marker is never unstamped, and the keepsake is
+   *  never un-opened. */
   saveRitualMeta(
     participantId: string,
     meta: {
       sealedAt?: string | null;
       revealedOrdinal?: number | null;
       beginningEmailSentAt?: string | null;
+      revealViewedAt?: string | null;
     },
   ): Promise<void>;
 
