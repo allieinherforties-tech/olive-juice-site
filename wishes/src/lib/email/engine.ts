@@ -6,6 +6,7 @@ import {
   createDeepLinkToken,
   createUnsubscribeToken,
 } from "./tokens";
+import { isQaEmail } from "./qa";
 import {
   renderNightlyEmail,
   renderRevealEmail,
@@ -162,6 +163,14 @@ async function sendToParticipant(
       return { outcome: "skipped", detail: "unsubscribed" };
     }
 
+    // QA and staging accounts are fixtures, not participants (same
+    // prefix list the manual rescue script filters by). Skipping here
+    // means no send attempt, no bounce, no log row — the sweep's own
+    // door, not Resend's suppression list, is the filter.
+    if (isQaEmail(participant.email)) {
+      return { outcome: "skipped", detail: "qa-email" };
+    }
+
     const night = currentRitualNight(now, participant.timezone);
     if (!isRitualNight(night)) {
       return { outcome: "skipped", detail: `night ${night} outside ritual` };
@@ -201,11 +210,14 @@ async function sendToParticipant(
     const catchUpLine =
       catchUp.nightsBehind > 0 ? catchUpEmail(catchUp.nightsBehind) : null;
     if (catchUp.night === 13) {
-      // Allie's Dec 31 reminder rule: the Night 13 email is a warm nudge
-      // for people who have NOT yet met their keeper — the
-      // reveal_viewed_at marker (stamped when the reveal screen actually
-      // served the keeper's text) skips them. Everyone else — twelve
-      // burns done or still catching up — gets the reminder.
+      // Allie's Jan 1 rule (corrected later that day): the Night 13
+      // email is a closing intention for every UNVIEWED participant —
+      // keepsake viewers are still skipped (the reveal_viewed_at
+      // marker, stamped when the reveal screen served the keeper's
+      // text). Burn count filters nobody: someone who sealed but never
+      // burned a single wish catches straight up to tonight's night
+      // (or rides their send_log up to 13) and receives it too. The
+      // copy makes sense from zero burns to twelve.
       const meta = await deps.store.getRitualMeta(participant.id);
       if (meta.revealViewedAt) {
         return { outcome: "skipped", detail: "keepsake already accessed" };

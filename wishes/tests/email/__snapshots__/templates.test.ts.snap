@@ -156,7 +156,7 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
         </table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#111a3a;background-image:linear-gradient(180deg,#17204a 0%,#111a3a 42%);border-radius:12px;padding:32px;">
           <tr><td style="color:#f5efe0;font-size:17px;line-height:1.6;">
-            Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began. Whenever you’re ready, come sit with your jar and see <a href="https://www.youtube.com/watch?v=t365MuktYQs" target="_blank" rel="noopener" style="color:#e8c46b;text-decoration:underline;">what remains</a>.
+            Your jar still holds everything you gave it — the nights you burned and the nights you didn't — and one wish in it never burns at all. The thirteenth is yours to keep: an intention for the new year, waiting exactly where you left it. There is no rush and no score to settle; the ritual will catch you up whenever you return. And if you'd like one steady light to carry with you, <a href="https://www.youtube.com/watch?v=t365MuktYQs" target="_blank" rel="noopener" style="color:#e8c46b;text-decoration:underline;">one last ember</a> is still burning.
           </td></tr>
           <tr><td style="padding-top:24px;" align="center">
             <a href="https://wishes.olivejuice.digital/ritual?token=test-token" style="display:inline-block;background:#e8a13a;color:#0b1026;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:999px;text-decoration:none;">Night 13</a>
@@ -171,7 +171,7 @@ exports[`reveal email rendering > snapshots the reveal email 1`] = `
   </body>
 </html>",
   "subject": "Night 13 Reminder",
-  "text": "Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began. Whenever you’re ready, come sit with your jar and see what remains (https://www.youtube.com/watch?v=t365MuktYQs).
+  "text": "Your jar still holds everything you gave it — the nights you burned and the nights you didn't — and one wish in it never burns at all. The thirteenth is yours to keep: an intention for the new year, waiting exactly where you left it. There is no rush and no score to settle; the ritual will catch you up whenever you return. And if you'd like one steady light to carry with you, one last ember (https://www.youtube.com/watch?v=t365MuktYQs) is still burning.
 
 Night 13: https://wishes.olivejuice.digital/ritual?token=test-token
 

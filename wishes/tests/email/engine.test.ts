@@ -386,7 +386,7 @@ describe("beginning-email safety net", () => {
   });
 });
 
-describe("night 13 reminder (Allie's Dec 31 rule)", () => {
+describe("night 13 closing intention (Allie's Jan 1 rule)", () => {
   /** 2027-01-02 20:00 ET — night 13's send window in New York. */
   const NIGHT13_NY = new Date("2027-01-03T01:00:00Z");
 
@@ -396,8 +396,9 @@ describe("night 13 reminder (Allie's Dec 31 rule)", () => {
       await store.upsertParticipant(
         fakeParticipant({ id: "p-1", email: "friend@example.com" }),
       );
-      // The read receipt (reveal_viewed_at) is the skip lock — stamped
-      // when the reveal screen actually served the keeper's text.
+      // The read receipt (reveal_viewed_at) is still the skip lock —
+      // stamped when the reveal screen actually served the keeper's
+      // text. Viewers keep their intention; it lives on the reveal.
       await store.saveRitualMeta("p-1", {
         revealViewedAt: "2027-01-01T21:00:00.000Z",
       });
@@ -412,10 +413,12 @@ describe("night 13 reminder (Allie's Dec 31 rule)", () => {
     });
   });
 
-  it("sends the reminder copy — not a reveal announcement — to everyone else", async () => {
+  it("sends to an unviewed participant with ZERO burns — no burn gate exists", async () => {
     await withFlag("true", async () => {
       const { store, transport, deps } = makeDeps(NIGHT13_NY);
-      // Twelve burns done but the keepsake never opened: still reminded.
+      // Sealed but never played along: no burns recorded, no send_log
+      // rows. The engine reads neither — catch-up lands straight on
+      // tonight's night — so the intention email reaches them.
       await store.upsertParticipant(
         fakeParticipant({ id: "p-1", email: "friend@example.com" }),
       );
@@ -424,11 +427,77 @@ describe("night 13 reminder (Allie's Dec 31 rule)", () => {
       expect(result.sent).toBe(1);
       const email = transport.sent()[0];
       expect(email.subject).toBe("Night 13 Reminder");
-      // The reminder register: a warm nudge back to the jar, never the
-      // reveal announcement the old copy carried.
-      expect(email.text).toContain("Your jar is still holding one wish");
+      // The closing register: delivers the intention, invites them
+      // back — and makes sense when not a single wish has burned.
+      expect(email.text).toContain(
+        "Your jar still holds everything you gave it",
+      );
+      expect(email.text).toContain(
+        "the ritual will catch you up whenever you return",
+      );
       expect(email.text).not.toContain("glows instead of burning");
       expect(email.text).not.toContain("Come open your wish for 2027");
+    });
+  });
+
+  it("sends to an unviewed participant who is part-way through the burns", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT13_NY);
+      await store.upsertParticipant(
+        fakeParticipant({ id: "p-1", email: "friend@example.com" }),
+      );
+      // Last emailed night 5: the night-13 intention still goes out,
+      // with the catch-up nudge riding on top.
+      await store.logSend({
+        night: 5,
+        participantId: "p-1",
+        sentAt: new Date("2026-12-27T01:00:00Z"),
+        status: "sent",
+      });
+
+      const result = await runNightlySends(deps);
+      expect(result.sent).toBe(1);
+      const email = transport.sent()[0];
+      expect(email.subject).toBe("Night 13 Reminder");
+      expect(email.text).toContain(
+        "Your jar still holds everything you gave it",
+      );
+    });
+  });
+
+  it("skips an unsubscribed participant on night 13", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT13_NY);
+      await store.upsertParticipant(
+        fakeParticipant({ id: "p-1", email: "friend@example.com" }),
+      );
+      // Unsubscribe flows through setUnsubscribedAt, as the route does it.
+      await store.setUnsubscribedAt("p-1", new Date());
+
+      const result = await runNightlySends(deps);
+      expect(result.sent).toBe(0);
+      const outcome = result.outcomes.find((o) => o.participantId === "p-1");
+      expect(outcome?.outcome).toBe("skipped");
+      expect(outcome?.detail).toBe("unsubscribed");
+      expect(transport.sent()).toHaveLength(0);
+      expect(store.sendLog).toHaveLength(0);
+    });
+  });
+
+  it("skips a QA test account", async () => {
+    await withFlag("true", async () => {
+      const { store, transport, deps } = makeDeps(NIGHT13_NY);
+      await store.upsertParticipant(
+        fakeParticipant({ id: "p-1", email: "qa-e2e-night13@example.com" }),
+      );
+
+      const result = await runNightlySends(deps);
+      expect(result.sent).toBe(0);
+      const outcome = result.outcomes.find((o) => o.participantId === "p-1");
+      expect(outcome?.outcome).toBe("skipped");
+      expect(outcome?.detail).toBe("qa-email");
+      expect(transport.sent()).toHaveLength(0);
+      expect(store.sendLog).toHaveLength(0);
     });
   });
 });

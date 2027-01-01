@@ -270,14 +270,14 @@ describe("reveal email rendering", () => {
   it("renders the base night-13 copy without a name", () => {
     const email = renderRevealEmail({ firstName: null, links: LINKS });
     expect(email.subject).toBe("Night 13 Reminder");
-    // Allie's Dec 31 reframe: the keepsake has been open in-app since
-    // Jan 1 8pm local, so the send is a warm reminder to come back —
-    // never a reveal announcement, never naming the wish.
+    // Allie's Jan 1 reframe (corrected): a closing intention for every
+    // unviewed participant, whatever their burn count — never a reveal
+    // announcement, never naming the wish.
     expect(email.text).toContain(
-      "Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began.",
+      "Your jar still holds everything you gave it — the nights you burned and the nights you didn't — and one wish in it never burns at all.",
     );
     expect(email.text).toContain(
-      "come sit with your jar and see what remains (https://www.youtube.com/watch?v=t365MuktYQs).",
+      "one last ember (https://www.youtube.com/watch?v=t365MuktYQs) is still burning.",
     );
     expect(email.text).toContain("Night 13");
     // The reframe's no-spoiler rule: nothing that quotes the reveal
@@ -289,7 +289,7 @@ describe("reveal email rendering", () => {
   it("renders the with-name night-13 variant", () => {
     const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
     expect(email.text).toContain(
-      "Robin, Your jar is still holding one wish",
+      "Robin, Your jar still holds everything you gave it",
     );
     expect(email.text).not.toContain("{first name}");
   });
@@ -310,7 +310,7 @@ describe("reveal email rendering", () => {
   it("renders the reveal's full anchor exactly (evidence night)", () => {
     const email = renderRevealEmail({ firstName: "Robin", links: LINKS });
     expect(email.html).toContain(
-      anchor("https://www.youtube.com/watch?v=t365MuktYQs", "what remains"),
+      anchor("https://www.youtube.com/watch?v=t365MuktYQs", "one last ember"),
     );
   });
 
