@@ -121,15 +121,20 @@ export function nightlyEmail(night: number): NamedCopy {
 }
 
 /**
- * Night 13, deck surface 8 — reframed Dec 31 (Allie's decision): the
- * keepsake has been open in-app since Jan 1, 8pm local, so the send is a
- * warm reminder to come back, not a reveal announcement — it never names
- * the wish or quotes the screen. Subject still rides the uniform nightly
+ * Night 13, deck surface 8 — reframed again Jan 1 (Allie's corrected
+ * rule): the send is a closing intention for every participant who
+ * sealed and has NOT yet viewed their keepsake, whatever their burn
+ * count — including those who never played along at all. So the copy
+ * can't assume any burn happened: it delivers the intention (the 13th
+ * wish, waiting), points to the jar (the button's sessionless deep
+ * link does that work), and gently invites them back — the ritual will
+ * catch them up. It never names or quotes the wish. The linked phrase
+ * rides the final-burn video. Subject still rides the uniform nightly
  * rule. Deck cell pending update; flagged in the PR.
  */
 export function revealEmail(): NamedCopy {
   const revealBody =
-    "Your jar is still holding one wish — the thirteenth, the one that never burns. It has been waiting since the new year began. Whenever you’re ready, come sit with your jar and see «what remains».";
+    "Your jar still holds everything you gave it — the nights you burned and the nights you didn't — and one wish in it never burns at all. The thirteenth is yours to keep: an intention for the new year, waiting exactly where you left it. There is no rush and no score to settle; the ritual will catch you up whenever you return. And if you'd like one steady light to carry with you, «one last ember» is still burning.";
   return {
     base: {
       subject: nightlySubject(13),

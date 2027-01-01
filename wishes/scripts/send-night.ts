@@ -43,23 +43,12 @@ import type { ParticipantRecord, SendLogRecord } from "@/lib/db/store";
 import { createDeepLinkToken, createUnsubscribeToken } from "@/lib/email/tokens";
 import { renderNightlyEmail, type RenderedEmail, type TemplateLinks } from "@/lib/email/templates";
 import { transportFromEnv } from "@/lib/email/transport";
+import { isQaEmail } from "@/lib/email/qa";
 
-/**
- * QA/staging accounts that must never receive a manual send. Prefix
- * match on the full email (the markers live in the local part), so
- * anything carrying them is a test fixture, not a participant.
- */
-const QA_EMAIL_PREFIXES = [
-  "mae-qa2@",
-  "staging-qa+burn48@",
-  "qa-e2e-",
-  "qa-coldload+",
-] as const;
-
-export function isQaEmail(email: string): boolean {
-  const normalized = email.toLowerCase();
-  return QA_EMAIL_PREFIXES.some((prefix) => normalized.startsWith(prefix));
-}
+// The QA prefix list lives with the engine (src/lib/email/qa.ts) so the
+// nightly sweep and the manual script can never drift apart. The script
+// re-exports the matcher for its tests.
+export { isQaEmail };
 
 export interface NightSelection {
   /** The ritual night to send (1–NIGHT_COUNT). */
